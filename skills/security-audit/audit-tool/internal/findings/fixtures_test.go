@@ -232,11 +232,11 @@ func init() {
 
 	// Invisible prose and invalid scalars.
 	invisibles := map[string]string{
-		"controls":    "\u0000\t\r\n\u001f\u007f\u200b",
-		"cgj":         "\u034f",
-		"vs16":        "\ufe0f",
-		"bidi":        "visible\u202e",
-		"zwj":         "visible\u200d",
+		"controls": "\u0000\t\r\n\u001f\u007f\u200b",
+		"cgj":      "\u034f",
+		"vs16":     "\ufe0f",
+		"bidi":     "visible\u202e",
+		"zwj":      "visible\u200d",
 	}
 	for label, invisible := range invisibles {
 		proseCases := []struct {
