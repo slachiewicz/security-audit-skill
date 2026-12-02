@@ -55,7 +55,8 @@ func str(v any) string { s, _ := v.(string); return s }
 
 func num(v any) float64 { n, _ := v.(core.Number); return n.F }
 
-// truthy is JavaScript truthiness, which the schema's optional objects use.
+// truthy is false for null, false, 0, the empty string, and a missing value:
+// an optional object that is absent or empty is not checked.
 func truthy(v any) bool {
 	switch t := v.(type) {
 	case nil:
