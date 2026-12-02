@@ -54,7 +54,6 @@ func runOperation(args []string, stdout, stderr io.Writer) int {
 	op := args[0]
 	var f opFlags
 	fs := flag.NewFlagSet("ledger "+op, flag.ContinueOnError)
-	fs.SetOutput(stderr)
 	fs.StringVar(&f.ledger, "ledger", "", "path of coverage-ledger.json")
 	fs.StringVar(&f.id, "id", "", "coverage ID of the unit")
 	var required []string
@@ -83,7 +82,7 @@ func runOperation(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprint(stderr, usageText)
 		return 2
 	}
-	if err := fs.Parse(args[1:]); err != nil {
+	if err := core.ParseFlags(fs, args[1:], stderr, usageText); err != nil {
 		return 2
 	}
 	if fs.NArg() > 0 {
@@ -91,8 +90,8 @@ func runOperation(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	if f.wave != "" {
-		if n, err := strconv.Atoi(f.wave); err != nil || n < 1 || strconv.Itoa(n) != f.wave {
-			fmt.Fprintf(stderr, "audit-tool ledger %s: -wave must be a positive integer\n", op)
+		if n, err := strconv.Atoi(f.wave); err != nil || n < 1 || n > core.MaxSafeInteger || strconv.Itoa(n) != f.wave {
+			fmt.Fprintf(stderr, "audit-tool ledger %s: -wave must be a positive integer written as plain decimal digits\n", op)
 			return 2
 		}
 	}
@@ -137,7 +136,7 @@ func apply(op string, f opFlags, stderr io.Writer) error {
 		core.PrintErrors(stderr, errs)
 		return refuse("ledger is invalid; fix it before applying a transition")
 	}
-	if _, _, dup := firstDuplicateKey(tree); dup {
+	if _, _, dup := core.FirstDuplicate(tree); dup {
 		return refuse("ledger repeats an object key; rewriting would drop data")
 	}
 	units, _ := asArray(tree)
@@ -243,6 +242,7 @@ func joinOr(items []string) string {
 }
 
 // readJSONFile reads and parses a small side input (hunter result or check).
+// It refuses a document that repeats an object key.
 func readJSONFile(path string) (any, error) {
 	contents, err := core.ReadFile(path, core.MaxInputBytes)
 	if err != nil {
@@ -251,6 +251,9 @@ func readJSONFile(path string) (any, error) {
 	v, err := core.Parse(contents, core.Limits{Depth: 64})
 	if err != nil {
 		return nil, refuse("%s is not valid JSON", q(path))
+	}
+	if loc, key, dup := core.FirstDuplicate(v); dup {
+		return nil, refuse("%s: %s", q(path), core.DuplicateMessage(loc, key))
 	}
 	return v, nil
 }
@@ -386,7 +389,9 @@ func annotateUnit(f opFlags, unit *core.Object) error {
 
 // requireLocalArtifact checks that a local check's artifact exists as a
 // regular file below the directory that holds the ledger, reached through no
-// symlink. A path the ledger validator rejects is left to it.
+// symlink. The recorded path spells non-ASCII characters as %XX escapes; the
+// file on disk is looked up under the decoded name. A path the ledger
+// validator rejects is left to it.
 func requireLocalArtifact(ledgerPath string, check *core.Object, where string) error {
 	if !isStr(check.Get("method"), "local") {
 		return nil
@@ -398,7 +403,7 @@ func requireLocalArtifact(ledgerPath string, check *core.Object, where string) e
 	cur := filepath.Dir(ledgerPath)
 	parts := strings.Split(artifact, "/")
 	for i, part := range parts {
-		cur = filepath.Join(cur, part)
+		cur = filepath.Join(cur, core.DecodeRef(part))
 		info, err := os.Lstat(cur)
 		if err != nil {
 			return refuse("%s: local artifact %s does not exist beside the ledger", where, q(artifact))
@@ -490,7 +495,7 @@ func addCheckToAttempt(f opFlags, unit *core.Object) error {
 	var others []*core.Object
 	for _, a := range attempts {
 		o, ok := asObject(a)
-		if ok && isInteger(o.Get("wave")) && strconv.FormatFloat(num(o.Get("wave")), 'f', 0, 64) == f.wave {
+		if ok && isInteger(o.Get("wave")) && o.Get("wave").(core.Number).Raw == f.wave {
 			attempt = o
 		} else if ok {
 			others = append(others, o)
@@ -545,7 +550,7 @@ func reopenUnit(f opFlags, unit *core.Object) error {
 		return refuse("unit attempts is not an array")
 	}
 	wave := unit.Get("wave")
-	if !isInteger(wave) || num(wave) < 1 || num(wave) >= 1<<53-1 {
+	if !isInteger(wave) || num(wave) < 1 || num(wave) >= core.MaxSafeInteger {
 		return refuse("unit wave %s cannot be incremented", q(wave))
 	}
 	attempt := core.NewObject()
@@ -565,50 +570,6 @@ func reopenUnit(f opFlags, unit *core.Object) error {
 	unit.Set("result_fingerprints", []any{})
 	unit.Set("unresolved", []any{})
 	return nil
-}
-
-// propertyLocation appends a key to a location, as ".key" when it is an
-// identifier and as ["key"] otherwise.
-func propertyLocation(loc, key string) string {
-	for i := 0; i < len(key); i++ {
-		c := key[i]
-		if !(c == '_' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || i > 0 && c >= '0' && c <= '9') {
-			return loc + "[" + q(key) + "]"
-		}
-	}
-	if key == "" {
-		return loc + `[""]`
-	}
-	return loc + "." + key
-}
-
-// firstDuplicateKey returns the location of the first object, in document
-// order, that repeats a key, and the key.
-func firstDuplicateKey(root any) (location, key string, found bool) {
-	var walk func(v any, loc string) bool
-	walk = func(v any, loc string) bool {
-		switch t := v.(type) {
-		case []any:
-			for i, e := range t {
-				if walk(e, loc+"["+strconv.Itoa(i)+"]") {
-					return true
-				}
-			}
-		case *core.Object:
-			if t.HasDup {
-				location, key = loc, t.Dup
-				return true
-			}
-			for _, k := range t.Keys {
-				if walk(t.Vals[k], propertyLocation(loc, k)) {
-					return true
-				}
-			}
-		}
-		return false
-	}
-	found = walk(root, "$")
-	return
 }
 
 // replaceFile writes data next to path and renames it over path, after

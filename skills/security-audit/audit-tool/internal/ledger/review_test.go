@@ -312,6 +312,10 @@ func TestValidateRunMetadata(t *testing.T) {
 		{"no flag", "", withLocal, 0, "PASS"},
 		{"malformed metadata", `{`, withLocal, 1, "run metadata"},
 		{"metadata array", `[]`, withLocal, 1, "run metadata"},
+		{"repeated policy key", `{"execution_policy":"pending","execution_policy":"source-only"}`, withLocal, 1, `Failed to parse run metadata: $: repeats object key "execution_policy"`},
+		{"repeated other key", `{"execution_policy":"source-only","a":{"k":1,"k":2}}`, sourceOnlyLedger, 1, `$.a: repeats object key "k"`},
+		{"policy is an array", `{"execution_policy":["source-only"]}`, withLocal, 1, "$.execution_policy: expected a string, got array"},
+		{"policy is null", `{"execution_policy":null}`, withLocal, 1, "$.execution_policy: expected a string, got null"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			code, stdout, stderr := runValidateWith(t, c.metadata, c.ledger)

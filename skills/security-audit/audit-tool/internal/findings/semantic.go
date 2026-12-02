@@ -11,10 +11,10 @@ var severityRank = map[string]int{
 }
 
 // isSafeRelativeSourcePath is the rule for a repository-relative source path:
-// ASCII, with other characters written as %XX (see core.IsSafeRelativePath).
+// ASCII written literally, other characters as %XX (see core.IsSafeRelativePath).
 func isSafeRelativeSourcePath(v any) bool { return core.IsSafeRelativePath(v) }
 
-const pathMessage = "must be a safe repository-relative source path; use ASCII and write other characters as %XX"
+const pathMessage = "must be a safe repository-relative source path; " + core.RefHint
 
 func visibleString(v any) bool { return isString(v) && core.IsProse(v.(string)) }
 

@@ -293,6 +293,26 @@ func init() {
 	for i, bad := range badPaths {
 		reject(fmt.Sprintf("bad-path-%02d", i), mutated(confirmed, func(f obj) { tracePtr(f, 0)["file"] = bad }), "ERROR:")
 	}
+	// An ASCII character has one spelling: its escape is rejected, whatever it spells.
+	for i, bad := range []string{
+		"src/%2E%2E/%2E%2E/etc/passwd", "%2E%2E/x", "src%2F..%2Fx", "%2Fetc/passwd", "%7E/.ssh/id", "C%3A/x", "a%5Cb", "src/con%2Etxt", "src/%63on",
+		"src/x%2E", "src/x%20", "src/%41.c", "src/com%C2%B9", "src/COM%C2%B3.log", "src/LPT%C2%B2", "src/cloc%E2%84%AA$.txt",
+	} {
+		reject(fmt.Sprintf("escaped-ascii-path-%02d", i), mutated(confirmed, func(f obj) { tracePtr(f, 0)["file"] = bad }), "ASCII characters are written literally")
+	}
+	reject("path-4097-bytes", mutated(confirmed, func(f obj) { tracePtr(f, 0)["file"] = strings.Repeat("a/", 2048) + "a" }), "safe repository-relative")
+	accept("path-4096-bytes", mutated(confirmed, func(f obj) { tracePtr(f, 0)["file"] = strings.Repeat("a/", 2047) + "a" }))
+	accept("path-100-percent", mutated(confirmed, func(f obj) { tracePtr(f, 0)["file"] = "100%25.txt" }))
+	// Prose: a joiner between letters is text; anywhere else it is invisible.
+	for name, title := range map[string]string{"persian-zwnj": "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645", "devanagari-zwj": "\u0915\u094d\u200d\u0937"} {
+		accept("title-"+name, mutated(confirmed, func(f obj) { f["title"] = title }))
+	}
+	for name, title := range map[string]string{
+		"leading-zwj": "\u200dtitle", "trailing-zwnj": "title\u200c", "zwj-near-symbol": "title \u200d$", "emoji-zwj": "\U0001F468\u200d\U0001F469",
+		"emoji-variation": "ok \u2764\ufe0f", "line-separator": "a\u2028b", "private-use": "a\ue000b", "noncharacter": "a\ufffeb", "unassigned": "a\u0378b",
+	} {
+		reject("title-"+name, mutated(confirmed, func(f obj) { f["title"] = title }), "must contain visible text without control or invisible characters")
+	}
 	reject("bad-path-rejected-nul", mutated(rejected, func(f obj) { evidencePtr(f, 0)["file"] = "NUL.txt" }), "safe repository-relative")
 	reject("bad-path-code-change", mutated(confirmed, func(f obj) {
 		sub(f, "remediation")["code_changes"] = []any{obj{"file_name": "src/file:name.c", "fixed_code": "replacement"}}
@@ -389,7 +409,14 @@ func init() {
 	raw("syntax-garbage-then-deep", strings.Repeat("[", 70)+"x", 1, "nesting depth limit 64")
 	raw("syntax-garbage-then-wide", "[0,0,0,"+strings.Repeat("0,", 1100)+"x", 1, "1000 item array limit")
 	raw("whitespace-forms", " \t\r\n[ \t\r\n] \n", 0, "PASS: 0 findings valid")
-	raw("number-forms-ok", `[{"verdict":"rejected","fingerprint":"a","trace":[{"kind":"sink","file":"a.c","line":1E0,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1.0e+0,"description":"d"}],"title":"t","description":"d","claimed_root_cause":"c","reason":"r"}]`, 0, "PASS: 1 findings valid")
+	raw("number-forms-rejected", `[{"verdict":"rejected","fingerprint":"a","trace":[{"kind":"sink","file":"a.c","line":1E0,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1.0e+0,"description":"d"}],"title":"t","description":"d","claimed_root_cause":"c","reason":"r"}]`, 1, "expected integer, got number")
+	raw("duplicate-verdict-key", `[{"verdict":"rejected","verdict":"rejected","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c",`+rejectedTail, 1, `$[0]: repeats object key "verdict"`)
+	raw("duplicate-nested-key", `[{"verdict":"rejected","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","file":"a.c","line":1,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"reason":"r"}]`, 1, `$[0].trace[0]: repeats object key "file"`)
+	raw("line-1.0", `[{"verdict":"rejected","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","line":1.0,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"reason":"r"}]`, 1, "expected integer, got number")
+	raw("line-1e0", `[{"verdict":"rejected","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","line":1e0,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"reason":"r"}]`, 1, "expected integer, got number")
+	raw("line-10e-1", `[{"verdict":"rejected","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","line":10e-1,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"reason":"r"}]`, 1, "expected integer, got number")
+	raw("line-2^53", `[{"verdict":"rejected","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","line":9007199254740992,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"reason":"r"}]`, 1, "expected integer, got number")
+	raw("line-2^53-1", `[{"verdict":"rejected","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","line":9007199254740991,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"reason":"r"}]`, 0, "PASS:")
 	raw("duplicate-key-last-wins", `[{"verdict":"rejected","verdict":"confirmed"}]`, 1, "ERROR:")
 	raw("duplicate-key-position", `[{"verdict":"rejected","x":1,"verdict":"rejected","y":2,"x":3}]`, 1, "ERROR:")
 	raw("numeric-key-order", `[{"verdict":"rejected","b":1,"10":2,"2":3,"a":4,"4294967294":5,"4294967295":6,"01":7,"-1":8,"1e3":9}]`, 1, "ERROR:")
@@ -398,7 +425,7 @@ func init() {
 	raw("escaped-keys", `[{"a\u0000b":1,"\ud83d\ude00":2,"\ud800":3,"x\"y":4,"é":5,"caf\u00e9":6}]`, 1, "invalid JSON syntax")
 	raw("lone-surrogate-escapes", `[{"verdict":"rejected","fingerprint":"a","title":"\ud800","description":"\udc00x","claimed_root_cause":"\ud83d\ude00","reason":"\ud83d\u0041"}]`, 1, "invalid JSON syntax")
 	raw("pair-escape-title", `[{"verdict":"rejected","fingerprint":"a","title":"\ud83d\ude00","description":"d","claimed_root_cause":"c",`+rejectedTail, 0, "PASS:")
-	raw("raw-line-separators", "[{\"verdict\":\"rejected\",\"fingerprint\":\"a\",\"title\":\"x\u2028y\u2029z\",\"description\":\"d\",\"claimed_root_cause\":\"c\","+rejectedTail, 0, "PASS:")
+	raw("raw-line-separators", "[{\"verdict\":\"rejected\",\"fingerprint\":\"a\",\"title\":\"x\u2028y\u2029z\",\"description\":\"d\",\"claimed_root_cause\":\"c\","+rejectedTail, 1, "must contain visible text without control or invisible characters")
 	raw("brace-in-string", `[{"verdict":"rejected","fingerprint":"a","title":"[[[[{{{{ \" ]]]","description":"d","claimed_root_cause":"c",`+rejectedTail, 0, "PASS:")
 	raw("depth-exactly-64", strings.Repeat("[", 64)+strings.Repeat("]", 64), 1, "ERROR:")
 	raw("depth-65", strings.Repeat("[", 65)+"0"+strings.Repeat("]", 65), 1, "nesting depth limit 64")

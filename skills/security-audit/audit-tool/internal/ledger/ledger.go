@@ -50,15 +50,16 @@ func checkText(contents []byte) (ledger any, errs []string, fail string) {
 	return ledger, validateDocument(ledger), ""
 }
 
+const validateUsage = "Usage: audit-tool validate-ledger [-run-metadata <run-metadata.json>] <path-to-coverage-ledger.json>\n"
+
 func runValidate(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("validate-ledger", flag.ContinueOnError)
-	fs.SetOutput(stderr)
 	metadata := fs.String("run-metadata", "", "run-metadata.json whose execution_policy the ledger must respect")
-	if err := fs.Parse(args); err != nil {
+	if err := core.ParseFlags(fs, args, stderr, validateUsage); err != nil {
 		return 1
 	}
 	if fs.NArg() == 0 || fs.Arg(0) == "" {
-		fmt.Fprintln(stderr, "Usage: audit-tool validate-ledger [-run-metadata <run-metadata.json>] <path-to-coverage-ledger.json>")
+		fmt.Fprint(stderr, validateUsage)
 		return 1
 	}
 	sourceOnly := false
@@ -66,11 +67,7 @@ func runValidate(args []string, stdout, stderr io.Writer) int {
 		var err error
 		sourceOnly, err = runmeta.SourceOnly(*metadata)
 		if err != nil {
-			if errors.Is(err, runmeta.ErrMalformed) {
-				fmt.Fprintln(stderr, "Failed to parse run metadata: expected a JSON object")
-			} else {
-				fmt.Fprintf(stderr, "Failed to read run metadata: %s\n", core.ReadReason(err))
-			}
+			fmt.Fprintln(stderr, runmeta.Describe(err))
 			return 1
 		}
 	}
@@ -84,8 +81,8 @@ func runValidate(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, fail)
 		return 1
 	}
-	if loc, key, dup := firstDuplicateKey(ledger); dup {
-		core.PrintErrors(stderr, []string{loc + ": repeats object key " + q(key)})
+	if loc, key, dup := core.FirstDuplicate(ledger); dup {
+		core.PrintErrors(stderr, []string{core.DuplicateMessage(loc, key)})
 		return 1
 	}
 	if sourceOnly && len(errs) < core.MaxErrors {

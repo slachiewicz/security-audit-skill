@@ -40,6 +40,8 @@ const (
 	maxComponents = 32
 )
 
+const usageText = "Usage: audit-tool promote -scratch DIR -artifacts DIR -max-file-bytes N -max-total-bytes N [-hold] RELATIVE-PATH...\n"
+
 type promoted struct {
 	Path   string `json:"path"`
 	Bytes  int64  `json:"bytes"`
@@ -68,21 +70,16 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 
 func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("audit-tool promote", flag.ContinueOnError)
-	flags.SetOutput(stderr)
 	scratch := flags.String("scratch", "", "agent scratch directory (source)")
 	artifacts := flags.String("artifacts", "", "agent artifacts directory (destination)")
 	perFile := flags.Int64("max-file-bytes", 0, "largest file that may be promoted")
 	total := flags.Int64("max-total-bytes", 0, "largest cumulative size of this promotion")
 	hold := flags.Bool("hold", false, "open both directories now, then wait for a line on stdin before promoting")
-	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: audit-tool promote -scratch DIR -artifacts DIR -max-file-bytes N -max-total-bytes N [-hold] RELATIVE-PATH...")
-		flags.PrintDefaults()
-	}
-	if err := flags.Parse(args); err != nil {
+	if err := core.ParseFlags(flags, args, stderr, usageText); err != nil {
 		return exitUsage
 	}
 	if *scratch == "" || *artifacts == "" || *perFile <= 0 || *total <= 0 || *total < *perFile || flags.NArg() == 0 {
-		flags.Usage()
+		core.PrintUsage(flags, stderr, usageText)
 		return exitUsage
 	}
 
@@ -150,6 +147,11 @@ func splitDeclaredPath(declared string) ([]string, error) {
 	}
 	if len(declared) > maxPathBytes || !utf8.ValidString(declared) {
 		return nil, errors.New("path is too long or not valid UTF-8")
+	}
+	for i := 0; i < len(declared); i++ {
+		if c := declared[i]; c >= 0x80 || c == '%' {
+			return nil, errors.New("path must be plain ASCII without a percent sign; a declared name is a generic slot chosen by the parent")
+		}
 	}
 	for _, r := range declared {
 		if r < 0x20 || r == 0x7f || r == '\\' || r == ':' {

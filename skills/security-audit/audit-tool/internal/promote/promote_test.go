@@ -361,3 +361,23 @@ func TestRejectsASourceThatChangesAfterVerification(t *testing.T) {
 		})
 	}
 }
+
+// A declared name is a generic slot the parent chooses, so plain ASCII is
+// enough: any non-ASCII byte or percent sign is refused, even when the file
+// exists under exactly that name.
+func TestRejectsNonASCIIAndPercentDeclaredNames(t *testing.T) {
+	d := setup(t)
+	for _, name := range []string{"café.txt", "a%41.txt", "a%.txt", "100%25.txt", "out/日/x.txt", "out/%E6%97%A5.txt", "a b.txt"} {
+		if runtime.GOOS != "windows" || !strings.Contains(name, "%") {
+			write(t, d.scratch, name, "x")
+		}
+		wantRejected(t, d, name, "plain ASCII without a percent sign")
+	}
+	if entries, _ := os.ReadDir(d.artifacts); len(entries) != 0 {
+		t.Fatalf("something was promoted: %v", entries)
+	}
+	write(t, d.scratch, "evidence/check-1.txt", "x")
+	if code, result, _ := promote(t, d, "1024", "4096", "evidence/check-1.txt"); code != exitPromoted || len(result.Promoted) != 1 {
+		t.Fatalf("an ASCII slot must still promote: %d %+v", code, result)
+	}
+}

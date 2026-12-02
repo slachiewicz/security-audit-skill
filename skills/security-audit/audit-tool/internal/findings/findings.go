@@ -37,13 +37,13 @@ func loadSchema() (*core.Object, error) {
 // Run executes the subcommand and returns its exit status.
 func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) (status int) {
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
-	fs.SetOutput(stderr)
 	metadata := fs.String("run-metadata", "", "run-metadata.json whose execution_policy the findings must respect")
-	if err := fs.Parse(args); err != nil {
+	usage := fmt.Sprintf("Usage: audit-tool %s [-run-metadata <run-metadata.json>] <path-to-findings.json>\n", name)
+	if err := core.ParseFlags(fs, args, stderr, usage); err != nil {
 		return 1
 	}
 	if fs.NArg() == 0 || fs.Arg(0) == "" {
-		fmt.Fprintf(stderr, "Usage: audit-tool %s [-run-metadata <run-metadata.json>] <path-to-findings.json>\n", name)
+		fmt.Fprint(stderr, usage)
 		return 1
 	}
 	sourceOnly := false
@@ -51,11 +51,7 @@ func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) 
 		var err error
 		sourceOnly, err = runmeta.SourceOnly(*metadata)
 		if err != nil {
-			if errors.Is(err, runmeta.ErrMalformed) {
-				fmt.Fprintln(stderr, "Failed to parse run metadata: expected a JSON object")
-			} else {
-				fmt.Fprintf(stderr, "Failed to read run metadata: %s\n", core.ReadReason(err))
-			}
+			fmt.Fprintln(stderr, runmeta.Describe(err))
 			return 1
 		}
 	}
@@ -79,6 +75,11 @@ func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) 
 			reason = limit.Error()
 		}
 		fmt.Fprintf(stderr, "Failed to parse findings JSON: %s\n", reason)
+		return 1
+	}
+
+	if loc, key, dup := core.FirstDuplicate(findings); dup {
+		core.PrintErrors(stderr, []string{core.DuplicateMessage(loc, key)})
 		return 1
 	}
 

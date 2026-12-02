@@ -116,13 +116,44 @@ func corpus() []fixture {
 	for _, ref := range []string{"caf\u00e9", "e\u0301", "\u212a", "bad\u0000ref", "hidden\u200bref", " padded", "caf%E9", "100%", "a%2", "a%c3%a9", "a%00b", "%C3"} {
 		r := defaultRefs()
 		r["surface"] = ref
-		add(bad("rejected ref "+ref, ledgerOf(unit(M{"canonical_refs": r})), "invalid canonical reference", "write other characters as %XX"))
+		add(bad("rejected ref "+ref, ledgerOf(unit(M{"canonical_refs": r})), "invalid canonical reference", "ASCII characters are written literally"))
 	}
 	for _, ref := range []string{"caf%C3%A9", "100%25", "a b", "src/x.ts#POST /users/:id", "%E2%84%AA"} {
 		r := defaultRefs()
 		r["surface"] = ref
 		add(ok("accepted ref "+ref, ledgerOf(unit(M{"canonical_refs": r}))))
 	}
+	// An ASCII character has one spelling: itself. Its escape is rejected, in
+	// references, block references, and paths, and path checks see the decoded
+	// segment.
+	for _, ref := range []string{"a%41b", "x%20", "%20x", "a%2Fb", "%7E", "a%25%2E"} {
+		r := defaultRefs()
+		r["surface"] = ref
+		add(bad("escaped ASCII in ref "+ref, ledgerOf(unit(M{"canonical_refs": r})), "invalid canonical reference", "ASCII characters are written literally"))
+	}
+	for _, path := range []string{
+		"src/%2E%2E/%2E%2E/etc/passwd", "%2E%2E/x", "src%2F..%2Fx", "%2Fetc/passwd", "%7E/.ssh/id", "C%3A/x", "a%5Cb", "src/con%2Etxt", "src/%63on",
+		"src/x%2E", "src/x%20", "src/%41.c", "src/com%C2%B9", "src/COM%C2%B3.log", "src/lpt%C2%B2", "src/cloc%E2%84%AA$",
+	} {
+		add(bad("escaped ASCII in path "+path, ledgerOf(unit(M{"starting_paths": A{path}})), "starting_paths[0]: invalid repository-relative path", "ASCII characters are written literally"))
+	}
+	for _, path := range []string{"src/caf%C3%A9/handler.js", "100%25.txt", "src/%E6%97%A5/x.go"} {
+		add(ok("accepted path "+path, ledgerOf(unit(M{"starting_paths": A{path}}))))
+	}
+	add(bad("escaped ASCII in block", ledgerOf(unit(M{"selected_companion_blocks": A{"AI-AND-LLM.md#Tool%20calls"}})), "invalid reference", "ASCII characters are written literally"))
+	add(bad("path of 4097 bytes", ledgerOf(unit(M{"starting_paths": A{strings.Repeat("a/", 2048) + "a"}})), "starting_paths[0]: invalid repository-relative path"))
+	add(ok("path of 4096 bytes", ledgerOf(unit(M{"starting_paths": A{strings.Repeat("a/", 2047) + "a"}}))))
+	add(bad("escaped ASCII in artifact", ledgerOf(unit(M{"status": "covered", "agent_id": "hunter-1", "reviewed_paths": A{"src/router.ts"},
+		"local_checks": A{localCheck("hunter-1", M{"artifact": "agents/hunter-1/artifacts/a%41.txt"})}})), "local check requires an artifact owned by agent"))
+	// Prose: invisible, separator, private-use, noncharacter, and unassigned
+	// characters, and a joiner that does not stand between letters.
+	for _, text := range []string{"update\u2028user", "update\u2029user", "update\ue000user", "update\ufffeuser", "update\u0378user", "\u200dupdate", "update\u200d", "update \u200d1", "\U0001F468\u200d\U0001F469", "\u2764\ufe0f"} {
+		add(bad(fmt.Sprintf("prose %+q", text), ledgerOf(unit(M{"surface": text})), "surface: invalid text; must contain visible text without control or invisible characters"))
+	}
+	for _, text := range []string{"\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645", "\u0915\u094d\u200d\u0937"} {
+		add(ok(fmt.Sprintf("prose with a joiner %+q", text), ledgerOf(unit(M{"surface": text}))))
+	}
+
 	lifecycle := defaultRefs()
 	lifecycle["lifecycle"] = "retry"
 	add(fixture{name: "lifecycle mismatch", data: ledgerOf(unit(M{"canonical_refs": lifecycle})), exit: 1, want: []string{"lifecycle and canonical_refs.lifecycle must appear together"}})
@@ -213,8 +244,11 @@ func corpus() []fixture {
 	add(bad("status object", ledgerOf(unit(M{"status": M{}, "prior_status": A{}, "wave": 0.5})), `"<object>"`, `"<array>"`, "wave: expected a positive integer"))
 	add(bad("status missing", ledgerOf(unit(M{"status": deleted, "wave": deleted})), `"<undefined>"`))
 	add(bad("huge number", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1e400`, 1)), "wave: expected a positive integer"))
-	add(ok("float wave", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1.0`, 1))))
-	add(ok("exponent wave", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1e0`, 1))))
+	// An integer is written as plain decimal digits of at most 2^53-1.
+	for _, c := range [][2]string{{"float wave", "1.0"}, {"exponent wave", "1e0"}, {"capital exponent wave", "1E0"}, {"negative exponent wave", "10e-1"}, {"signed exponent wave", "1e+0"}, {"negative wave", "-1"}, {"wave beyond 2^53-1", "9007199254740992"}} {
+		add(bad(c[0], []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":`+c[1], 1)), "wave: expected a positive integer"))
+	}
+	add(ok("largest wave", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":9007199254740991`, 1))))
 	add(bad("duplicate key last wins", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":0,"wave":1`, 1)), `$[0]: repeats object key "wave"`))
 	add(bad("duplicate key last loses", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1,"wave":0`, 1)), `$[0]: repeats object key "wave"`))
 	add(bad("duplicate key in a nested object", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"subsystem":"packages/api"`, `"subsystem":"packages/api","subsystem":"packages/api"`, 1)), `$[0].canonical_refs: repeats object key "subsystem"`))
@@ -302,7 +336,7 @@ func corpus() []fixture {
 	add(bad("long astral status clipped", ledgerOf(unit(M{"status": strings.Repeat("\U0001F600", 200)})), "invalid value"))
 	add(bad("odd clip", ledgerOf(unit(M{"status": "\U0001F600" + strings.Repeat("y", 254) + "\U0001F600"})), "invalid value"))
 	add(bad("quotes and tabs in status", ledgerOf(unit(M{"status": "a\"b\\c\td\ne\x7f\u2028\U000E0001\u00ad"})), "invalid value"))
-	add(bad("noncanonical ordinary block", ledgerOf(unit(M{"ordinary_attack_class_block": ""})), "expected null or an ASCII reference"))
+	add(bad("noncanonical ordinary block", ledgerOf(unit(M{"ordinary_attack_class_block": ""})), "expected null or a reference"))
 	add(bad("bad lifecycle", ledgerOf(unit(M{"lifecycle": ""})), ".lifecycle: invalid text"))
 	add(bad("non-object unit", []byte(`[1]`), "$[0]: expected object"))
 	add(bad("oversized collection", ledgerOf(unit(M{"extra": make(A, 1001)})), "exceeds 1000 item array limit"))
@@ -506,10 +540,10 @@ type goldenRecord struct {
 }
 
 // TestCorpusGolden requires the exact status and output for every corpus
-// fixture. testdata/corpus.golden.json was recorded from the reference
-// validator the Go validator was ported from; the commit that removed it is
-// where to find it. The reassignment histories need no records: the exhaustive
-// TestReassignmentHistories states which of them are valid.
+// fixture. testdata/corpus.golden.json pins the output of the Go validator;
+// go test -update rewrites it, and the diff is the review. The reassignment
+// histories need no records: the exhaustive TestReassignmentHistories states
+// which of them are valid.
 func TestCorpusGolden(t *testing.T) {
 	if *update {
 		var records []goldenRecord

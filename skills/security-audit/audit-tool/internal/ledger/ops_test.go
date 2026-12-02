@@ -818,7 +818,7 @@ func TestAddCheckToArchivedAttempt(t *testing.T) {
 	})
 	t.Run("bad wave flag", func(t *testing.T) {
 		e := newEnv(t, []M{reopenedCandidate()})
-		for _, w := range []string{"0", "-1", "x", "01", "1.5"} {
+		for _, w := range []string{"0", "-1", "x", "01", "1.5", "+1", "1.0", "1e0", "1E0", "10e-1", "0x1", " 1", "9007199254740992"} {
 			code, _, stderr := e.run("add-check", "-ledger", e.path, "-id", id, "-wave", w, "-check", e.write("check.json", newCheck("verifier-3", "src/router.ts")))
 			if code != 2 || !strings.Contains(stderr, "-wave must be a positive integer") {
 				t.Errorf("-wave %s: exit %d %s", w, code, stderr)

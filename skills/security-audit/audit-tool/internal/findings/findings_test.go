@@ -350,7 +350,12 @@ func TestValidatorKeywords(t *testing.T) {
 		{`{"const":"a"}`, `"b"`, `must equal "a", got "b"`},
 		{`{"enum":["a",1,null]}`, `"b"`, `invalid value "b" (expected one of "a", 1, null)`},
 		{`{"type":"integer"}`, `1.5`, "expected integer, got number"},
-		{`{"type":"integer"}`, `1e30`, ""},
+		{`{"type":"integer"}`, `1e30`, "expected integer, got number"},
+		{`{"type":"integer"}`, `1.0`, "expected integer, got number"},
+		{`{"type":"integer"}`, `10e-1`, "expected integer, got number"},
+		{`{"type":"integer"}`, `-1`, "expected integer, got number"},
+		{`{"type":"integer"}`, `9007199254740992`, "expected integer, got number"},
+		{`{"type":"integer"}`, `9007199254740991`, ""},
 		{`{"minimum":5}`, `4`, "must be at least 5, got 4"},
 		{`{"minItems":2}`, `[1]`, "must have at least 2 item(s), got 1"},
 		{`{"minLength":2}`, `"\ud83d\ude00"`, "must have at least 2 character(s)"},
@@ -373,12 +378,14 @@ func TestValidatorKeywords(t *testing.T) {
 
 func TestSourcePaths(t *testing.T) {
 	for _, bad := range []string{"/etc/passwd", "../x", "a//b", `C:\x`, "a:b", "a\x00b", "CON", "a/nul.txt", "a /b", "a./b", "a/b.", "a/b ", "~x", "", "a/cloc\u212a$",
-		"src/\u65e5\u672c\u8a9e/x.go", "src/caf\u00e9", "src/caf%e9", "src/100%", "src/a%zz", "src/a%00", "src/a%E2%80%AE"} {
+		"src/\u65e5\u672c\u8a9e/x.go", "src/caf\u00e9", "src/caf%e9", "src/100%", "src/a%zz", "src/a%00", "src/a%E2%80%AE",
+		"src/%2E%2E/%2E%2E/etc/passwd", "%2E%2E/x", "src%2F..%2Fx", "%2Fetc/passwd", "%7E/.ssh/id", "C%3A/x", "a%5Cb", "src/con%2Etxt", "src/%63on", "src/x%2E", "src/x%20", "src/%41.c", "src/com%C2%B9", "src/LPT%C2%B3.x",
+		strings.Repeat("a/", 2048) + "a"} {
 		if isSafeRelativeSourcePath(bad) {
 			t.Errorf("%q accepted", bad)
 		}
 	}
-	for _, good := range []string{"a", "src/a.c", "src/%E6%97%A5%E6%9C%AC%E8%AA%9E/x.go", "src/100%25.c", "a b/c", "a/b/c", "a/.hidden", "src/com10", "src/lpt0"} {
+	for _, good := range []string{"a", "src/a.c", "src/%E6%97%A5%E6%9C%AC%E8%AA%9E/x.go", "src/100%25.c", "a b/c", "a/b/c", "a/.hidden", "src/com10", "src/lpt0", "src/caf%C3%A9/handler.js", "100%25.txt", strings.Repeat("a/", 2047) + "a"} {
 		if !isSafeRelativeSourcePath(good) {
 			t.Errorf("%q rejected", good)
 		}
@@ -529,7 +536,10 @@ func TestRunMetadataFailures(t *testing.T) {
 		"missing":   filepath.Join(dir, "missing.json"),
 		"directory": dir,
 	}
-	for name, content := range map[string]string{"not json": "{", "array": "[]", "null": "null", "number": "3"} {
+	for name, content := range map[string]string{
+		"not json": "{", "array": "[]", "null": "null", "number": "3",
+		"repeated key": `{"execution_policy":"source-only","execution_policy":"source-only"}`, "policy array": `{"execution_policy":["source-only"]}`, "policy null": `{"execution_policy":null}`,
+	} {
 		p := filepath.Join(dir, name+".json")
 		if err := os.WriteFile(p, []byte(content), 0o600); err != nil {
 			t.Fatal(err)

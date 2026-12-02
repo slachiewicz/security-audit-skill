@@ -14,43 +14,68 @@ import (
 // MaxErrors caps the validation messages a validator reports.
 const MaxErrors = 100
 
-// proseBlocked are the characters prose may not hold: controls, format and
-// bidirectional controls, and the characters that render as nothing (default
-// ignorable, variation selectors).
+// proseBlocked are the characters prose may not hold even when they are
+// graphic: the characters that render as nothing or change the rendering of
+// their neighbours (default ignorable, variation selectors, bidirectional
+// controls), line and paragraph separators, private use, and noncharacters.
+// Controls, other format characters, surrogates, and unassigned code points
+// are not graphic and fail the graphic test already.
 var proseBlocked = []*unicode.RangeTable{
 	unicode.Cc, unicode.Cf, unicode.Other_Default_Ignorable_Code_Point,
 	unicode.Variation_Selector, unicode.Bidi_Control,
+	unicode.Zl, unicode.Zp, unicode.Co, unicode.Noncharacter_Code_Point,
 }
 
-// unsafeRunes add what no diagnostic or identifier may carry raw: line and
-// paragraph separators, private use, surrogates, and noncharacters.
-var unsafeRunes = append([]*unicode.RangeTable{
-	unicode.Co, unicode.Cs, unicode.Zl, unicode.Zp, unicode.Noncharacter_Code_Point,
-}, proseBlocked...)
+// unsafeRunes add what no diagnostic or identifier may carry raw: private use,
+// surrogates, and noncharacters, besides the prose set.
+var unsafeRunes = append([]*unicode.RangeTable{unicode.Cs}, proseBlocked...)
 
 func isUnsafe(r rune) bool { return unicode.IsOneOf(unsafeRunes, r) }
 
-// isProseUnsafe is a blocked character other than tab, line feed, and carriage
-// return, which multi-line prose may hold.
-func isProseUnsafe(r rune) bool {
-	return r != '\t' && r != '\n' && r != '\r' && unicode.IsOneOf(proseBlocked, r)
+// isJoiner is U+200C or U+200D, which scripts such as Persian and Devanagari
+// need between letters.
+func isJoiner(r rune) bool { return r == '\u200c' || r == '\u200d' }
+
+func isLetterOrMark(r rune) bool {
+	return unicode.IsOneOf([]*unicode.RangeTable{unicode.L, unicode.M}, r)
+}
+
+// isProseRune reports whether r may appear in prose, apart from the joiner
+// exception: tab, line feed, carriage return, or a graphic character that is
+// not blocked.
+func isProseRune(r rune) bool {
+	if r == '\t' || r == '\n' || r == '\r' {
+		return true
+	}
+	return unicode.IsGraphic(r) && !unicode.IsOneOf(proseBlocked, r)
 }
 
 var visibleRunes = []*unicode.RangeTable{unicode.L, unicode.N, unicode.P, unicode.S}
 
-// IsProse reports whether s is valid UTF-8 prose: no control, format,
-// bidirectional, or otherwise invisible character (tab, line feed, and carriage
-// return excepted) and at least one letter, number, punctuation, or symbol.
+// IsProse reports whether s is valid UTF-8 prose: every character is graphic
+// (or tab, line feed, or carriage return) and not invisible, a control, a
+// separator of lines or paragraphs, private use, a noncharacter, or unassigned,
+// and at least one is a letter, number, punctuation, or symbol. The one
+// exception is U+200C and U+200D, allowed where a letter or mark stands on both
+// sides, so that Persian and Devanagari text is writable; an emoji sequence
+// joined by U+200D, or a variation selector, is rejected.
 func IsProse(s string) bool {
 	if !utf8.ValidString(s) {
 		return false
 	}
 	visible := false
-	for _, r := range s {
-		if isProseUnsafe(r) {
+	prev := rune(-1)
+	for i, r := range s {
+		if isJoiner(r) {
+			after, size := utf8.DecodeRuneInString(s[i+utf8.RuneLen(r):])
+			if size == 0 || prev < 0 || !isLetterOrMark(prev) || !isLetterOrMark(after) {
+				return false
+			}
+		} else if !isProseRune(r) {
 			return false
 		}
 		visible = visible || unicode.IsOneOf(visibleRunes, r)
+		prev = r
 	}
 	return visible
 }
@@ -67,18 +92,47 @@ func IsVisibleText(v any, maxRunes int) bool {
 	return !unicode.IsSpace(first) && !unicode.IsSpace(last)
 }
 
+// RefHint is the closing clause of every message about a rejected identifier
+// or path.
+const RefHint = "ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25"
+
+// MaxPathBytes bounds a repository- or output-relative path, as written.
+const MaxPathBytes = 4096
+
 // IsASCIIRef is the rule for every identifier, reference, and path: printable
-// ASCII (a space only when allowSpace), at most maxLen bytes when maxLen is
-// positive, no leading or trailing space, and every percent sign the start of
-// %XX with two uppercase hex digits. A character outside ASCII is written as
-// the %XX escapes of its UTF-8 bytes and a literal percent sign as %25; the
-// escaped bytes must spell valid text with no control or invisible character.
-func IsASCIIRef(v any, maxLen int, allowSpace bool) bool {
+// ASCII with spaces allowed inside, at most maxLen bytes when maxLen is
+// positive, no leading or trailing space, and one spelling for each text.
+// ASCII characters are written literally. A character outside ASCII is written
+// as the %XX escapes of its UTF-8 bytes in uppercase hex, and a literal percent
+// sign as %25; every other % is rejected, so is an escape of any other ASCII
+// byte (%2E, %2F, %41, %20), and the escaped bytes must spell valid text with
+// no control or invisible character.
+func IsASCIIRef(v any, maxLen int) bool {
 	s, ok := v.(string)
 	if !ok || s == "" || (maxLen > 0 && len(s) > maxLen) || s[0] == ' ' || s[len(s)-1] == ' ' {
 		return false
 	}
-	var decoded []byte
+	return decodesToSafeText(s, true)
+}
+
+// IsEncodedID is the rule for a coverage ID, which is built from references by
+// percent-encoding every byte but A-Z a-z 0-9 - . _ ~: printable ASCII without
+// a space, at most maxLen bytes, every % the start of %XX with two uppercase
+// hex digits, and the escaped bytes valid text with no control or invisible
+// character. Unlike IsASCIIRef it allows an escape of any byte.
+func IsEncodedID(v any, maxLen int) bool {
+	s, ok := v.(string)
+	if !ok || s == "" || (maxLen > 0 && len(s) > maxLen) || strings.IndexByte(s, ' ') >= 0 {
+		return false
+	}
+	return decodesToSafeText(s, false)
+}
+
+// decodesToSafeText checks the characters and escapes of s and the text the
+// escapes spell. With canonical set, an escape of an ASCII byte other than %
+// is a violation.
+func decodesToSafeText(s string, canonical bool) bool {
+	decoded := make([]byte, 0, len(s))
 	for i := 0; i < len(s); i++ {
 		c := s[i]
 		switch {
@@ -87,9 +141,12 @@ func IsASCIIRef(v any, maxLen int, allowSpace bool) bool {
 				return false
 			}
 			b, _ := strconv.ParseUint(s[i+1:i+3], 16, 8)
+			if canonical && b < 0x80 && b != '%' {
+				return false
+			}
 			decoded = append(decoded, byte(b))
 			i += 2
-		case c == ' ' && allowSpace, c > ' ' && c < 0x7F:
+		case c >= ' ' && c < 0x7F:
 			decoded = append(decoded, c)
 		default:
 			return false
@@ -108,18 +165,40 @@ func IsASCIIRef(v any, maxLen int, allowSpace bool) bool {
 
 func isUpperHex(c byte) bool { return c >= '0' && c <= '9' || c >= 'A' && c <= 'F' }
 
+// DecodeRef returns the text a reference spells: its %XX escapes replaced by
+// the bytes they stand for. s must have passed IsASCIIRef; a malformed escape
+// is left as written.
+func DecodeRef(s string) string {
+	if !strings.Contains(s, "%") {
+		return s
+	}
+	out := make([]byte, 0, len(s))
+	for i := 0; i < len(s); i++ {
+		if s[i] == '%' && i+2 < len(s) && isUpperHex(s[i+1]) && isUpperHex(s[i+2]) {
+			b, _ := strconv.ParseUint(s[i+1:i+3], 16, 8)
+			out = append(out, byte(b))
+			i += 2
+			continue
+		}
+		out = append(out, s[i])
+	}
+	return string(out)
+}
+
 var reservedNames = func() []string {
 	names := []string{"con", "prn", "aux", "nul", "clock$", "conin$", "conout$"}
 	for _, p := range []string{"com", "lpt"} {
 		for d := '1'; d <= '9'; d++ {
 			names = append(names, p+string(d))
 		}
+		// Windows also treats the superscript digits as device numbers.
+		names = append(names, p+"\u00b9", p+"\u00b2", p+"\u00b3")
 	}
 	return names
 }()
 
-// IsReservedName reports whether a path segment is a Windows device name,
-// alone or followed by an extension, in any ASCII case.
+// IsReservedName reports whether a decoded path segment is a Windows device
+// name, alone or followed by an extension, in any case.
 func IsReservedName(segment string) bool {
 	lower := strings.ToLower(segment)
 	for _, name := range reservedNames {
@@ -131,19 +210,18 @@ func IsReservedName(segment string) bool {
 }
 
 // IsSafeRelativePath reports whether v is a repository- or output-relative
-// path that names one portable location: ASCII per IsASCIIRef, no backslash or
-// colon, not absolute or home-relative, no empty, dot, or dot-dot segment, no
-// segment that ends in a space or dot, and no Windows device name.
+// path that names one portable location: an IsASCIIRef of at most MaxPathBytes
+// bytes whose every segment, decoded, is not empty, ".", or "..", holds no
+// backslash or colon, does not end in a space or dot, and is no Windows device
+// name, and which is not absolute or home-relative.
 func IsSafeRelativePath(v any) bool {
-	if !IsASCIIRef(v, 0, true) {
+	if !IsASCIIRef(v, MaxPathBytes) {
 		return false
 	}
-	s := v.(string)
-	if strings.ContainsAny(s, `\:`) || s[0] == '/' || s[0] == '~' {
-		return false
-	}
-	for seg := range strings.SplitSeq(s, "/") {
-		if seg == "" || seg == "." || seg == ".." || seg[len(seg)-1] == ' ' || seg[len(seg)-1] == '.' || IsReservedName(seg) {
+	for i, seg := range strings.Split(v.(string), "/") {
+		seg = DecodeRef(seg)
+		if seg == "" || seg == "." || seg == ".." || (i == 0 && seg[0] == '~') || strings.ContainsAny(seg, `\:`) ||
+			seg[len(seg)-1] == ' ' || seg[len(seg)-1] == '.' || IsReservedName(seg) {
 			return false
 		}
 	}
@@ -192,7 +270,7 @@ func ClipRunes(s string, n int) (string, bool) {
 
 const maxDiagnosticRunes = 256
 
-// EscapeDiagnostic replaces every unsafe character of s with a \uXXXX (or
+// EscapeDiagnostic replaces every unsafe or unassigned character of s with a \uXXXX (or
 // \u{X}) escape and every invalid byte with \xXX, so a diagnostic holds no raw
 // terminal control.
 func EscapeDiagnostic(s string) string {
@@ -201,7 +279,7 @@ func EscapeDiagnostic(s string) string {
 		switch {
 		case r == utf8.RuneError && invalidAt(s, i):
 			fmt.Fprintf(&b, `\x%02x`, s[i])
-		case !isUnsafe(r):
+		case !isUnsafe(r) && unicode.IsGraphic(r):
 			b.WriteRune(r)
 		case r <= 0xFFFF:
 			fmt.Fprintf(&b, `\u%04x`, r)

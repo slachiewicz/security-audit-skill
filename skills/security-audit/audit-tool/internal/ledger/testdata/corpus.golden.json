@@ -213,73 +213,73 @@
   "name": "rejected ref café",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "rejected ref é",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "rejected ref K",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "rejected ref bad\u0000ref",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nERROR: $[0].coverage_id: invalid text\nFAIL: 2 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nERROR: $[0].coverage_id: invalid text\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "rejected ref hidden​ref",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nERROR: $[0].coverage_id: invalid text\nFAIL: 2 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nERROR: $[0].coverage_id: invalid text\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "rejected ref  padded",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "rejected ref caf%E9",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "rejected ref 100%",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "rejected ref a%2",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "rejected ref a%c3%a9",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "rejected ref a%00b",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "rejected ref %C3",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "accepted ref caf%C3%A9",
@@ -312,6 +312,252 @@
   "stderr": ""
  },
  {
+  "name": "escaped ASCII in ref a%41b",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in ref x%20",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in ref %20x",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in ref a%2Fb",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in ref %7E",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in ref a%25%2E",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path src/%2E%2E/%2E%2E/etc/passwd",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path %2E%2E/x",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path src%2F..%2Fx",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path %2Fetc/passwd",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path %7E/.ssh/id",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path C%3A/x",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path a%5Cb",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path src/con%2Etxt",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path src/%63on",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path src/x%2E",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path src/x%20",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path src/%41.c",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path src/com%C2%B9",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path src/COM%C2%B3.log",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path src/lpt%C2%B2",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped ASCII in path src/cloc%E2%84%AA$",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "accepted path src/caf%C3%A9/handler.js",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "accepted path 100%25.txt",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "accepted path src/%E6%97%A5/x.go",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "escaped ASCII in block",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].selected_companion_blocks[0]: invalid reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "path of 4097 bytes",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "path of 4096 bytes",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "escaped ASCII in artifact",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].artifact: local check requires an artifact owned by agent \"hunter-1\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "prose \"update\\u2028user\"",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "prose \"update\\u2029user\"",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "prose \"update\\ue000user\"",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "prose \"update\\ufffeuser\"",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "prose \"update\\u0378user\"",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "prose \"\\u200dupdate\"",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "prose \"update\\u200d\"",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "prose \"update \\u200d1\"",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "prose \"\\U0001f468\\u200d\\U0001f469\"",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "prose \"\\u2764\\ufe0f\"",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "prose with a joiner \"\\u0645\\u06cc\\u200c\\u062e\\u0648\\u0627\\u0647\\u0645\"",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "prose with a joiner \"\\u0915\\u094d\\u200d\\u0937\"",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
   "name": "lifecycle mismatch",
   "exit": 1,
   "stdout": "",
@@ -333,13 +579,13 @@
   "name": "excluded without reason",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "null selected and excluded",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].selected_companion_blocks[0]: invalid ASCII reference; write other characters as %XX\nERROR: $[0].excluded_blocks[0].block: invalid reference; use ASCII and write other characters as %XX\nERROR: $[0].excluded_blocks[0].block: block is also selected\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0].selected_companion_blocks[0]: invalid reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nERROR: $[0].excluded_blocks[0].block: invalid reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nERROR: $[0].excluded_blocks[0].block: block is also selected\nFAIL: 3 validation error(s)\n"
  },
  {
   "name": "local check",
@@ -417,7 +663,7 @@
   "name": "bad method",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].local_checks[0].method: expected \"source\" or \"local\"\nERROR: $[0].local_checks[0].artifact: expected null or a safe output-relative path\nFAIL: 2 validation error(s)\n"
+  "stderr": "ERROR: $[0].local_checks[0].method: expected \"source\" or \"local\"\nERROR: $[0].local_checks[0].artifact: expected null or a safe output-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "check not object",
@@ -429,7 +675,7 @@
   "name": "check missing fields",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].local_checks[0]: missing required field \"agent_id\"\nERROR: $[0].local_checks[0]: missing required field \"reviewed_paths\"\nERROR: $[0].local_checks[0]: missing required field \"invariant\"\nERROR: $[0].local_checks[0]: missing required field \"method\"\nERROR: $[0].local_checks[0]: missing required field \"result\"\nERROR: $[0].local_checks[0]: missing required field \"artifact\"\nERROR: $[0].local_checks[0].agent_id: expected a canonical lowercase agent ID\nERROR: $[0].local_checks[0].reviewed_paths: expected array\nERROR: $[0].local_checks[0].invariant: invalid text\nERROR: $[0].local_checks[0].method: expected \"source\" or \"local\"\nERROR: $[0].local_checks[0].result: invalid text\nERROR: $[0].local_checks[0].artifact: expected null or a safe output-relative path\nERROR: $[0].reviewed_paths: \"src/router.ts\" has no check owner\nFAIL: 13 validation error(s)\n"
+  "stderr": "ERROR: $[0].local_checks[0]: missing required field \"agent_id\"\nERROR: $[0].local_checks[0]: missing required field \"reviewed_paths\"\nERROR: $[0].local_checks[0]: missing required field \"invariant\"\nERROR: $[0].local_checks[0]: missing required field \"method\"\nERROR: $[0].local_checks[0]: missing required field \"result\"\nERROR: $[0].local_checks[0]: missing required field \"artifact\"\nERROR: $[0].local_checks[0].agent_id: expected a canonical lowercase agent ID\nERROR: $[0].local_checks[0].reviewed_paths: expected array\nERROR: $[0].local_checks[0].invariant: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nERROR: $[0].local_checks[0].method: expected \"source\" or \"local\"\nERROR: $[0].local_checks[0].result: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nERROR: $[0].local_checks[0].artifact: expected null or a safe output-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nERROR: $[0].reviewed_paths: \"src/router.ts\" has no check owner\nFAIL: 13 validation error(s)\n"
  },
  {
   "name": "uppercase owner",
@@ -591,7 +837,7 @@
   "name": "status types",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].prior_status: invalid value true\nERROR: $[0].status: invalid value 12345678901234567000\nERROR: $[0].agent_id: expected null or a safe agent ID\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0].prior_status: invalid value true\nERROR: $[0].status: invalid value 12345678901234567000\nERROR: $[0].wave: expected a positive integer\nERROR: $[0].agent_id: expected null or a safe agent ID\nFAIL: 4 validation error(s)\n"
  },
  {
   "name": "status object",
@@ -613,12 +859,48 @@
  },
  {
   "name": "float wave",
-  "exit": 0,
-  "stdout": "PASS: 1 coverage units valid\n",
-  "stderr": ""
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].wave: expected a positive integer\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "exponent wave",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].wave: expected a positive integer\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "capital exponent wave",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].wave: expected a positive integer\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "negative exponent wave",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].wave: expected a positive integer\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "signed exponent wave",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].wave: expected a positive integer\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "negative wave",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].wave: expected a positive integer\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "wave beyond 2^53-1",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].wave: expected a positive integer\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "largest wave",
   "exit": 0,
   "stdout": "PASS: 1 coverage units valid\n",
   "stderr": ""
@@ -651,7 +933,7 @@
   "name": "integer keys in object",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: missing required field \"coverage_id\"\nERROR: $[0]: missing required field \"canonical_refs\"\nERROR: $[0]: missing required field \"surface\"\nERROR: $[0]: missing required field \"boundary\"\nERROR: $[0]: missing required field \"subsystem\"\nERROR: $[0]: missing required field \"attack_class\"\nERROR: $[0]: missing required field \"starting_paths\"\nERROR: $[0]: missing required field \"ordinary_attack_class_block\"\nERROR: $[0]: missing required field \"selected_companion_blocks\"\nERROR: $[0]: missing required field \"excluded_blocks\"\nERROR: $[0]: missing required field \"prior_status\"\nERROR: $[0]: missing required field \"attempts\"\nERROR: $[0]: missing required field \"wave\"\nERROR: $[0]: missing required field \"status\"\nERROR: $[0]: missing required field \"agent_id\"\nERROR: $[0]: missing required field \"reviewed_paths\"\nERROR: $[0]: missing required field \"local_checks\"\nERROR: $[0]: missing required field \"result_fingerprints\"\nERROR: $[0]: missing required field \"unresolved\"\nERROR: $[0].surface: invalid text\nERROR: $[0].boundary: invalid text\nERROR: $[0].subsystem: invalid text\nERROR: $[0].attack_class: invalid text\nERROR: $[0].canonical_refs: expected object\nERROR: $[0].coverage_id: invalid text\nERROR: $[0].starting_paths: expected array\nERROR: $[0].ordinary_attack_class_block: expected null or an ASCII reference; write other characters as %XX\nERROR: $[0].selected_companion_blocks: expected array\nERROR: $[0].excluded_blocks: expected array\nERROR: $[0].prior_status: invalid value \"\u003cundefined\u003e\"\nERROR: $[0].status: invalid value \"\u003cundefined\u003e\"\nERROR: $[0].wave: expected a positive integer\nERROR: $[0].agent_id: expected null or a safe agent ID\nERROR: $[0].attempts: expected array\nERROR: $[0].reviewed_paths: expected array\nERROR: $[0].local_checks: expected array\nERROR: $[0].result_fingerprints: expected array\nERROR: $[0].unresolved: expected array\nFAIL: 38 validation error(s)\n"
+  "stderr": "ERROR: $[0]: missing required field \"coverage_id\"\nERROR: $[0]: missing required field \"canonical_refs\"\nERROR: $[0]: missing required field \"surface\"\nERROR: $[0]: missing required field \"boundary\"\nERROR: $[0]: missing required field \"subsystem\"\nERROR: $[0]: missing required field \"attack_class\"\nERROR: $[0]: missing required field \"starting_paths\"\nERROR: $[0]: missing required field \"ordinary_attack_class_block\"\nERROR: $[0]: missing required field \"selected_companion_blocks\"\nERROR: $[0]: missing required field \"excluded_blocks\"\nERROR: $[0]: missing required field \"prior_status\"\nERROR: $[0]: missing required field \"attempts\"\nERROR: $[0]: missing required field \"wave\"\nERROR: $[0]: missing required field \"status\"\nERROR: $[0]: missing required field \"agent_id\"\nERROR: $[0]: missing required field \"reviewed_paths\"\nERROR: $[0]: missing required field \"local_checks\"\nERROR: $[0]: missing required field \"result_fingerprints\"\nERROR: $[0]: missing required field \"unresolved\"\nERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nERROR: $[0].boundary: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nERROR: $[0].subsystem: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nERROR: $[0].attack_class: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nERROR: $[0].canonical_refs: expected object\nERROR: $[0].coverage_id: invalid text\nERROR: $[0].starting_paths: expected array\nERROR: $[0].ordinary_attack_class_block: expected null or a reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nERROR: $[0].selected_companion_blocks: expected array\nERROR: $[0].excluded_blocks: expected array\nERROR: $[0].prior_status: invalid value \"\u003cundefined\u003e\"\nERROR: $[0].status: invalid value \"\u003cundefined\u003e\"\nERROR: $[0].wave: expected a positive integer\nERROR: $[0].agent_id: expected null or a safe agent ID\nERROR: $[0].attempts: expected array\nERROR: $[0].reviewed_paths: expected array\nERROR: $[0].local_checks: expected array\nERROR: $[0].result_fingerprints: expected array\nERROR: $[0].unresolved: expected array\nFAIL: 38 validation error(s)\n"
  },
  {
   "name": "reassigned",
@@ -705,7 +987,7 @@
   "name": "attempt shapes",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].attempts[0]: expected object\nERROR: $[0].attempts[1]: missing required field \"wave\"\nERROR: $[0].attempts[1]: missing required field \"status\"\nERROR: $[0].attempts[1]: missing required field \"agent_id\"\nERROR: $[0].attempts[1]: missing required field \"reviewed_paths\"\nERROR: $[0].attempts[1]: missing required field \"local_checks\"\nERROR: $[0].attempts[1]: missing required field \"result_fingerprints\"\nERROR: $[0].attempts[1]: missing required field \"unresolved\"\nERROR: $[0].attempts[1]: missing required field \"reassignment_reason\"\nERROR: $[0].attempts[1].wave: expected a positive integer\nERROR: $[0].attempts[1].status: expected \"covered\", \"candidate\", or \"blocked\"\nERROR: $[0].attempts[1].agent_id: archived attempt requires a canonical lowercase agent ID\nERROR: $[0].attempts[1].reviewed_paths: expected array\nERROR: $[0].attempts[1].local_checks: expected array\nERROR: $[0].attempts[1].result_fingerprints: expected array\nERROR: $[0].attempts[1].unresolved: expected array\nERROR: $[0].attempts[1].reassignment_reason: invalid text\nERROR: $[0].attempts[2].status: expected \"covered\", \"candidate\", or \"blocked\"\nERROR: $[0].attempts[2].agent_id: archived attempt requires a canonical lowercase agent ID\nERROR: $[0].attempts[2].reassignment_reason: invalid text\nERROR: $[0].attempts[2].agent_id: planned unit must be unassigned\nERROR: $[0].attempts[2].reviewed_paths: unit with status \"planned\" must keep this array empty\nERROR: $[0].attempts[2].local_checks: unit with status \"planned\" must keep this array empty\nERROR: $[0].attempts[2].unresolved: unit with status \"planned\" must keep this array empty\nFAIL: 24 validation error(s)\n"
+  "stderr": "ERROR: $[0].attempts[0]: expected object\nERROR: $[0].attempts[1]: missing required field \"wave\"\nERROR: $[0].attempts[1]: missing required field \"status\"\nERROR: $[0].attempts[1]: missing required field \"agent_id\"\nERROR: $[0].attempts[1]: missing required field \"reviewed_paths\"\nERROR: $[0].attempts[1]: missing required field \"local_checks\"\nERROR: $[0].attempts[1]: missing required field \"result_fingerprints\"\nERROR: $[0].attempts[1]: missing required field \"unresolved\"\nERROR: $[0].attempts[1]: missing required field \"reassignment_reason\"\nERROR: $[0].attempts[1].wave: expected a positive integer\nERROR: $[0].attempts[1].status: expected \"covered\", \"candidate\", or \"blocked\"\nERROR: $[0].attempts[1].agent_id: archived attempt requires a canonical lowercase agent ID\nERROR: $[0].attempts[1].reviewed_paths: expected array\nERROR: $[0].attempts[1].local_checks: expected array\nERROR: $[0].attempts[1].result_fingerprints: expected array\nERROR: $[0].attempts[1].unresolved: expected array\nERROR: $[0].attempts[1].reassignment_reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nERROR: $[0].attempts[2].status: expected \"covered\", \"candidate\", or \"blocked\"\nERROR: $[0].attempts[2].agent_id: archived attempt requires a canonical lowercase agent ID\nERROR: $[0].attempts[2].reassignment_reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nERROR: $[0].attempts[2].agent_id: planned unit must be unassigned\nERROR: $[0].attempts[2].reviewed_paths: unit with status \"planned\" must keep this array empty\nERROR: $[0].attempts[2].local_checks: unit with status \"planned\" must keep this array empty\nERROR: $[0].attempts[2].unresolved: unit with status \"planned\" must keep this array empty\nFAIL: 24 validation error(s)\n"
  },
  {
   "name": "verifier returns as owner",
@@ -729,229 +1011,229 @@
   "name": "unsafe path /etc/passwd",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path ../src/file.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/../file.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/con.txt",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/PRN",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/AUX.c",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/NUL",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/CLOCK$.txt",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/conin$.txt",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/conout$",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/COM1.log",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/lpt9",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/COM¹.log",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/lpt³",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/café/handler.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/İ",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/file%.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/file%2.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/file%c3%a9.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/file%00.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/file%E2%80%AE.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/file%FF.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/file.js.",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path C:/src/file.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/file\n.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/file.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/file\u2028.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/file​.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/file͏.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/file️.js",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/clocK$",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/ConIn$",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path ~/x",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src//x",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/./x",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path a\\b",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path src/x ",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "unsafe path  src/x",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "safe path src/handler.js",
@@ -1023,133 +1305,133 @@
   "name": "invisible surface 0",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible reason 0",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible surface 1",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible reason 1",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible surface 2",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible reason 2",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible surface 3",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible reason 3",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible surface 4",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible reason 4",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible surface 5",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible reason 5",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible surface 6",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible reason 6",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible surface 7",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible reason 7",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible surface 8",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible reason 8",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible surface 9",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible reason 9",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible surface 10",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "invisible reason 10",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "pair surrogate",
@@ -1173,13 +1455,13 @@
   "name": "prose with a bidi control",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "prose with a control",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "prose with a newline",
@@ -1233,13 +1515,13 @@
   "name": "noncanonical ordinary block",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].ordinary_attack_class_block: expected null or an ASCII reference; write other characters as %XX\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].ordinary_attack_class_block: expected null or a reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "bad lifecycle",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].lifecycle: invalid text\nERROR: $[0]: lifecycle and canonical_refs.lifecycle must appear together\nFAIL: 2 validation error(s)\n"
+  "stderr": "ERROR: $[0].lifecycle: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nERROR: $[0]: lifecycle and canonical_refs.lifecycle must appear together\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "non-object unit",
@@ -1263,7 +1545,7 @@
   "name": "long text",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "max text",
@@ -1281,7 +1563,7 @@
   "name": "astral too long",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].surface: invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "percent-encoded canonical id",
@@ -1293,7 +1575,7 @@
   "name": "ref too long",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "error cap",

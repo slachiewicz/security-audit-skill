@@ -39,7 +39,8 @@ var parseLimits = core.Limits{Depth: 64, Items: maxItems, TopItems: 10000, Field
 
 const (
 	maxItems           = 1000 // elements of any array but the top-level one
-	maxTextRunes       = 4096 // prose and block references
+	maxTextRunes       = 4096 // characters of a prose field
+	maxBlockRefBytes   = 4096 // one block reference
 	maxRefBytes        = 1024 // one canonical reference
 	maxCoverageIDBytes = 65536
 )
@@ -52,8 +53,7 @@ func setOf(items ...string) map[string]bool {
 	return m
 }
 
-// inSet reports whether v is a string member of the set, as Set.has does for
-// a set of strings.
+// inSet reports whether v is a string member of the set.
 func inSet(m map[string]bool, v any) bool {
 	s, ok := v.(string)
 	return ok && m[s]
@@ -81,12 +81,15 @@ type stringArrayOptions struct {
 
 func q(v any) string { return core.Quote(v) }
 
+// proseKind is the message tail for a prose field the validator rejected.
+const proseKind = "invalid text; must contain visible text without control or invisible characters (at most 4096 characters, no leading or trailing white space)"
+
 func isVisibleText(v any) bool { return core.IsVisibleText(v, maxTextRunes) }
 
 // isBlockRef is a block reference such as "ATTACK-CLASSES.md#Access control".
-func isBlockRef(v any) bool { return core.IsASCIIRef(v, maxTextRunes, true) }
+func isBlockRef(v any) bool { return core.IsASCIIRef(v, maxBlockRefBytes) }
 
-func isCanonicalRef(v any) bool { return core.IsASCIIRef(v, maxRefBytes, true) }
+func isCanonicalRef(v any) bool { return core.IsASCIIRef(v, maxRefBytes) }
 
 func isOwnedArtifactPath(v any, agentID any) bool {
 	if !core.IsSafeAgentID(agentID) || !core.IsSafeRelativePath(v) {
@@ -116,19 +119,19 @@ func validateStringArray(value any, location string, errs *core.ErrList, opts st
 		}
 		entryLocation := location + "[" + strconv.Itoa(i) + "]"
 		var valid bool
-		kind := "text"
+		kind := proseKind
 		switch {
 		case opts.pathValue:
 			valid = core.IsSafeRelativePath(entry)
-			kind = "repository-relative path"
+			kind = "invalid repository-relative path; " + core.RefHint
 		case opts.blockRef:
 			valid = isBlockRef(entry)
-			kind = "ASCII reference; write other characters as %XX"
+			kind = "invalid reference; " + core.RefHint
 		default:
 			valid = isVisibleText(entry)
 		}
 		if !valid {
-			errs.Push(entryLocation + ": invalid " + kind)
+			errs.Push(entryLocation + ": " + kind)
 		}
 		s, isString := entry.(string)
 		if opts.fingerprint && isString && !core.IsFingerprint(s) {
@@ -173,7 +176,7 @@ func validateChecks(value any, location string, errs *core.ErrList) {
 		}
 		validateStringArray(check.Get("reviewed_paths"), base+".reviewed_paths", errs, stringArrayOptions{pathValue: true})
 		if !isVisibleText(check.Get("invariant")) {
-			errs.Push(base + ".invariant: invalid text")
+			errs.Push(base + ".invariant: " + proseKind)
 		}
 		method := check.Get("method")
 		isSource, isLocal := isStr(method, "source"), isStr(method, "local")
@@ -181,7 +184,7 @@ func validateChecks(value any, location string, errs *core.ErrList) {
 			errs.Push(base + `.method: expected "source" or "local"`)
 		}
 		if !isVisibleText(check.Get("result")) {
-			errs.Push(base + ".result: invalid text")
+			errs.Push(base + ".result: " + proseKind)
 		}
 		artifact := check.Get("artifact")
 		switch {
@@ -196,7 +199,7 @@ func validateChecks(value any, location string, errs *core.ErrList) {
 				errs.Push(base + ".artifact: local check requires an artifact owned by agent " + q(who))
 			}
 		case !isSource && !isLocal && artifact != nil && !core.IsSafeRelativePath(artifact):
-			errs.Push(base + ".artifact: expected null or a safe output-relative path")
+			errs.Push(base + ".artifact: expected null or a safe output-relative path; " + core.RefHint)
 		}
 	}
 }
@@ -279,10 +282,10 @@ func validateExcludedBlocks(value any, location string, errs *core.ErrList) {
 			continue
 		}
 		if !isBlockRef(entry.Get("block")) {
-			errs.Push(base + ".block: invalid reference; use ASCII and write other characters as %XX")
+			errs.Push(base + ".block: invalid reference; " + core.RefHint)
 		}
 		if !isVisibleText(entry.Get("reason")) {
-			errs.Push(base + ".reason: invalid text")
+			errs.Push(base + ".reason: " + proseKind)
 		}
 		if s, ok := entry.Get("block").(string); ok {
 			if seen[s] {
@@ -293,8 +296,8 @@ func validateExcludedBlocks(value any, location string, errs *core.ErrList) {
 	}
 }
 
-// semanticKey is JSON.stringify of the five semantic fields, which are valid
-// text here; a length prefix keeps the encoding unambiguous.
+// semanticKey encodes the semantic fields, which are valid text here; a length
+// prefix keeps the encoding unambiguous.
 func semanticKey(unit *core.Object) string {
 	var b strings.Builder
 	for _, f := range []string{"surface", "boundary", "subsystem", "attack_class"} {
@@ -448,7 +451,7 @@ func validateAttempts(value any, unit *core.Object, base string, errs *core.ErrL
 		validateStringArray(attempt.Get("result_fingerprints"), attemptBase+".result_fingerprints", errs, stringArrayOptions{allowEmpty: true, fingerprint: true})
 		validateStringArray(attempt.Get("unresolved"), attemptBase+".unresolved", errs, stringArrayOptions{allowEmpty: true})
 		if !isVisibleText(attempt.Get("reassignment_reason")) {
-			errs.Push(attemptBase + ".reassignment_reason: invalid text")
+			errs.Push(attemptBase + ".reassignment_reason: " + proseKind)
 		}
 		validateStateInvariants(attempt, attemptBase, errs)
 
@@ -512,7 +515,8 @@ func validateAttempts(value any, unit *core.Object, base string, errs *core.ErrL
 	}
 }
 
-// canonicalCoverageID is canonicalCoverageId; ok is false where JS throws.
+// canonicalCoverageID derives the coverage ID of a canonical_refs object; ok is
+// false when it lacks a field or holds an invalid reference.
 func canonicalCoverageID(refs *core.Object) (string, bool) {
 	fields := refFields
 	if refs.Has("lifecycle") {
@@ -550,11 +554,11 @@ func collectUnitErrors(u any, index int) []string {
 	}
 	for _, field := range refFields {
 		if !isVisibleText(unit.Get(field)) {
-			errs.Push(base + "." + field + ": invalid text")
+			errs.Push(base + "." + field + ": " + proseKind)
 		}
 	}
 	if unit.Has("lifecycle") && !isVisibleText(unit.Get("lifecycle")) {
-		errs.Push(base + ".lifecycle: invalid text")
+		errs.Push(base + ".lifecycle: " + proseKind)
 	}
 
 	expectedID, haveID := "", false
@@ -569,7 +573,7 @@ func collectUnitErrors(u any, index int) []string {
 			if !refs.Has(field) {
 				errs.Push(base + ".canonical_refs: missing required field " + q(field))
 			} else if !isCanonicalRef(refs.Get(field)) {
-				errs.Push(base + ".canonical_refs." + field + ": invalid canonical reference; use ASCII and write other characters as %XX")
+				errs.Push(base + ".canonical_refs." + field + ": invalid canonical reference; " + core.RefHint)
 			}
 		}
 		for _, field := range refs.Keys {
@@ -589,7 +593,7 @@ func collectUnitErrors(u any, index int) []string {
 		}
 		expectedID, haveID = canonicalCoverageID(refs)
 	}
-	if !core.IsASCIIRef(unit.Get("coverage_id"), maxCoverageIDBytes, false) {
+	if !core.IsEncodedID(unit.Get("coverage_id"), maxCoverageIDBytes) {
 		errs.Push(base + ".coverage_id: invalid text")
 	} else if haveID && unit.Get("coverage_id").(string) != expectedID {
 		errs.Push(base + ".coverage_id: expected canonical ID " + q(expectedID))
@@ -597,7 +601,7 @@ func collectUnitErrors(u any, index int) []string {
 
 	validateStringArray(unit.Get("starting_paths"), base+".starting_paths", errs, stringArrayOptions{pathValue: true})
 	if block := unit.Get("ordinary_attack_class_block"); block != nil && !isBlockRef(block) {
-		errs.Push(base + ".ordinary_attack_class_block: expected null or an ASCII reference; write other characters as %XX")
+		errs.Push(base + ".ordinary_attack_class_block: expected null or a reference; " + core.RefHint)
 	}
 	validateStringArray(unit.Get("selected_companion_blocks"), base+".selected_companion_blocks", errs, stringArrayOptions{allowEmpty: true, blockRef: true})
 	validateExcludedBlocks(unit.Get("excluded_blocks"), base+".excluded_blocks", errs)

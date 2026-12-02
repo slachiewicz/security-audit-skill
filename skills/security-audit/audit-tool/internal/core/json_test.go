@@ -153,14 +153,42 @@ func TestEqualAndTypeName(t *testing.T) {
 	if TypeName(Undefined) != "undefined" {
 		t.Error("undefined")
 	}
-	for _, f := range []float64{0, -3, 1e15} {
-		if !IsInteger(Number{F: f}) {
-			t.Errorf("%v", f)
+	for _, raw := range []string{"0", "3", "1000000000000000", "9007199254740991"} {
+		if !IsInteger(Number{F: 1, Raw: raw}) {
+			t.Errorf("%s", raw)
 		}
 	}
-	for _, v := range []any{Number{F: 1.5}, Number{F: math.Inf(1)}, "1", nil} {
+	for _, raw := range []string{"-3", "-0", "1.0", "1e0", "1E0", "10e-1", "1.0e+0", "0.5", "9007199254740992", "18446744073709551616", "1e999", ""} {
+		if IsInteger(Number{F: 1, Raw: raw}) {
+			t.Errorf("%s accepted", raw)
+		}
+	}
+	for _, v := range []any{Number{F: 1.5, Raw: "1.5"}, Number{F: math.Inf(1), Raw: "1e999"}, "1", nil} {
 		if IsInteger(v) {
 			t.Errorf("%v", v)
 		}
+	}
+}
+
+func TestFirstDuplicate(t *testing.T) {
+	for _, c := range []struct{ text, loc, key string }{
+		{`{"a":1}`, "", ""},
+		{`[{"a":1,"a":2}]`, "$[0]", "a"},
+		{`{"x":[{"b":1},{"y":{"c":1,"c":2}}]}`, "$.x[1].y", "c"},
+		{`{"a b":{"k":1,"k":2}}`, `$["a b"]`, "k"},
+		{`[{"a\u001b":{"k":1,"k":2}}]`, `$[0]["a\u001b"]`, "k"},
+		{`{"a":1,"a":2,"b":{"c":1,"c":2}}`, "$", "a"},
+	} {
+		v, err := Parse([]byte(c.text), Limits{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		loc, key, dup := FirstDuplicate(v)
+		if dup != (c.key != "") || loc != c.loc || key != c.key {
+			t.Errorf("%s: got %q %q %v", c.text, loc, key, dup)
+		}
+	}
+	if got := DuplicateMessage("$[0]", "a\u001b"); got != `$[0]: repeats object key "a\u001b"` {
+		t.Error(got)
 	}
 }

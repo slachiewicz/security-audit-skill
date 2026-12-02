@@ -13,7 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math"
+	"strconv"
 )
 
 // Number is a parsed JSON number: its float64 value and its source text.
@@ -84,10 +84,25 @@ func TypeName(v any) string {
 	return "undefined"
 }
 
-// IsInteger reports whether v is a finite number with no fractional part.
+// MaxSafeInteger is the largest integer a document may hold: 2^53-1, which a
+// float64 and every JSON reader represent exactly.
+const MaxSafeInteger = 1<<53 - 1
+
+// IsInteger reports whether v is a number written as plain decimal digits, with
+// no sign, fraction, or exponent (1.0, 1e0, and -0 are not), of at most
+// MaxSafeInteger.
 func IsInteger(v any) bool {
 	n, ok := v.(Number)
-	return ok && !math.IsInf(n.F, 0) && n.F == math.Trunc(n.F)
+	if !ok || n.Raw == "" {
+		return false
+	}
+	for i := 0; i < len(n.Raw); i++ {
+		if n.Raw[i] < '0' || n.Raw[i] > '9' {
+			return false
+		}
+	}
+	u, err := strconv.ParseUint(n.Raw, 10, 64)
+	return err == nil && u <= MaxSafeInteger
 }
 
 // Equal is deep JSON equality: numbers by value, objects by key set.
@@ -276,4 +291,53 @@ func Marshal(v any) []byte {
 	}
 	write(v)
 	return b.Bytes()
+}
+
+// FirstDuplicate returns the location (in the form $[0].key) of the first
+// object, in document order, that repeats a key, and the key.
+func FirstDuplicate(root any) (location, key string, found bool) {
+	var walk func(v any, loc string) bool
+	walk = func(v any, loc string) bool {
+		switch t := v.(type) {
+		case []any:
+			for i, e := range t {
+				if walk(e, loc+"["+strconv.Itoa(i)+"]") {
+					return true
+				}
+			}
+		case *Object:
+			if t.HasDup {
+				location, key = loc, t.Dup
+				return true
+			}
+			for _, k := range t.Keys {
+				if walk(t.Vals[k], propertyLocation(loc, k)) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	found = walk(root, "$")
+	return
+}
+
+// propertyLocation appends a key to a location, as ".key" when it is an
+// identifier and as ["key"] otherwise.
+func propertyLocation(loc, key string) string {
+	if key == "" {
+		return loc + `[""]`
+	}
+	for i := 0; i < len(key); i++ {
+		c := key[i]
+		if !(c == '_' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || i > 0 && c >= '0' && c <= '9') {
+			return loc + "[" + Quote(key) + "]"
+		}
+	}
+	return loc + "." + key
+}
+
+// DuplicateMessage is the validation message for a repeated key at location.
+func DuplicateMessage(location, key string) string {
+	return location + ": repeats object key " + Quote(key)
 }
