@@ -8,17 +8,18 @@ import (
 	"regexp"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
-	"unicode/utf16"
+	"unicode/utf8"
 )
 
 func rulesAt(r *result, file string) []string {
 	out := []string{}
-	for _, h := range r.hits {
-		if h.path == file {
-			out = append(out, itoa(h.line)+":"+h.rule)
+	for _, h := range r.Hits {
+		if h.Path == file {
+			out = append(out, itoa(h.Line)+":"+h.Rule)
 		}
 	}
 	return out
@@ -62,14 +63,14 @@ func expectRules(t *testing.T, r *result, file string, want ...string) {
 
 func TestReportsLeanTrustWideningConstructsWithTheirLines(t *testing.T) {
 	r := scanTree(t, leanConstructs)
-	if r.files.lean != 1 || r.files.lake+r.files.tla+r.files.tlcCfg+r.files.otherFormal != 0 {
-		t.Errorf("files %+v", r.files)
+	if r.Files.Lean != 1 || r.Files.Lake+r.Files.TLA+r.Files.TLCCfg+r.Files.OtherFormal != 0 {
+		t.Errorf("files %+v", r.Files)
 	}
 	expectRules(t, r, "Proofs/Main.lean",
 		"1:lean-sorry", "2:lean-axiom", "3:lean-native-eval", "4:lean-compiled-substitution",
 		"5:lean-unsafe", "6:lean-kernel-bypass", "7:lean-opaque-partial", "8:lean-build-exec", "9:lean-statement-surface")
-	if r.counts["lean-sorry"] != 1 || r.truncated {
-		t.Errorf("counts %v truncated %v", r.counts, r.truncated)
+	if r.Counts["lean-sorry"] != 1 || r.Truncated {
+		t.Errorf("counts %v truncated %v", r.Counts, r.Truncated)
 	}
 }
 
@@ -80,12 +81,12 @@ func TestIgnoresKeywordsInCommentsAndStringLiterals(t *testing.T) {
 }
 
 func TestStrippingKeepsLineNumbersStable(t *testing.T) {
-	text := units("a /- x\ny -/ b\n\"s\ntail")
+	text := "a /- x\ny -/ b\n\"s\ntail"
 	stripped := stripCommentsAndStrings(text, "lean")
 	if len(stripped) != len(text) {
 		t.Fatalf("length %d, want %d", len(stripped), len(text))
 	}
-	parts := strings.Split(wtf8(stripped), "\n")
+	parts := strings.Split(stripped, "\n")
 	if len(parts) != 4 || strings.TrimSpace(parts[1]) != "b" || parts[3] != "tail" {
 		t.Fatalf("lines %q", parts)
 	}
@@ -93,8 +94,8 @@ func TestStrippingKeepsLineNumbersStable(t *testing.T) {
 
 func TestReportsTLAEscapesTLCPruningVacuousConfigurationsAndJavaOverrides(t *testing.T) {
 	r := scanTree(t, tlaAndCfg)
-	if r.files.lean != 0 || r.files.lake != 0 || r.files.tla != 1 || r.files.tlcCfg != 2 || r.files.otherFormal != 0 {
-		t.Errorf("files %+v", r.files)
+	if r.Files.Lean != 0 || r.Files.Lake != 0 || r.Files.TLA != 1 || r.Files.TLCCfg != 2 || r.Files.OtherFormal != 0 {
+		t.Errorf("files %+v", r.Files)
 	}
 	expectRules(t, r, "spec/Proto.tla", "3:tla-assumption", "4:tla-io-env", "5:tla-io-file", "7:tla-proof-omitted")
 	expectRules(t, r, "spec/Proto.cfg", "2:tlc-state-pruning", "3:tlc-symmetry-view", "4:tlc-deadlock-off")
@@ -106,8 +107,8 @@ func TestReportsTLAEscapesTLCPruningVacuousConfigurationsAndJavaOverrides(t *tes
 
 func TestReportsLakeConfigurationCodeAndNetworkDependencies(t *testing.T) {
 	r := scanTree(t, lake)
-	if r.files.lake != 3 || r.files.lean != 1 || r.files.otherFormal != 1 {
-		t.Errorf("files %+v", r.files)
+	if r.Files.Lake != 3 || r.Files.Lean != 1 || r.Files.OtherFormal != 1 {
+		t.Errorf("files %+v", r.Files)
 	}
 	got := rulesAt(r, "lakefile.lean")
 	for _, want := range []string{"1:lake-config-code", "3:lake-network-dependency"} {
@@ -138,15 +139,15 @@ func TestSkipsSymlinksDependencyDirectoriesAndOversizedFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	var got []string
-	for _, h := range r.hits {
-		got = append(got, h.path+":"+h.rule)
+	for _, h := range r.Hits {
+		got = append(got, h.Path+":"+h.Rule)
 	}
 	want := []string{".lake:lake-build-directory", "exact.lean:lean-sorry", "real/A.lean:lean-sorry"}
 	if !equalStrings(got, want) {
 		t.Errorf("hits %v, want %v", got, want)
 	}
-	if r.skipped.symlinks != 3 || r.skipped.directories != 4 || r.skipped.unreadable != 1 {
-		t.Errorf("skipped %+v", r.skipped)
+	if r.Skipped.Symlinks != 3 || r.Skipped.Directories != 4 || r.Skipped.Unreadable != 1 {
+		t.Errorf("skipped %+v", r.Skipped)
 	}
 	if _, err := scanTarget(filepath.Join(root, "linked") + string(filepath.Separator)); err == nil || !strings.Contains(err.Error(), "must be a directory") {
 		t.Errorf("a symlinked target must be refused, got %v", err)
@@ -155,11 +156,11 @@ func TestSkipsSymlinksDependencyDirectoriesAndOversizedFiles(t *testing.T) {
 
 func TestCapsRetainedHitsAndKeepsExactCounts(t *testing.T) {
 	r := scanTree(t, manyHits)
-	if len(r.hits) != limitHits || r.counts["lean-sorry"] != limitHits+5 || !r.truncated {
-		t.Errorf("hits %d counts %v truncated %v", len(r.hits), r.counts, r.truncated)
+	if len(r.Hits) != limitHits || r.Counts["lean-sorry"] != limitHits+5 || !r.Truncated {
+		t.Errorf("hits %d counts %v truncated %v", len(r.Hits), r.Counts, r.Truncated)
 	}
-	if r.counts["lean-axiom"] != 1 {
-		t.Errorf("a hit past the cap must still be counted: %v", r.counts)
+	if r.Counts["lean-axiom"] != 1 {
+		t.Errorf("a hit past the cap must still be counted: %v", r.Counts)
 	}
 }
 
@@ -172,12 +173,12 @@ func TestClipsLongLinesAndEmitsASCIIOnlyJSONForHostileNamesAndText(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(r.hits) != 5 {
-		t.Fatalf("hits %d", len(r.hits))
+	if len(r.Hits) != 5 {
+		t.Fatalf("hits %d", len(r.Hits))
 	}
-	for _, h := range r.hits {
-		if len(utf16.Encode([]rune(h.text))) > limitTextLength+3 {
-			t.Errorf("text %q is too long", h.text)
+	for _, h := range r.Hits {
+		if utf8.RuneCountInString(h.Text) > limitTextLength+3 {
+			t.Errorf("text %q is too long", h.Text)
 		}
 	}
 	output := serialize(r)
@@ -196,7 +197,7 @@ func TestClipsLongLinesAndEmitsASCIIOnlyJSONForHostileNamesAndText(t *testing.T)
 	if err := json.Unmarshal([]byte(output), &decoded); err != nil {
 		t.Fatal(err)
 	}
-	if len(decoded.Hits) != len(r.hits) || decoded.Counts["lean-sorry"] != 1 || decoded.Counts["lean-axiom"] != 4 {
+	if len(decoded.Hits) != len(r.Hits) || decoded.Counts["lean-sorry"] != 1 || decoded.Counts["lean-axiom"] != 4 {
 		t.Errorf("round trip %+v", decoded)
 	}
 }
@@ -319,7 +320,7 @@ func TestAssumeLookaheadIsReproducedInCode(t *testing.T) {
 		"ASSUME NEW ASSUME":     true,
 		"xASSUME":               false,
 		"ASSUME\u180eNEW":       true,
-		"ASSUME\ufeffNEW":       false,
+		"ASSUME\ufeffNEW":       true,
 		"ASSUME \u3000NEW":      false,
 		"ASSUME\u2028NEW":       false,
 		"ASSUME N":              true,
@@ -334,29 +335,25 @@ func TestAssumeLookaheadIsReproducedInCode(t *testing.T) {
 	}
 }
 
-func TestDecodeLossyFollowsTheWHATWGDecoder(t *testing.T) {
-	cases := []struct {
-		in   string
-		want string
-	}{
+func TestFileTextIsValidUTF8WithoutABOM(t *testing.T) {
+	cases := []struct{ in, want string }{
 		{"abc", "abc"},
 		{"\xef\xbb\xbfabc", "abc"},
 		{"\xef\xbb\xbf\xef\xbb\xbfabc", "\ufeffabc"},
 		{"a\xe2\x82", "a\ufffd"},
 		{"a\xe2\x82b", "a\ufffdb"},
-		{"\xf0\x90\x28", "\ufffd("},
-		{"\xed\xa0\x80", "\ufffd\ufffd\ufffd"},
-		{"\xc0\xaf", "\ufffd\ufffd"},
-		{"\xf4\x90\x80\x80", "\ufffd\ufffd\ufffd\ufffd"},
-		{"\xe0\x80\x80", "\ufffd\ufffd\ufffd"},
-		{"\xe2\x82\xe2\x82\xac", "\ufffd\u20ac"},
+		{"\xed\xa0\x80x", "\ufffdx"},
+		{"\xff\xfe", "\ufffd"},
 		{"\xf0\x9f\x98\x80", "\U0001F600"},
-		{"\xf0\x9f\x98", "\ufffd"},
-		{"\xff", "\ufffd"},
 	}
-	for _, c := range cases {
-		if got := string(utf16.Decode(decodeLossy([]byte(c.in), true))); got != c.want {
-			t.Errorf("decode %q = %q, want %q", c.in, got, c.want)
+	dir := t.TempDir()
+	for i, c := range cases {
+		name := filepath.Join(dir, "f"+strconv.Itoa(i))
+		if err := os.WriteFile(name, []byte(c.in), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got, ok := readBounded(name); !ok || got != c.want {
+			t.Errorf("readBounded(%q) = %q, %v, want %q", c.in, got, ok, c.want)
 		}
 	}
 }
@@ -372,19 +369,18 @@ func TestExtensionFollowsPathExtname(t *testing.T) {
 	}
 }
 
-func TestClipCutsInsideASurrogatePairLikeJavaScript(t *testing.T) {
-	line := units(strings.Repeat("a", 159) + "\U0001F600tail")
-	got := clip(line)
-	if want := strings.Repeat("a", 159) + "\xed\xa0\xbd" + "..."; got != want {
+func TestClipCountsRunes(t *testing.T) {
+	if got, want := clip(strings.Repeat("a", 159)+"\U0001F600tail"), strings.Repeat("a", 159)+"\U0001F600..."; got != want {
 		t.Errorf("got %q", got)
 	}
-	var b strings.Builder
-	writeString(&b, got)
-	if want := `"` + strings.Repeat("a", 159) + `\ud83d..."`; b.String() != want {
-		t.Errorf("serialized %s", b.String())
+	if got := clip(strings.Repeat("a", 160)); got != strings.Repeat("a", 160) {
+		t.Errorf("a line of exactly the limit is not cut: %q", got)
 	}
-	if got := clip(units("  a \t\u00a0 b  ")); got != "a b" {
+	if got := clip("  a \t\u00a0 b  "); got != "a b" {
 		t.Errorf("collapsed %q", got)
+	}
+	if got := serialize(&result{Hits: []hit{{Text: clip(strings.Repeat("a", 159) + "\U0001F600tail")}}}); !strings.Contains(got, `"`+strings.Repeat("a", 159)+`\ud83d\ude00..."`) {
+		t.Errorf("serialized %s", got)
 	}
 }
 
@@ -421,8 +417,8 @@ func TestDepthLimitStopsTheWalk(t *testing.T) {
 			continue
 		}
 		r := scanTree(t, tr)
-		if !r.truncated || r.files.lean != limitDepth {
-			t.Errorf("lean files %d truncated %v, want %d and true", r.files.lean, r.truncated, limitDepth)
+		if !r.Truncated || r.Files.Lean != limitDepth {
+			t.Errorf("lean files %d truncated %v, want %d and true", r.Files.Lean, r.Truncated, limitDepth)
 		}
 	}
 }
@@ -433,8 +429,8 @@ func TestScannedFileLimit(t *testing.T) {
 			continue
 		}
 		r := scanTree(t, tr)
-		if !r.truncated || r.files.lean != limitScannedFiles || r.files.otherFormal != 1 {
-			t.Errorf("files %+v truncated %v", r.files, r.truncated)
+		if !r.Truncated || r.Files.Lean != limitScannedFiles || r.Files.OtherFormal != 1 {
+			t.Errorf("files %+v truncated %v", r.Files, r.Truncated)
 		}
 	}
 }

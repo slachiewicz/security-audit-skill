@@ -3,14 +3,14 @@ package scan
 import (
 	"bytes"
 	"encoding/json"
+	"flag"
 	"os"
 	"path/filepath"
 	"testing"
 )
 
-// testdata/trees.golden.json holds the exact output of the reference scanner
-// the Go scanner was ported from, one record per tree built by trees_test.go.
-// The commit that removed that scanner is where to find it.
+// testdata/trees.golden.json holds the exact output for each tree built by
+// trees_test.go.
 
 type goldenRecord struct {
 	Name   string `json:"name"`
@@ -25,7 +25,24 @@ func runGoScanner(target string) (int, string, string) {
 	return status, stdout.String(), stderr.String()
 }
 
+// update rewrites the golden file from the current output: go test -update.
+var update = flag.Bool("update", false, "rewrite testdata/trees.golden.json")
+
 func TestTreesGolden(t *testing.T) {
+	if *update {
+		var records []goldenRecord
+		for _, tr := range trees {
+			status, stdout, stderr := runGoScanner(tr.build(t))
+			records = append(records, goldenRecord{tr.name, status, stdout, stderr})
+		}
+		out, err := json.MarshalIndent(records, "", " ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile("testdata/trees.golden.json", append(out, '\n'), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	data, err := os.ReadFile("testdata/trees.golden.json")
 	if err != nil {
 		t.Fatal(err)

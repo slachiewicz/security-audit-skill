@@ -3,16 +3,16 @@ package scan
 import (
 	"regexp"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
-// jsSpace is JavaScript's \s, which Go's \s (ASCII only, without \v) is not.
-const jsSpace = `[\t\n\x0b\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}]`
+// space matches white space of any script; RE2's \s is ASCII only.
+const space = `[\s\x0b\p{Z}]`
 
-// Word boundaries need no translation: JavaScript's \b without the u flag and
-// Go's \b are both ASCII-only.
+// Word boundaries need no translation: Go's \b is ASCII-only.
 func compile(pattern string) *regexp.Regexp {
-	return regexp.MustCompile(strings.ReplaceAll(pattern, `\s`, jsSpace))
+	return regexp.MustCompile(strings.ReplaceAll(pattern, `\s`, space))
 }
 
 // ruleDescriptions says what each rule id reports. Every id the scanner can
@@ -88,7 +88,7 @@ func newFollows(rest string) bool {
 	spaces, offset := 0, 0
 	for offset < len(rest) {
 		r, size := utf8.DecodeRuneInString(rest[offset:])
-		if !isJSSpace(r) {
+		if !unicode.IsSpace(r) {
 			break
 		}
 		spaces++
@@ -103,14 +103,6 @@ func newFollows(rest string) bool {
 
 func isWordByte(c byte) bool {
 	return c == '_' || (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
-}
-
-func isJSSpace(r rune) bool {
-	switch r {
-	case '\t', '\n', '\v', '\f', '\r', ' ', 0xA0, 0x1680, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000, 0xFEFF:
-		return true
-	}
-	return r >= 0x2000 && r <= 0x200A
 }
 
 var tlaRules = []rule{

@@ -11,13 +11,18 @@
 package scan
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
+	"unicode"
+
+	"audit-tool/internal/core"
 )
 
 const (
@@ -39,116 +44,60 @@ type scanError string
 func (e scanError) Error() string { return string(e) }
 
 type hit struct {
-	path string
-	line int
-	rule string
-	text string
+	Path string `json:"path"`
+	Line int    `json:"line"`
+	Rule string `json:"rule"`
+	Text string `json:"text"`
 }
 
+// result is the report; its field order is the output order.
 type result struct {
-	files struct{ lean, lake, tla, tlcCfg, otherFormal int }
-	hits  []hit
-	// counts holds every hit per rule, including those past the retained cap.
-	counts  map[string]int
-	skipped struct{ symlinks, directories, unreadable int }
-	// truncated is set when a limit stopped the scan or dropped a hit.
-	truncated bool
+	Files struct {
+		Lean        int `json:"lean"`
+		Lake        int `json:"lake"`
+		TLA         int `json:"tla"`
+		TLCCfg      int `json:"tlc_cfg"`
+		OtherFormal int `json:"other_formal"`
+	} `json:"files"`
+	Hits []hit `json:"hits"`
+	// Counts holds every hit per rule, including those past the retained cap.
+	Counts  map[string]int `json:"counts"`
+	Skipped struct {
+		Symlinks    int `json:"symlinks"`
+		Directories int `json:"directories"`
+		Unreadable  int `json:"unreadable_or_oversized"`
+	} `json:"skipped"`
+	// Truncated is set when a limit stopped the scan or dropped a hit.
+	Truncated bool `json:"truncated"`
 }
 
-func (r *result) sortedRules() []string {
-	keys := make([]string, 0, len(r.counts))
-	for key := range r.counts {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	return keys
-}
-
-// readBounded returns the decoded text of a regular file of at most
-// limitFileBytes, or false when it cannot be read that way.
-func readBounded(name string) ([]uint16, bool) {
-	before, err := os.Lstat(name)
-	if err != nil || !before.Mode().IsRegular() {
-		return nil, false
-	}
-	file, err := os.OpenFile(name, os.O_RDONLY|openFlags, 0)
+// readBounded returns the text of a regular file of at most limitFileBytes, or
+// false when it cannot be read that way. The text is valid UTF-8: each run of
+// invalid bytes becomes one U+FFFD, and a leading byte order mark is dropped.
+func readBounded(name string) (string, bool) {
+	file, info, err := core.OpenRegular(name)
 	if err != nil {
-		return nil, false
+		return "", false
 	}
 	defer file.Close()
-	after, err := file.Stat()
-	if err != nil || !os.SameFile(before, after) || !after.Mode().IsRegular() || after.Size() > limitFileBytes {
-		return nil, false
+	if info.Size() > limitFileBytes {
+		return "", false
 	}
-	buffer := make([]byte, min(limitFileBytes, after.Size())+1)
-	total := 0
-	for total < len(buffer) {
-		count, err := file.Read(buffer[total:])
-		total += count
-		if err != nil {
-			if errors.Is(err, io.EOF) {
-				break
-			}
-			return nil, false
-		}
-		if count == 0 {
-			break
-		}
+	data, err := io.ReadAll(io.LimitReader(file, limitFileBytes+1))
+	if err != nil || len(data) > limitFileBytes {
+		return "", false
 	}
-	if total > limitFileBytes {
-		return nil, false
-	}
-	return decodeLossy(buffer[:total], true), true
+	return strings.TrimPrefix(strings.ToValidUTF8(string(data), "\uFFFD"), "\uFEFF"), true
 }
 
-// clip collapses whitespace runs in a line and cuts it to limitTextLength code
-// units, which can leave half of a surrogate pair at the end.
-func clip(line []uint16) string {
-	start, end := 0, len(line)
-	for start < end && isJSSpace(rune(line[start])) {
-		start++
+// clip collapses whitespace runs in a line and cuts it to limitTextLength
+// runes.
+func clip(line string) string {
+	collapsed, cut := core.ClipRunes(strings.Join(strings.FieldsFunc(line, unicode.IsSpace), " "), limitTextLength)
+	if cut {
+		return collapsed + "..."
 	}
-	for end > start && isJSSpace(rune(line[end-1])) {
-		end--
-	}
-	collapsed := make([]uint16, 0, limitTextLength+1)
-	for i := start; i < end && len(collapsed) <= limitTextLength; i++ {
-		if isJSSpace(rune(line[i])) {
-			for i+1 < end && isJSSpace(rune(line[i+1])) {
-				i++
-			}
-			collapsed = append(collapsed, ' ')
-		} else {
-			collapsed = append(collapsed, line[i])
-		}
-	}
-	if len(collapsed) > limitTextLength {
-		return wtf8(collapsed[:limitTextLength]) + "..."
-	}
-	return wtf8(collapsed)
-}
-
-// splitLines returns the half-open [start, end) offsets of the lines of text,
-// split on "\n" only.
-func splitLines(text []uint16) [][2]int {
-	var lines [][2]int
-	start := 0
-	for i, unit := range text {
-		if unit == '\n' {
-			lines = append(lines, [2]int{start, i})
-			start = i + 1
-		}
-	}
-	return append(lines, [2]int{start, len(text)})
-}
-
-func hasContent(line []uint16) bool {
-	for _, unit := range line {
-		if !isJSSpace(rune(unit)) {
-			return true
-		}
-	}
-	return false
+	return collapsed
 }
 
 type scanner struct {
@@ -157,29 +106,40 @@ type scanner struct {
 	scanned int
 }
 
-func (s *scanner) addHit(relative string, line int, rule string, text []uint16) {
-	s.result.counts[rule]++
-	if len(s.result.hits) >= limitHits {
-		s.result.truncated = true
+func (s *scanner) addHit(relative string, line int, rule, text string) {
+	s.result.Counts[rule]++
+	if len(s.result.Hits) >= limitHits {
+		s.result.Truncated = true
 		return
 	}
-	s.result.hits = append(s.result.hits, hit{relative, line, rule, clip(text)})
+	s.result.Hits = append(s.result.Hits, hit{relative, line, rule, clip(text)})
 }
 
-func (s *scanner) applyRules(relative string, original, stripped []uint16, rules []rule) {
-	for index, span := range splitLines(stripped) {
-		line := stripped[span[0]:span[1]]
-		if len(line) > limitLineLength {
-			line = line[:limitLineLength]
-		}
-		// Every pattern needs a non-space character to match.
+// ruleLines splits text on "\n" only and cuts each line to limitLineLength runes,
+// for the rules to match.
+func ruleLines(text string) []string {
+	out := strings.Split(text, "\n")
+	for i, line := range out {
+		out[i], _ = core.ClipRunes(line, limitLineLength)
+	}
+	return out
+}
+
+// hasContent reports whether a line has a character that is not white space;
+// every pattern needs one to match.
+func hasContent(line string) bool {
+	return strings.IndexFunc(line, func(r rune) bool { return !unicode.IsSpace(r) }) >= 0
+}
+
+func (s *scanner) applyRules(relative string, original, stripped string, rules []rule) {
+	originals := strings.Split(original, "\n")
+	for index, line := range ruleLines(stripped) {
 		if !hasContent(line) {
 			continue
 		}
-		clipped := matchable(line)
 		for _, r := range rules {
-			if r.match(clipped) {
-				s.addHit(relative, index+1, r.id, original[span[0]:span[1]])
+			if r.match(line) {
+				s.addHit(relative, index+1, r.id, originals[index])
 			}
 		}
 	}
@@ -201,91 +161,84 @@ func (s *scanner) scanFile(absolute, relative, name string) {
 	isTla := ext == ".tla"
 	isCfg := ext == ".cfg"
 	if otherFormalExtensions[ext] {
-		s.result.files.otherFormal++
+		s.result.Files.OtherFormal++
 	}
 	if !isLean && !isLake && !isTla && !isCfg {
 		return
 	}
 	if s.scanned >= limitScannedFiles {
-		s.result.truncated = true
+		s.result.Truncated = true
 		return
 	}
 	s.scanned++
 	text, ok := readBounded(absolute)
 	if !ok {
-		s.result.skipped.unreadable++
+		s.result.Skipped.Unreadable++
 		return
 	}
 	if isLake {
-		s.result.files.lake++
+		s.result.Files.Lake++
 		if name == "lakefile.lean" {
-			s.addHit(relative, 1, "lake-config-code", units(name))
+			s.addHit(relative, 1, "lake-config-code", name)
 		}
 		if name != "lean-toolchain" {
-			for index, span := range splitLines(text) {
-				line := text[span[0]:span[1]]
-				if len(line) > limitLineLength {
-					line = line[:limitLineLength]
-				}
-				if lakeDependency.MatchString(matchable(line)) {
-					s.addHit(relative, index+1, "lake-network-dependency", text[span[0]:span[1]])
+			originals := strings.Split(text, "\n")
+			for index, line := range ruleLines(text) {
+				if lakeDependency.MatchString(line) {
+					s.addHit(relative, index+1, "lake-network-dependency", originals[index])
 				}
 			}
 		}
 	}
 	switch {
 	case isLean:
-		s.result.files.lean++
+		s.result.Files.Lean++
 		s.applyRules(relative, text, stripCommentsAndStrings(text, "lean"), leanRules)
 	case isTla:
-		s.result.files.tla++
+		s.result.Files.TLA++
 		s.applyRules(relative, text, stripCommentsAndStrings(text, "tla"), tlaRules)
 	case isCfg:
 		stripped := stripCommentsAndStrings(text, "tla")
-		whole := matchable(stripped)
-		if !cfgEntry.MatchString(whole) {
+		if !cfgEntry.MatchString(stripped) {
 			return
 		}
-		s.result.files.tlcCfg++
+		s.result.Files.TLCCfg++
 		s.applyRules(relative, text, stripped, cfgRules)
-		if !cfgProperty.MatchString(whole) {
-			s.addHit(relative, 1, "tlc-no-property", units(name))
+		if !cfgProperty.MatchString(stripped) {
+			s.addHit(relative, 1, "tlc-no-property", name)
 		}
 	}
 }
 
-type entry struct {
-	name string // as reported: invalid UTF-8 replaced by U+FFFD
-	typ  os.FileMode
-}
-
+// walk visits a directory's entries in byte order of their names, which are
+// valid UTF-8 as reported: each run of invalid bytes becomes one U+FFFD.
 func (s *scanner) walk(directory, relativeDirectory string, depth int) {
 	if depth > limitDepth {
-		s.result.truncated = true
+		s.result.Truncated = true
 		return
 	}
 	dirEntries, err := os.ReadDir(directory)
 	if err != nil {
-		s.result.skipped.unreadable++
+		s.result.Skipped.Unreadable++
 		return
+	}
+	type entry struct {
+		name string
+		typ  os.FileMode
 	}
 	entries := make([]entry, len(dirEntries))
 	for i, e := range dirEntries {
-		entries[i] = entry{wtf8(decodeLossy([]byte(e.Name()), false)), e.Type()}
+		entries[i] = entry{strings.ToValidUTF8(e.Name(), "�"), e.Type()}
 	}
-	sort.SliceStable(entries, func(i, j int) bool { return compareUTF16(entries[i].name, entries[j].name) < 0 })
+	slices.SortStableFunc(entries, func(a, b entry) int { return strings.Compare(a.name, b.name) })
 
-	hasSpecification := false
-	for _, e := range entries {
-		if e.typ.IsRegular() && strings.HasSuffix(strings.ToLower(e.name), ".tla") {
-			hasSpecification = true
-			break
-		}
-	}
+	hasSpecification := slices.ContainsFunc(entries, func(e entry) bool {
+		return e.typ.IsRegular() && strings.HasSuffix(strings.ToLower(e.name), ".tla")
+	})
 	for _, e := range entries {
 		s.visited++
 		if s.visited > limitVisitedEntries {
-			s.result.truncated = true
+			s.result.Truncated = true
 			return
 		}
 		relative := e.name
@@ -295,20 +248,20 @@ func (s *scanner) walk(directory, relativeDirectory string, depth int) {
 		absolute := filepath.Join(directory, e.name)
 		switch {
 		case e.typ&os.ModeSymlink != 0:
-			s.result.skipped.symlinks++
+			s.result.Skipped.Symlinks++
 		case e.typ.IsDir():
 			if e.name == ".lake" {
-				s.addHit(relative, 1, "lake-build-directory", units(e.name))
+				s.addHit(relative, 1, "lake-build-directory", e.name)
 			}
 			if skippedDirectories[e.name] {
-				s.result.skipped.directories++
+				s.result.Skipped.Directories++
 			} else {
 				s.walk(absolute, relative, depth+1)
 			}
 		case e.typ.IsRegular():
 			lower := strings.ToLower(e.name)
 			if hasSpecification && (strings.HasSuffix(lower, ".class") || strings.HasSuffix(lower, ".jar")) {
-				s.addHit(relative, 1, "tlc-java-override", units(e.name))
+				s.addHit(relative, 1, "tlc-java-override", e.name)
 			}
 			s.scanFile(absolute, relative, e.name)
 		}
@@ -327,7 +280,7 @@ func scanTarget(root string) (*result, error) {
 	if !info.IsDir() {
 		return nil, scanError("target must be a directory, not a symlink or file")
 	}
-	s := &scanner{result: result{counts: map[string]int{}}}
+	s := &scanner{result: result{Hits: []hit{}, Counts: map[string]int{}}}
 	s.walk(root, "", 0)
 	return &s.result, nil
 }
@@ -359,4 +312,15 @@ func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) 
 	}
 	fmt.Fprintln(stdout, serialize(out))
 	return 0
+}
+
+// serialize renders the result as one line of ASCII JSON: target-controlled
+// names and text cannot reach the terminal or a prompt as raw control or
+// bidirectional characters.
+func serialize(r *result) string {
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	enc.Encode(r)
+	return core.ASCIIOnly(strings.TrimSuffix(b.String(), "\n"))
 }

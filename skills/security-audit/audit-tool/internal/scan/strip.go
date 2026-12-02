@@ -1,22 +1,20 @@
 package scan
 
+import "strings"
+
 // stripCommentsAndStrings replaces comments and string contents with spaces,
-// keeping line structure, so a keyword in prose or in a string literal is not
+// byte by byte, keeping line structure, so a keyword in prose or in a string literal is not
 // reported as code. syntax is "lean" or "tla".
-func stripCommentsAndStrings(text []uint16, syntax string) []uint16 {
-	lineComment := [2]uint16{'\\', '*'}
-	blockOpen := [2]uint16{'(', '*'}
-	blockClose := [2]uint16{'*', ')'}
+func stripCommentsAndStrings(text string, syntax string) string {
+	lineComment, blockOpen, blockClose := `\*`, `(*`, `*)`
 	if syntax == "lean" {
-		lineComment = [2]uint16{'-', '-'}
-		blockOpen = [2]uint16{'/', '-'}
-		blockClose = [2]uint16{'-', '/'}
+		lineComment, blockOpen, blockClose = `--`, `/-`, `-/`
 	}
-	starts := func(pair [2]uint16, index int) bool {
-		return index+1 < len(text) && text[index] == pair[0] && text[index+1] == pair[1]
+	starts := func(pair string, index int) bool {
+		return strings.HasPrefix(text[index:], pair)
 	}
 
-	output := make([]uint16, 0, len(text))
+	output := make([]byte, 0, len(text))
 	depth := 0
 	inString := false
 	for index := 0; index < len(text); {
@@ -73,5 +71,5 @@ func stripCommentsAndStrings(text []uint16, syntax string) []uint16 {
 			index++
 		}
 	}
-	return output
+	return string(output)
 }
