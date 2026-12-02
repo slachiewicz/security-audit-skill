@@ -661,3 +661,157 @@ func TestReplaceFileRefusesAChangedLedger(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+// reopenedCandidate is a unit whose wave 1 attempt is an archived candidate
+// (hunter-1 owns it, and verifier-1 already added a check) and whose live
+// state, wave 2, is a candidate owned by hunter-2 with a check by verifier-2.
+func reopenedCandidate(over ...M) M {
+	archived := archivedAttempt(M{
+		"status":              "candidate",
+		"result_fingerprints": A{"src-router-missing-owner-check"},
+		"unresolved":          A{},
+		"local_checks":        A{sourceCheck("hunter-1"), sourceCheck("verifier-1", M{"reviewed_paths": A{"src/router.ts"}})},
+	})
+	u := M{
+		"attempts": A{archived}, "wave": 2, "status": "candidate", "agent_id": "hunter-2",
+		"reviewed_paths":      A{"src/router.ts", "src/authz.ts"},
+		"local_checks":        A{sourceCheck("hunter-2"), sourceCheck("verifier-2", M{"reviewed_paths": A{"src/authz.ts"}})},
+		"result_fingerprints": A{"src-router-missing-owner-check"},
+	}
+	for _, o := range over {
+		for k, v := range o {
+			u[k] = v
+		}
+	}
+	return mk("g-reopened-candidate", u)
+}
+
+func TestAddCheckToArchivedAttempt(t *testing.T) {
+	id := idOf("g-reopened-candidate")
+	newCheck := func(agent string, paths ...any) M {
+		return sourceCheck(agent, M{"reviewed_paths": A(paths)})
+	}
+	t.Run("legal append", func(t *testing.T) {
+		e := newEnv(t, []M{reopenedCandidate()})
+		check := newCheck("verifier-3", "src/authz.ts", "src/store.ts")
+		got := e.ok("add-check", "-id", id, "-wave", "1", "-check", e.write("check.json", check))
+		want := reopenedCandidate()
+		a := want["attempts"].(A)[0].(M)
+		a["local_checks"] = append(a["local_checks"].(A), check)
+		a["reviewed_paths"] = A{"src/router.ts", "src/authz.ts", "src/store.ts"}
+		e.expect(got, []M{want}, 0)
+	})
+	t.Run("live state and other attempt fields stay untouched", func(t *testing.T) {
+		e := newEnv(t, []M{reopenedCandidate()})
+		got := e.ok("add-check", "-id", id, "-wave", "1", "-check", e.write("check.json", newCheck("verifier-3", "src/router.ts")))
+		tree := mustParse(got)
+		units, _ := asArray(tree)
+		u, _ := asObject(units[0])
+		if string(marshalIndent(u.get("local_checks"))) != string(marshalIndent(mustParse(marshal(reopenedCandidate()["local_checks"])))) {
+			t.Error("live local_checks changed")
+		}
+		attempts, _ := asArray(u.get("attempts"))
+		a, _ := asObject(attempts[0])
+		for _, k := range []string{"wave", "status", "agent_id", "result_fingerprints", "unresolved", "reassignment_reason"} {
+			if string(marshalIndent(a.get(k))) != string(marshalIndent(mustParse(marshal(archivedAttempt(M{"status": "candidate", "result_fingerprints": A{"src-router-missing-owner-check"}, "unresolved": A{}})[k])))) {
+				t.Errorf("archived field %s changed", k)
+			}
+		}
+	})
+	t.Run("a second check by the same verifier is legal", func(t *testing.T) {
+		e := newEnv(t, []M{reopenedCandidate()})
+		e.ok("add-check", "-id", id, "-wave", "1", "-check", e.write("check.json", newCheck("verifier-1", "src/authz.ts")))
+	})
+	t.Run("a local check keeps its artifact under the owner", func(t *testing.T) {
+		e := newEnv(t, []M{reopenedCandidate()})
+		e.ok("add-check", "-id", id, "-wave", "1", "-check", e.write("check.json", localCheck("verifier-3")))
+		msg := e.refused("add-check", "-id", id, "-wave", "1", "-check", e.write("bad.json", localCheck("verifier-4", M{"artifact": "agents/verifier-3/artifacts/result.txt"})))
+		if !strings.Contains(msg, "artifact") {
+			t.Error(msg)
+		}
+	})
+
+	refusals := []struct {
+		name  string
+		unit  M
+		wave  string
+		check M
+		want  string
+	}{
+		{"non-candidate attempt", reopenedCandidate(M{"attempts": A{archivedAttempt()}}), "1", newCheck("verifier-3", "src/router.ts"), "needs candidate"},
+		{"unknown wave", reopenedCandidate(), "5", newCheck("verifier-3", "src/router.ts"), "no archived attempt with wave 5"},
+		{"the live wave is not archived", reopenedCandidate(), "2", newCheck("verifier-3", "src/router.ts"), "no archived attempt with wave 2"},
+		{"the attempt's own assignment owner", reopenedCandidate(), "1", newCheck("hunter-1", "src/router.ts"), "assignment owner of wave 1"},
+		{"the live assignment owner", reopenedCandidate(), "1", newCheck("hunter-2", "src/router.ts"), "another attempt or in the live state"},
+		{"a live check owner", reopenedCandidate(), "1", newCheck("verifier-2", "src/router.ts"), "another attempt or in the live state"},
+		{"an unsafe path", reopenedCandidate(), "1", newCheck("verifier-3", "../x"), "repository-relative path"},
+	}
+	for _, c := range refusals {
+		t.Run("refuses "+c.name, func(t *testing.T) {
+			e := newEnv(t, []M{c.unit})
+			msg := e.refused("add-check", "-id", id, "-wave", c.wave, "-check", e.write("check.json", c.check))
+			if !strings.Contains(msg, c.want) {
+				t.Errorf("want %q in %s", c.want, msg)
+			}
+		})
+	}
+	t.Run("refuses an owner from another archived attempt", func(t *testing.T) {
+		second := archivedAttempt(M{
+			"wave": 2, "agent_id": "hunter-2", "status": "candidate", "result_fingerprints": A{"src-router-missing-owner-check"},
+			"unresolved": A{}, "local_checks": A{sourceCheck("hunter-2"), sourceCheck("verifier-2")},
+		})
+		first := reopenedCandidate()["attempts"].(A)[0]
+		u := reopenedCandidate(M{"attempts": A{first, second}, "wave": 3, "agent_id": "hunter-3", "local_checks": A{sourceCheck("hunter-3")}, "reviewed_paths": A{"src/router.ts"}})
+		e := newEnv(t, []M{u})
+		for _, owner := range []string{"hunter-2", "verifier-2"} {
+			msg := e.refused("add-check", "-id", id, "-wave", "1", "-check", e.write("check.json", newCheck(owner, "src/router.ts")))
+			if !strings.Contains(msg, "another attempt or in the live state") {
+				t.Errorf("%s: %s", owner, msg)
+			}
+		}
+		for _, owner := range []string{"hunter-1", "verifier-1"} {
+			msg := e.refused("add-check", "-id", id, "-wave", "2", "-check", e.write("check.json", newCheck(owner, "src/router.ts")))
+			if !strings.Contains(msg, "assignment owner of wave 2") && !strings.Contains(msg, "another attempt or in the live state") {
+				t.Errorf("%s: %s", owner, msg)
+			}
+		}
+		e.ok("add-check", "-id", id, "-wave", "1", "-check", e.write("ok.json", newCheck("verifier-9", "src/router.ts")))
+	})
+	t.Run("bad wave flag", func(t *testing.T) {
+		e := newEnv(t, []M{reopenedCandidate()})
+		for _, w := range []string{"0", "-1", "x", "01", "1.5"} {
+			code, _, stderr := e.run("add-check", "-ledger", e.path, "-id", id, "-wave", w, "-check", e.write("check.json", newCheck("verifier-3", "src/router.ts")))
+			if code != 2 || !strings.Contains(stderr, "-wave must be a positive integer") {
+				t.Errorf("-wave %s: exit %d %s", w, code, stderr)
+			}
+		}
+	})
+	t.Run("without wave the live unit is still used", func(t *testing.T) {
+		e := newEnv(t, []M{reopenedCandidate()})
+		got := e.ok("add-check", "-id", id, "-check", e.write("check.json", newCheck("verifier-3", "src/store.ts")))
+		if !strings.Contains(string(got), "src/store.ts") {
+			t.Error("live check missing")
+		}
+	})
+}
+
+// The command is stricter than the validator in one respect only: a check
+// owned by the archived attempt's own assignment owner is a legal hunter
+// check, so the validator accepts it, and the command refuses to append it.
+func TestAddCheckRulesMatchValidator(t *testing.T) {
+	violations := map[string]string{"hunter-2": "live owner", "verifier-2": "live check owner"}
+	for owner, name := range violations {
+		u := reopenedCandidate()
+		a := u["attempts"].(A)[0].(M)
+		a["local_checks"] = append(a["local_checks"].(A), sourceCheck(owner))
+		if errs := errorsOf(t, ledgerOf(u)); len(errs) == 0 {
+			t.Errorf("validator accepts %s as an archived check owner", name)
+		}
+	}
+	u := reopenedCandidate()
+	a := u["attempts"].(A)[0].(M)
+	a["local_checks"] = append(a["local_checks"].(A), sourceCheck("hunter-1", M{"reviewed_paths": A{"src/router.ts"}}))
+	if errs := errorsOf(t, ledgerOf(u)); len(errs) != 0 {
+		t.Errorf("validator rejects the assignment owner's own check: %v", errs)
+	}
+}

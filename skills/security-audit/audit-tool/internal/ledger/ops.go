@@ -21,13 +21,15 @@ const usageText = `Usage: audit-tool ledger <operation> -ledger <file> [flags]
 Operations:
   assign     -id <coverage_id> -agent <agent_id>     planned -> in_progress
   close      -id <coverage_id> -result <file>        in_progress -> covered|candidate|blocked
-  add-check  -id <coverage_id> -check <file>         append a check to a candidate unit
+  add-check  -id <coverage_id> -check <file> [-wave <n>]
+                                                     append a check to the live candidate unit, or with
+                                                     -wave to the archived candidate attempt of that wave
   reopen     -id <coverage_id> -reason <text>        archive a live attempt, wave+1, planned
   defer      -id <coverage_id> -reason <text>        planned -> deferred
 `
 
 type opFlags struct {
-	ledger, id, agent, result, check, reason string
+	ledger, id, agent, result, check, reason, wave string
 }
 
 // refusal is a transition the ledger rules do not allow.
@@ -58,6 +60,7 @@ func runOperation(args []string, stdout, stderr io.Writer) int {
 		required = []string{"ledger", "id", "result"}
 	case "add-check":
 		fs.StringVar(&f.check, "check", "", "file holding one check object")
+		fs.StringVar(&f.wave, "wave", "", "wave of the archived candidate attempt to append to (default: the live unit)")
 		required = []string{"ledger", "id", "check"}
 	case "reopen", "defer":
 		fs.StringVar(&f.reason, "reason", "", "reason recorded in the ledger")
@@ -73,6 +76,12 @@ func runOperation(args []string, stdout, stderr io.Writer) int {
 	if fs.NArg() > 0 {
 		fmt.Fprintf(stderr, "audit-tool ledger %s: unexpected argument %s\n", op, q(fs.Arg(0)))
 		return 2
+	}
+	if f.wave != "" {
+		if n, err := strconv.Atoi(f.wave); err != nil || n < 1 || strconv.Itoa(n) != f.wave {
+			fmt.Fprintf(stderr, "audit-tool ledger %s: -wave must be a positive integer\n", op)
+			return 2
+		}
 	}
 	values := map[string]string{"ledger": f.ledger, "id": f.id, "agent": f.agent, "result": f.result, "check": f.check, "reason": f.reason}
 	for _, name := range required {
@@ -175,6 +184,9 @@ func transition(op string, f opFlags, unit *object) error {
 		}
 		return closeUnit(f, unit)
 	case "add-check":
+		if f.wave != "" {
+			return addCheckToAttempt(f, unit)
+		}
 		if err := need("candidate"); err != nil {
 			return err
 		}
@@ -292,19 +304,29 @@ func closeUnit(f opFlags, unit *object) error {
 }
 
 func addCheck(f opFlags, unit *object) error {
+	check, err := readCheck(f)
+	if err != nil {
+		return err
+	}
+	return appendCheck(unit, check)
+}
+
+func readCheck(f opFlags) (*object, error) {
 	root, err := readJSONFile(f.check)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	check, err := normalizeCheck(root, "check")
-	if err != nil {
-		return err
-	}
-	checks, ok := asArray(unit.get("local_checks"))
+	return normalizeCheck(root, "check")
+}
+
+// appendCheck adds a check to a unit or archived attempt and keeps its
+// reviewed_paths equal to the union of its checks' paths.
+func appendCheck(target, check *object) error {
+	checks, ok := asArray(target.get("local_checks"))
 	if !ok {
 		return refuse("unit local_checks is not an array")
 	}
-	paths, ok := asArray(unit.get("reviewed_paths"))
+	paths, ok := asArray(target.get("reviewed_paths"))
 	if !ok {
 		return refuse("unit reviewed_paths is not an array")
 	}
@@ -318,9 +340,68 @@ func addCheck(f opFlags, unit *object) error {
 			union = append(union, p)
 		}
 	}
-	unit.set("local_checks", append(append([]any{}, checks...), check))
-	unit.set("reviewed_paths", union)
+	target.set("local_checks", append(append([]any{}, checks...), check))
+	target.set("reviewed_paths", union)
 	return nil
+}
+
+// addCheckToAttempt appends an independently owned verifier check to the
+// archived candidate attempt of the requested wave. The rest of an archived
+// attempt stays immutable. The owner must not take part in any other attempt
+// or in the live state, and must not be this attempt's assignment owner.
+func addCheckToAttempt(f opFlags, unit *object) error {
+	attempts, ok := asArray(unit.get("attempts"))
+	if !ok {
+		return refuse("unit attempts is not an array")
+	}
+	var attempt *object
+	var others []*object
+	for _, a := range attempts {
+		o, ok := asObject(a)
+		if ok && isInteger(o.get("wave")) && strconv.FormatFloat(num(o.get("wave")), 'f', 0, 64) == f.wave {
+			attempt = o
+		} else if ok {
+			others = append(others, o)
+		}
+	}
+	if attempt == nil {
+		return refuse("unit %s has no archived attempt with wave %s", q(f.id), f.wave)
+	}
+	if status, _ := attempt.get("status").(string); status != "candidate" {
+		return refuse("archived attempt of wave %s has status %s; add-check -wave needs candidate", f.wave, q(status))
+	}
+	check, err := readCheck(f)
+	if err != nil {
+		return err
+	}
+	owner, ok := check.get("agent_id").(string)
+	if !ok {
+		return refuse("check agent_id is missing or not a string")
+	}
+	if isStr(attempt.get("agent_id"), owner) {
+		return refuse("check owner %s is the assignment owner of wave %s; a verifier must be independent", q(owner), f.wave)
+	}
+	for _, o := range append(others, unit) {
+		if participates(o, owner) {
+			return refuse("check owner %s already takes part in another attempt or in the live state of this unit", q(owner))
+		}
+	}
+	return appendCheck(attempt, check)
+}
+
+// participates reports whether agent owns the assignment or any check of an
+// attempt or of the live unit.
+func participates(o *object, agent string) bool {
+	if isStr(o.get("agent_id"), agent) {
+		return true
+	}
+	checks, _ := asArray(o.get("local_checks"))
+	for _, c := range checks {
+		if co, ok := asObject(c); ok && isStr(co.get("agent_id"), agent) {
+			return true
+		}
+	}
+	return false
 }
 
 func reopenUnit(f opFlags, unit *object) error {
