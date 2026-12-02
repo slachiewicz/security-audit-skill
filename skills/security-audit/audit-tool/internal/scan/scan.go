@@ -145,7 +145,8 @@ func (s *scanner) applyRules(relative string, original, stripped string, rules [
 	}
 }
 
-// extension is path.extname for a base name, lower-cased.
+// extension is the lower-cased suffix of a base name from its last dot, or ""
+// for a name with no dot or only a leading one.
 func extension(name string) string {
 	dot := strings.LastIndex(name, ".")
 	if dot <= 0 {

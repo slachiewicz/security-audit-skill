@@ -7,10 +7,11 @@ import (
 	"unicode/utf8"
 )
 
-// space matches white space of any script; RE2's \s is ASCII only.
+// space matches white space of any script; RE2's \s alone is ASCII only.
 const space = `[\s\x0b\p{Z}]`
 
-// Word boundaries need no translation: Go's \b is ASCII-only.
+// compile builds a rule pattern, widening every \s to space. Go's \b is
+// ASCII-only, which the rules rely on.
 func compile(pattern string) *regexp.Regexp {
 	return regexp.MustCompile(strings.ReplaceAll(pattern, `\s`, space))
 }
@@ -72,9 +73,9 @@ var (
 )
 
 // assumeNotNew reports whether the line holds an ASSUME that is not followed
-// by NEW. It reproduces the lookahead (?!\s{1,8}NEW\b): the lookahead holds
-// only when the whole whitespace run is one to eight characters long and NEW
-// follows it at a word boundary.
+// by NEW. RE2 has no lookahead, so it checks by hand what (?!\s{1,8}NEW\b)
+// would: NEW follows only when the whole whitespace run is one to eight
+// characters long and NEW sits at a word boundary.
 func assumeNotNew(line string) bool {
 	for _, span := range assumeWord.FindAllStringIndex(line, -1) {
 		if !newFollows(line[span[1]:]) {
