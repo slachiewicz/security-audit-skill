@@ -27,6 +27,8 @@ import (
 	"path/filepath"
 	"strings"
 	"unicode/utf8"
+
+	"audit-tool/internal/core"
 )
 
 const (
@@ -442,17 +444,5 @@ func asciiJSON(v any) string {
 	if err != nil {
 		return `{"promoted":[],"rejected":[{"path":"","reason":"result cannot be encoded"}]}`
 	}
-	var b strings.Builder
-	for _, r := range string(encoded) {
-		switch {
-		case r < 0x7f:
-			b.WriteRune(r)
-		case r > 0xffff:
-			r -= 0x10000
-			fmt.Fprintf(&b, `\u%04x\u%04x`, 0xd800+(r>>10), 0xdc00+(r&0x3ff))
-		default:
-			fmt.Fprintf(&b, `\u%04x`, r)
-		}
-	}
-	return b.String()
+	return core.ASCIIOnly(string(encoded))
 }
