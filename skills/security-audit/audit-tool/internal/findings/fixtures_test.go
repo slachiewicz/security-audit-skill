@@ -1,6 +1,7 @@
 package findings
 
 import (
+	"audit-tool/internal/core"
 	"bytes"
 	"encoding/json"
 	"fmt"
@@ -119,7 +120,7 @@ func list(o obj, key string) []any { return o[key].([]any) }
 func producerShaped() []any {
 	demonstrated := confirmed()
 	demonstrated["conditions"] = []any{obj{"kind": "authentication_level", "description": "The attacker needs a normal account."}}
-	sub(demonstrated, "execution")["payloads"] = []any{"", " \t\r\n", "\u0000\u001f\u007f", "\u034f", "\ufe0f", "{{HI}}", "{{LO}}", `[{,}]\"`}
+	sub(demonstrated, "execution")["payloads"] = []any{"", " \t\r\n", "\u0000\u001f\u007f", "\u034f", "\ufe0f", `[{,}]\"`}
 	sub(demonstrated, "remediation")["code_changes"] = []any{obj{"file_name": "src/handler.c", "fixed_code": ""}}
 	blocked := needsValidation()
 	delete(sub(blocked, "validation_plan"), "deployment")
@@ -183,15 +184,15 @@ func init() {
 	accept("one-line-trace", []any{oneLine})
 
 	exact := confirmed()
-	sub(exact, "execution")["payloads"] = []any{"", " \t\r\n", "\u0000\u001f\u007f", "\u034f", "\ufe0f", "{{HI}}", "{{LO}}"}
-	sub(exact, "remediation")["code_changes"] = []any{obj{"file_name": "src/handler.c", "fixed_code": "\u0000 \t\r\n\u001f\u007f\u034f\ufe0f{{HI}}x{{LO}}"}}
+	sub(exact, "execution")["payloads"] = []any{"", " \t\r\n", "\u0000\u001f\u007f", "\u034f", "\ufe0f"}
+	sub(exact, "remediation")["code_changes"] = []any{obj{"file_name": "src/handler.c", "fixed_code": "\u0000 \t\r\n\u001f\u007f\u034f\ufe0fx"}}
 	accept("exact-payload-strings", []any{exact})
 
 	unicode := confirmed()
 	unicode["title"] = "Finding \U0001F600 cafe\u0301"
-	tracePtr(unicode, 0)["file"] = "src/日本語/cafe\u0301-\U0001F600.ts"
-	evidencePtr(unicode, 0)["file"] = "src/mañana/файл.ts"
-	sub(unicode, "remediation")["code_changes"] = []any{obj{"file_name": "src/修正/éxito.ts", "fixed_code": "replacement"}}
+	tracePtr(unicode, 0)["file"] = "src/%E6%97%A5%E6%9C%AC%E8%AA%9E/cafe%CC%81-%F0%9F%98%80.ts"
+	evidencePtr(unicode, 0)["file"] = "src/ma%C3%B1ana/%D1%84%D0%B0%D0%B9%D0%BB.ts"
+	sub(unicode, "remediation")["code_changes"] = []any{obj{"file_name": "src/%E4%BF%AE%E6%AD%A3/%C3%A9xito.ts", "fixed_code": "replacement"}}
 	accept("legitimate-unicode", []any{unicode})
 
 	// Evidence basis and its paired fields.
@@ -234,9 +235,8 @@ func init() {
 		"controls":    "\u0000\t\r\n\u001f\u007f\u200b",
 		"cgj":         "\u034f",
 		"vs16":        "\ufe0f",
-		"high":        "{{HI}}",
-		"low":         "{{LO}}",
-		"high-suffix": "visible{{HI}}",
+		"bidi":        "visible\u202e",
+		"zwj":         "visible\u200d",
 	}
 	for label, invisible := range invisibles {
 		proseCases := []struct {
@@ -283,7 +283,7 @@ func init() {
 		"/etc/passwd", "../src/file.c", "src/../file.c", "src//file.c", `C:\src\file.c`,
 		"src/file:name.c", "src/file\nname.c", "src/file\u0001name.c", "src/file\u0085name.c",
 		"src/file\u2028name.c", "src/file\u202ename.c", "src/file\u2066name.c", "src/file\u200dname.c",
-		"src/file\u034fname.c", "src/file\ufe0fname.c", "src/file{{HI}}name.c", "src/file{{LO}}name.c",
+		"src/file\u034fname.c", "src/file\ufe0fname.c", "src/caf\u00e9/x.c", "src/\u65e5\u672c\u8a9e.c", "src/caf%e9/x.c", "src/100%", "src/a%2", "src/file%00.c", "src/file%E2%80%AE.c", "src/file%FF.c",
 		"CON", "src/con.txt", "src/PRN", "src/AUX.c", "src/NUL", "src/COM1.log", "src/lpt9",
 		"src/CONIN$", "src/CONOUT$.txt", "src/CLOCK$.txt", "src/COM\u00b9.log", "src/LPT\u00b2.log",
 		"src /file.c", "src./file.c", "src/file.c ", "src/file.c.",
@@ -297,7 +297,7 @@ func init() {
 	reject("bad-path-code-change", mutated(confirmed, func(f obj) {
 		sub(f, "remediation")["code_changes"] = []any{obj{"file_name": "src/file:name.c", "fixed_code": "replacement"}}
 	}), "code_changes[0].file_name")
-	for i, good := range []string{"src/handler.js", "src/caf\u00e9/handler.js", "src/a b/c.go", "src/.hidden/x", "a", "src/com10.txt", "src/lpt0", "src/communist.go", "src/console.go"} {
+	for i, good := range []string{"src/handler.js", "src/caf%C3%A9/handler.js", "src/100%25.c", "src/a b/c.go", "src/.hidden/x", "a", "src/com10.txt", "src/lpt0", "src/communist.go", "src/console.go"} {
 		accept(fmt.Sprintf("good-path-%02d", i), mutated(confirmed, func(f obj) { tracePtr(f, 0)["file"] = good }))
 	}
 
@@ -308,7 +308,7 @@ func init() {
 	reject("terminal-controls", []any{controls}, `\u001b`)
 
 	// Semantic shapes the schema also reports.
-	reject("lone-surrogate-title", func() any { f := producerShaped(); f[0].(obj)["title"] = "{{HI}}"; return f }(), "must contain only valid Unicode scalar values")
+	addFixture("lone-surrogate-title", []byte(`[{"verdict":"rejected","fingerprint":"a","title":"\ud800","description":"d","claimed_root_cause":"c",`+rejectedTail), 1, "invalid JSON syntax")
 	reject("format-control-path", func() any { f := producerShaped(); tracePtr(f[0].(obj), 0)["file"] = "src/file\u202ename.c"; return f }(), "safe repository-relative source path")
 
 	// Trace shapes: non-object entries, wrong kinds, odd value kinds in diagnostics.
@@ -386,7 +386,7 @@ func init() {
 	raw("syntax-vt", "[\v]", 1, "invalid JSON syntax")
 	raw("syntax-key-not-string", `[{1:2}]`, 1, "invalid JSON syntax")
 	raw("syntax-literal-prefix", `[trueish]`, 1, "invalid JSON syntax")
-	raw("syntax-garbage-then-deep", strings.Repeat("[", 70)+"x", 1, "64 level nesting depth limit")
+	raw("syntax-garbage-then-deep", strings.Repeat("[", 70)+"x", 1, "nesting depth limit 64")
 	raw("syntax-garbage-then-wide", "[0,0,0,"+strings.Repeat("0,", 1100)+"x", 1, "1000 item array limit")
 	raw("whitespace-forms", " \t\r\n[ \t\r\n] \n", 0, "PASS: 0 findings valid")
 	raw("number-forms-ok", `[{"verdict":"rejected","fingerprint":"a","trace":[{"kind":"sink","file":"a.c","line":1E0,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1.0e+0,"description":"d"}],"title":"t","description":"d","claimed_root_cause":"c","reason":"r"}]`, 0, "PASS: 1 findings valid")
@@ -395,14 +395,14 @@ func init() {
 	raw("numeric-key-order", `[{"verdict":"rejected","b":1,"10":2,"2":3,"a":4,"4294967294":5,"4294967295":6,"01":7,"-1":8,"1e3":9}]`, 1, "ERROR:")
 	raw("proto-key", `[{"__proto__":{"verdict":"confirmed"},"verdict":"rejected"}]`, 1, "ERROR:")
 	raw("constructor-proto-keys", `[{"constructor":1,"toString":2,"hasOwnProperty":3,"__proto__":4}]`, 1, "ERROR:")
-	raw("escaped-keys", `[{"a\u0000b":1,"\ud83d\ude00":2,"\ud800":3,"x\"y":4,"é":5,"caf\u00e9":6}]`, 1, "ERROR:")
-	raw("lone-surrogate-escapes", `[{"verdict":"rejected","fingerprint":"a","title":"\ud800","description":"\udc00x","claimed_root_cause":"\ud83d\ude00","reason":"\ud83d\u0041"}]`, 1, "ERROR:")
+	raw("escaped-keys", `[{"a\u0000b":1,"\ud83d\ude00":2,"\ud800":3,"x\"y":4,"é":5,"caf\u00e9":6}]`, 1, "invalid JSON syntax")
+	raw("lone-surrogate-escapes", `[{"verdict":"rejected","fingerprint":"a","title":"\ud800","description":"\udc00x","claimed_root_cause":"\ud83d\ude00","reason":"\ud83d\u0041"}]`, 1, "invalid JSON syntax")
 	raw("pair-escape-title", `[{"verdict":"rejected","fingerprint":"a","title":"\ud83d\ude00","description":"d","claimed_root_cause":"c",`+rejectedTail, 0, "PASS:")
 	raw("raw-line-separators", "[{\"verdict\":\"rejected\",\"fingerprint\":\"a\",\"title\":\"x\u2028y\u2029z\",\"description\":\"d\",\"claimed_root_cause\":\"c\","+rejectedTail, 0, "PASS:")
 	raw("brace-in-string", `[{"verdict":"rejected","fingerprint":"a","title":"[[[[{{{{ \" ]]]","description":"d","claimed_root_cause":"c",`+rejectedTail, 0, "PASS:")
 	raw("depth-exactly-64", strings.Repeat("[", 64)+strings.Repeat("]", 64), 1, "ERROR:")
-	raw("depth-65", strings.Repeat("[", 65)+"0"+strings.Repeat("]", 65), 1, "64 level nesting depth limit")
-	raw("depth-65-objects", strings.Repeat(`{"a":`, 65)+"0"+strings.Repeat("}", 65), 1, "64 level nesting depth limit")
+	raw("depth-65", strings.Repeat("[", 65)+"0"+strings.Repeat("]", 65), 1, "nesting depth limit 64")
+	raw("depth-65-objects", strings.Repeat(`{"a":`, 65)+"0"+strings.Repeat("}", 65), 1, "nesting depth limit 64")
 	raw("depth-in-strings-ignored", `["[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["]`, 1, "ERROR:")
 	raw("depth-at-data-limit", `[`+strings.Repeat(`{"a":`, 62)+"0"+strings.Repeat("}", 62)+`]`, 1, "ERROR:")
 	raw("array-1000", "["+strings.TrimSuffix(strings.Repeat("null,", 1000), ",")+"]", 1, "output capped at 100")
@@ -416,8 +416,8 @@ func init() {
 	raw("enum-diagnostics", `[{"verdict":"confirmed","fingerprint":"a","trace":[{"kind":1e999,"file":"a.c","line":1,"scope":"s","description":"d"}],"conditions":[{"kind":"`+strings.Repeat("z", 300)+`","description":"d"}]}]`, 1, "invalid value")
 
 	// Large inputs.
-	addFixture("oversized-input", bytes.Repeat([]byte{' '}, limitInputBytes+1), 1, "input exceeds 5242880 byte limit")
-	addFixture("exactly-limit-input", append([]byte("[]"), bytes.Repeat([]byte{' '}, limitInputBytes-2)...), 0, "PASS: 0 findings valid")
+	addFixture("oversized-input", bytes.Repeat([]byte{' '}, core.MaxInputBytes+1), 1, "input exceeds 5242880 byte limit")
+	addFixture("exactly-limit-input", append([]byte("[]"), bytes.Repeat([]byte{' '}, core.MaxInputBytes-2)...), 0, "PASS: 0 findings valid")
 	invalid := marshal(func() any {
 		f := producerShaped()
 		sub(f[0].(obj), "execution")["payloads"] = []any{"INVALID_UTF8"}
@@ -465,7 +465,7 @@ func init() {
 	reject("uniqueness-structured-at-limit", mutated(needsValidation, func(f obj) { f["blockers"] = structured }), "ERROR:")
 	addFixture("uniqueness-key-order", bytes.Replace(marshal([]any{confirmed()}), []byte(`"conditions":[]`), []byte(`"conditions":[{"kind":"data_state","description":"x"},{"description":"x","kind":"data_state"}]`), 1), 1, "items must be unique; duplicate at index 1")
 	addFixture("uniqueness-number-forms", []byte(`[{"verdict":"needs_validation","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","line":1,"scope":"s","description":"d"},{"kind":"sink","file":"a.c","line":1.0,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"blockers":["b"],"validation_plan":{"local":"l"}}]`), 1, "items must be unique; duplicate at index 1")
-	addFixture("uniqueness-surrogate-keys", []byte(`[{"verdict":"needs_validation","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","line":1,"scope":"s","description":"d","\ud83d\ude00":1,"\ue000":2,"\ud800":3}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"blockers":["b","\ud800","\ud800"],"validation_plan":{"local":"l"}}]`), 1, "ERROR:")
+	addFixture("uniqueness-surrogate-keys", []byte(`[{"verdict":"needs_validation","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","line":1,"scope":"s","description":"d","\ud83d\ude00":1,"\ue000":2,"\ud800":3}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"blockers":["b","\ud800","\ud800"],"validation_plan":{"local":"l"}}]`), 1, "invalid JSON syntax")
 
 	// Input path forms.
 	fixtureList = append(fixtureList,

@@ -69,7 +69,7 @@
   "name": "too many units",
   "exit": 1,
   "stdout": "",
-  "stderr": "Failed to parse coverage ledger: input exceeds 10000 top-level unit limit\n"
+  "stderr": "Failed to parse coverage ledger: input exceeds 10000 item array limit\n"
  },
  {
   "name": "too many items",
@@ -93,43 +93,43 @@
   "name": "truncated",
   "exit": 1,
   "stdout": "",
-  "stderr": "Failed to parse coverage ledger: input has truncated JSON structure\n"
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
  },
  {
   "name": "unterminated string",
   "exit": 1,
   "stdout": "",
-  "stderr": "Failed to parse coverage ledger: input has an unterminated JSON string\n"
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
  },
  {
   "name": "mismatched containers",
   "exit": 1,
   "stdout": "",
-  "stderr": "Failed to parse coverage ledger: input has mismatched JSON containers\n"
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
  },
  {
   "name": "no value",
   "exit": 1,
   "stdout": "",
-  "stderr": "Failed to parse coverage ledger: input has no JSON value\n"
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
  },
  {
   "name": "two roots",
   "exit": 1,
   "stdout": "",
-  "stderr": "Failed to parse coverage ledger: input has malformed JSON structure\n"
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
  },
  {
   "name": "missing colon",
   "exit": 1,
   "stdout": "",
-  "stderr": "Failed to parse coverage ledger: input has malformed JSON object structure\n"
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
  },
  {
   "name": "comma at start",
   "exit": 1,
   "stdout": "",
-  "stderr": "Failed to parse coverage ledger: input has malformed JSON collection structure\n"
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
  },
  {
   "name": "syntax error after preflight",
@@ -147,13 +147,13 @@
   "name": "trailing comma",
   "exit": 1,
   "stdout": "",
-  "stderr": "Failed to parse coverage ledger: input has malformed JSON array structure\n"
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
  },
  {
   "name": "bom",
   "exit": 1,
   "stdout": "",
-  "stderr": "Failed to parse coverage ledger: input has malformed JSON structure\n"
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
  },
  {
   "name": "control characters",
@@ -210,76 +210,106 @@
   "stderr": "ERROR: $[1].canonical_refs: semantic tuple already uses coverage ID \"zzz::src%2Fauthz.ts%23requireOwner::packages%2Fapi::ATTACK-CLASSES.md%23Access%20control\" at $[0]\nERROR: $[1].coverage_id: units must be sorted lexicographically\nFAIL: 2 validation error(s)\n"
  },
  {
-  "name": "unsorted astral vs bmp",
+  "name": "rejected ref café",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs: missing required field \"surface\"\nERROR: $[0].canonical_refs: missing required field \"boundary\"\nERROR: $[0].canonical_refs: missing required field \"subsystem\"\nERROR: $[0].canonical_refs: missing required field \"attack_class\"\nERROR: $[1].canonical_refs: missing required field \"surface\"\nERROR: $[1].canonical_refs: missing required field \"boundary\"\nERROR: $[1].canonical_refs: missing required field \"subsystem\"\nERROR: $[1].canonical_refs: missing required field \"attack_class\"\nERROR: $[1].canonical_refs: semantic tuple already uses coverage ID \"～\" at $[0]\nERROR: $[1].coverage_id: units must be sorted lexicographically\nFAIL: 10 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
  },
  {
-  "name": "non NFC ref",
+  "name": "rejected ref é",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
  },
  {
-  "name": "ref bad\u0000ref",
+  "name": "rejected ref K",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
  },
  {
-  "name": "ref hidden​ref",
+  "name": "rejected ref bad\u0000ref",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nERROR: $[0].coverage_id: invalid text\nFAIL: 2 validation error(s)\n"
  },
  {
-  "name": "ref  padded",
+  "name": "rejected ref hidden​ref",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nERROR: $[0].coverage_id: invalid text\nFAIL: 2 validation error(s)\n"
  },
  {
-  "name": "ref oké",
+  "name": "rejected ref  padded",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "rejected ref caf%E9",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "rejected ref 100%",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "rejected ref a%2",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "rejected ref a%c3%a9",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "rejected ref a%00b",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "rejected ref %C3",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "accepted ref caf%C3%A9",
   "exit": 0,
   "stdout": "PASS: 1 coverage units valid\n",
   "stderr": ""
  },
  {
-  "name": "ref 각",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "ref 각",
+  "name": "accepted ref 100%25",
   "exit": 0,
   "stdout": "PASS: 1 coverage units valid\n",
   "stderr": ""
  },
  {
-  "name": "ref Å",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+  "name": "accepted ref a b",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
  },
  {
-  "name": "ref ạ̇",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+  "name": "accepted ref src/x.ts#POST /users/:id",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
  },
  {
-  "name": "ref ạ̇",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "ref ̈́",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+  "name": "accepted ref %E2%84%AA",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
  },
  {
   "name": "lifecycle mismatch",
@@ -309,7 +339,7 @@
   "name": "null selected and excluded",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].selected_companion_blocks[0]: invalid text\nERROR: $[0].excluded_blocks[0].block: invalid text\nERROR: $[0].excluded_blocks[0].block: block is also selected\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0].selected_companion_blocks[0]: invalid ASCII reference; write other characters as %XX\nERROR: $[0].excluded_blocks[0].block: invalid reference; use ASCII and write other characters as %XX\nERROR: $[0].excluded_blocks[0].block: block is also selected\nFAIL: 3 validation error(s)\n"
  },
  {
   "name": "local check",
@@ -621,7 +651,7 @@
   "name": "integer keys in object",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: missing required field \"coverage_id\"\nERROR: $[0]: missing required field \"canonical_refs\"\nERROR: $[0]: missing required field \"surface\"\nERROR: $[0]: missing required field \"boundary\"\nERROR: $[0]: missing required field \"subsystem\"\nERROR: $[0]: missing required field \"attack_class\"\nERROR: $[0]: missing required field \"starting_paths\"\nERROR: $[0]: missing required field \"ordinary_attack_class_block\"\nERROR: $[0]: missing required field \"selected_companion_blocks\"\nERROR: $[0]: missing required field \"excluded_blocks\"\nERROR: $[0]: missing required field \"prior_status\"\nERROR: $[0]: missing required field \"attempts\"\nERROR: $[0]: missing required field \"wave\"\nERROR: $[0]: missing required field \"status\"\nERROR: $[0]: missing required field \"agent_id\"\nERROR: $[0]: missing required field \"reviewed_paths\"\nERROR: $[0]: missing required field \"local_checks\"\nERROR: $[0]: missing required field \"result_fingerprints\"\nERROR: $[0]: missing required field \"unresolved\"\nERROR: $[0].surface: invalid text\nERROR: $[0].boundary: invalid text\nERROR: $[0].subsystem: invalid text\nERROR: $[0].attack_class: invalid text\nERROR: $[0].canonical_refs: expected object\nERROR: $[0].coverage_id: invalid text\nERROR: $[0].starting_paths: expected array\nERROR: $[0].ordinary_attack_class_block: expected null or non-empty text\nERROR: $[0].selected_companion_blocks: expected array\nERROR: $[0].excluded_blocks: expected array\nERROR: $[0].prior_status: invalid value \"\u003cundefined\u003e\"\nERROR: $[0].status: invalid value \"\u003cundefined\u003e\"\nERROR: $[0].wave: expected a positive integer\nERROR: $[0].agent_id: expected null or a safe agent ID\nERROR: $[0].attempts: expected array\nERROR: $[0].reviewed_paths: expected array\nERROR: $[0].local_checks: expected array\nERROR: $[0].result_fingerprints: expected array\nERROR: $[0].unresolved: expected array\nFAIL: 38 validation error(s)\n"
+  "stderr": "ERROR: $[0]: missing required field \"coverage_id\"\nERROR: $[0]: missing required field \"canonical_refs\"\nERROR: $[0]: missing required field \"surface\"\nERROR: $[0]: missing required field \"boundary\"\nERROR: $[0]: missing required field \"subsystem\"\nERROR: $[0]: missing required field \"attack_class\"\nERROR: $[0]: missing required field \"starting_paths\"\nERROR: $[0]: missing required field \"ordinary_attack_class_block\"\nERROR: $[0]: missing required field \"selected_companion_blocks\"\nERROR: $[0]: missing required field \"excluded_blocks\"\nERROR: $[0]: missing required field \"prior_status\"\nERROR: $[0]: missing required field \"attempts\"\nERROR: $[0]: missing required field \"wave\"\nERROR: $[0]: missing required field \"status\"\nERROR: $[0]: missing required field \"agent_id\"\nERROR: $[0]: missing required field \"reviewed_paths\"\nERROR: $[0]: missing required field \"local_checks\"\nERROR: $[0]: missing required field \"result_fingerprints\"\nERROR: $[0]: missing required field \"unresolved\"\nERROR: $[0].surface: invalid text\nERROR: $[0].boundary: invalid text\nERROR: $[0].subsystem: invalid text\nERROR: $[0].attack_class: invalid text\nERROR: $[0].canonical_refs: expected object\nERROR: $[0].coverage_id: invalid text\nERROR: $[0].starting_paths: expected array\nERROR: $[0].ordinary_attack_class_block: expected null or an ASCII reference; write other characters as %XX\nERROR: $[0].selected_companion_blocks: expected array\nERROR: $[0].excluded_blocks: expected array\nERROR: $[0].prior_status: invalid value \"\u003cundefined\u003e\"\nERROR: $[0].status: invalid value \"\u003cundefined\u003e\"\nERROR: $[0].wave: expected a positive integer\nERROR: $[0].agent_id: expected null or a safe agent ID\nERROR: $[0].attempts: expected array\nERROR: $[0].reviewed_paths: expected array\nERROR: $[0].local_checks: expected array\nERROR: $[0].result_fingerprints: expected array\nERROR: $[0].unresolved: expected array\nFAIL: 38 validation error(s)\n"
  },
  {
   "name": "reassigned",
@@ -780,6 +810,54 @@
   "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
  },
  {
+  "name": "unsafe path src/café/handler.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/İ",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/file%.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/file%2.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/file%c3%a9.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/file%00.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/file%E2%80%AE.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/file%FF.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
   "name": "unsafe path src/file.js.",
   "exit": 1,
   "stdout": "",
@@ -882,7 +960,19 @@
   "stderr": ""
  },
  {
-  "name": "safe path src/café/handler.js",
+  "name": "safe path src/caf%C3%A9/handler.js",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "safe path src/100%25.txt",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "safe path src/a b.txt",
   "exit": 0,
   "stdout": "PASS: 1 coverage units valid\n",
   "stderr": ""
@@ -913,24 +1003,6 @@
  },
  {
   "name": "safe path src/cons",
-  "exit": 0,
-  "stdout": "PASS: 1 coverage units valid\n",
-  "stderr": ""
- },
- {
-  "name": "safe path src/İ",
-  "exit": 0,
-  "stdout": "PASS: 1 coverage units valid\n",
-  "stderr": ""
- },
- {
-  "name": "safe path src/conİn$",
-  "exit": 0,
-  "stdout": "PASS: 1 coverage units valid\n",
-  "stderr": ""
- },
- {
-  "name": "safe path src/ſconin$",
   "exit": 0,
   "stdout": "PASS: 1 coverage units valid\n",
   "stderr": ""
@@ -1056,7 +1128,61 @@
   "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
  },
  {
+  "name": "invisible surface 9",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible reason 9",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible surface 10",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible reason 10",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
   "name": "pair surrogate",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "lone surrogate escape",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
+ },
+ {
+  "name": "unicode prose",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "prose with a bidi control",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "prose with a control",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "prose with a newline",
   "exit": 0,
   "stdout": "PASS: 1 coverage units valid\n",
   "stderr": ""
@@ -1065,19 +1191,19 @@
   "name": "lone high then text",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
  },
  {
   "name": "lone low",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].status: invalid value \"a\\ude00b\"\nFAIL: 1 validation error(s)\n"
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
  },
  {
   "name": "lone surrogates in path quote",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].reviewed_paths[0]: invalid repository-relative path\nERROR: $[0].reviewed_paths: \"src/\\ud800.js\" has no check owner\nERROR: $[0].reviewed_paths: unit with status \"in_progress\" must keep this array empty\nFAIL: 3 validation error(s)\n"
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
  },
  {
   "name": "long status clipped",
@@ -1089,13 +1215,13 @@
   "name": "long astral status clipped",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].status: invalid value \"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀...\"\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].status: invalid value \"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "odd clip",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].status: invalid value \"😀yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy...\"\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].status: invalid value \"😀yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy😀\"\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "quotes and tabs in status",
@@ -1107,7 +1233,7 @@
   "name": "noncanonical ordinary block",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].ordinary_attack_class_block: expected null or non-empty text\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].ordinary_attack_class_block: expected null or an ASCII reference; write other characters as %XX\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "bad lifecycle",
@@ -1158,7 +1284,7 @@
   "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
  },
  {
-  "name": "multibyte canonical id",
+  "name": "percent-encoded canonical id",
   "exit": 0,
   "stdout": "PASS: 1 coverage units valid\n",
   "stderr": ""
@@ -1167,7 +1293,7 @@
   "name": "ref too long",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference; use ASCII and write other characters as %XX\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "error cap",

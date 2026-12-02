@@ -109,7 +109,7 @@ func TestReassignmentHistories(t *testing.T) {
 	accepted, rejected := 0, 0
 	for _, h := range histories {
 		for _, l := range lives {
-			_, errs, fail := checkText(string(historyLedger(h, l)))
+			_, errs, fail := checkText(historyLedger(h, l))
 			if fail != "" {
 				t.Fatal(fail)
 			}

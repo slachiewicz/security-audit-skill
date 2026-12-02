@@ -1,6 +1,7 @@
 package ledger
 
 import (
+	"audit-tool/internal/core"
 	"bytes"
 	"encoding/json"
 	"errors"
@@ -47,7 +48,7 @@ func ledgerFile(units []M) []byte {
 	for i, u := range units {
 		arr[i] = u
 	}
-	return append(marshalIndent(mustParse(marshal(arr))), '\n')
+	return core.Marshal(mustParse(marshal(arr)))
 }
 
 type env struct {
@@ -171,7 +172,7 @@ func (e *env) expect(got []byte, units []M, touched ...int) {
 	if !reflect.DeepEqual(g, w) {
 		e.t.Fatalf("documents differ\n got: %s\nwant: %s", marshal(g), marshal(w))
 	}
-	if canon := append(marshalIndent(mustParse(got)), '\n'); !bytes.Equal(canon, got) {
+	if canon := core.Marshal(mustParse(got)); !bytes.Equal(canon, got) {
 		e.t.Fatalf("file is not in the canonical layout:\n%s", got)
 	}
 	orig, now := unitChunks(ledgerFile(fixtureUnitsFor(units))), unitChunks(got)
@@ -196,7 +197,7 @@ func unitChunks(file []byte) []string {
 	arr, _ := asArray(mustParse(file))
 	out := make([]string, len(arr))
 	for i, u := range arr {
-		out[i] = string(marshalIndent(u))
+		out[i] = strings.TrimSuffix(string(core.Marshal(u)), "\n")
 	}
 	return out
 }
@@ -652,7 +653,7 @@ func TestSerializationRoundTrip(t *testing.T) {
   {
     "a": [],
     "b": {},
-    "c": "x\u0000\u001f\"\\\n\ud800 é😀",
+    "c": "x\u0000\u001f\"\\\n é😀",
     "d": [1, 2.50, 1e3, -0, true, false, null],
     "2": 1
   }
@@ -662,7 +663,7 @@ func TestSerializationRoundTrip(t *testing.T) {
   {
     "a": [],
     "b": {},
-    "c": "x\u0000\u001f\"\\\n\ud800 é😀",
+    "c": "x\u0000\u001f\"\\\n é😀",
     "d": [
       1,
       2.50,
@@ -676,11 +677,11 @@ func TestSerializationRoundTrip(t *testing.T) {
   }
 ]
 `
-	tree, err := parseJSON(in)
+	tree, err := core.Parse([]byte(in), core.Limits{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := string(marshalIndent(tree)) + "\n"; got != want {
+	if got := string(core.Marshal(tree)); got != want {
 		t.Fatalf("got:\n%s\nwant:\n%s", got, want)
 	}
 }
@@ -688,13 +689,13 @@ func TestSerializationRoundTrip(t *testing.T) {
 func TestReplaceFileRefusesAChangedLedger(t *testing.T) {
 	e := newEnv(t, fixtureUnits())
 	before := e.read()
-	err := replaceFile(e.path, string(before)+" ", []byte("[]\n"))
+	err := replaceFile(e.path, append(bytes.Clone(before), ' '), []byte("[]\n"))
 	var r refusal
 	if !errors.As(err, &r) || !bytes.Equal(before, e.read()) {
 		t.Fatalf("got %v", err)
 	}
 	e.noTempFiles()
-	if err := replaceFile(e.path, string(before), []byte("[]\n")); err != nil || string(e.read()) != "[]\n" {
+	if err := replaceFile(e.path, before, []byte("[]\n")); err != nil || string(e.read()) != "[]\n" {
 		t.Fatalf("got %v", err)
 	}
 }
@@ -744,13 +745,13 @@ func TestAddCheckToArchivedAttempt(t *testing.T) {
 		tree := mustParse(got)
 		units, _ := asArray(tree)
 		u, _ := asObject(units[0])
-		if string(marshalIndent(u.get("local_checks"))) != string(marshalIndent(mustParse(marshal(reopenedCandidate()["local_checks"])))) {
+		if !core.Equal(u.Get("local_checks"), mustParse(marshal(reopenedCandidate()["local_checks"]))) {
 			t.Error("live local_checks changed")
 		}
-		attempts, _ := asArray(u.get("attempts"))
+		attempts, _ := asArray(u.Get("attempts"))
 		a, _ := asObject(attempts[0])
 		for _, k := range []string{"wave", "status", "agent_id", "result_fingerprints", "unresolved", "reassignment_reason"} {
-			if string(marshalIndent(a.get(k))) != string(marshalIndent(mustParse(marshal(archivedAttempt(M{"status": "candidate", "result_fingerprints": A{"src-router-missing-owner-check"}, "unresolved": A{}})[k])))) {
+			if !core.Equal(a.Get(k), mustParse(marshal(archivedAttempt(M{"status": "candidate", "result_fingerprints": A{"src-router-missing-owner-check"}, "unresolved": A{}})[k]))) {
 				t.Errorf("archived field %s changed", k)
 			}
 		}

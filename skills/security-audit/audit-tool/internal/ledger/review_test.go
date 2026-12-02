@@ -1,6 +1,7 @@
 package ledger
 
 import (
+	"audit-tool/internal/core"
 	"bytes"
 	"os"
 	"path/filepath"
@@ -155,16 +156,16 @@ func TestAddCheckWithFingerprint(t *testing.T) {
 			id := idOf(name)
 			got := string(e.ok("add-check", "-id", id, "-check", e.write("check.json", verifier()), "-fingerprint", "carried-root-cause"))
 			units, _ := asArray(mustParse([]byte(got)))
-			var u *object
+			var u *core.Object
 			for _, x := range units {
-				if o, _ := asObject(x); isStr(o.get("coverage_id"), id) {
+				if o, _ := asObject(x); isStr(o.Get("coverage_id"), id) {
 					u = o
 				}
 			}
-			if !isStr(u.get("status"), "candidate") {
-				t.Errorf("status %v", u.get("status"))
+			if !isStr(u.Get("status"), "candidate") {
+				t.Errorf("status %v", u.Get("status"))
 			}
-			prints := stringsIn(u.get("result_fingerprints"))
+			prints := stringsIn(u.Get("result_fingerprints"))
 			count := 0
 			for _, p := range prints {
 				if p == "carried-root-cause" {
@@ -174,10 +175,10 @@ func TestAddCheckWithFingerprint(t *testing.T) {
 			if count != 1 {
 				t.Errorf("fingerprints %v", prints)
 			}
-			if got := stringsIn(u.get("reviewed_paths")); len(got) < 2 || got[len(got)-1] != "src/authz.ts" {
+			if got := stringsIn(u.Get("reviewed_paths")); len(got) < 2 || got[len(got)-1] != "src/authz.ts" {
 				t.Errorf("reviewed_paths %v", got)
 			}
-			if name == "e-blocked" && len(stringsIn(u.get("unresolved"))) != 1 {
+			if name == "e-blocked" && len(stringsIn(u.Get("unresolved"))) != 1 {
 				t.Error("the blocker must stay recorded")
 			}
 		})

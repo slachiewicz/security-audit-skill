@@ -1,8 +1,10 @@
 package ledger
 
 import (
+	"audit-tool/internal/core"
 	"bytes"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -51,7 +53,7 @@ func corpus() []fixture {
 	add(ok("planned unit", ledgerOf(unit(nil))))
 	add(bad("missing attempts", ledgerOf(unit(M{"attempts": deleted})), `missing required field "attempts"`))
 	add(ok("covered unit", ledgerOf(covered(nil))))
-	add(ok("pretty printed", append(marshalIndent(mustParse(ledgerOf(unit(nil)))), '\n')))
+	add(ok("pretty printed", core.Marshal(mustParse(ledgerOf(unit(nil))))))
 
 	add(ok("structural characters in strings", ledgerOf(unit(M{
 		"surface": "Route \\ slash [list] {object}, colon: quoted \"value\"",
@@ -67,7 +69,7 @@ func corpus() []fixture {
 	add(bad("20000 nested", nested(20000, "0"), "exceeds nesting depth limit 64"))
 	add(bad("2M open", []byte(strings.Repeat("[", 2000000)), "exceeds nesting depth limit 64"))
 	add(bad("2M nested", nested(2000000, "0"), "exceeds nesting depth limit 64"))
-	add(bad("too many units", []byte("["+strings.Repeat("null,", 10000)+"null]"), "exceeds 10000 top-level unit limit"))
+	add(bad("too many units", []byte("["+strings.Repeat("null,", 10000)+"null]"), "exceeds 10000 item array limit"))
 	add(bad("too many items", []byte("[["+strings.Repeat("null,", 1000)+"null]]"), "exceeds 1000 item array limit"))
 	var fields []string
 	for i := 0; i <= 1000; i++ {
@@ -80,17 +82,17 @@ func corpus() []fixture {
 		arrays[i] = full
 	}
 	add(bad("too many values", []byte("["+strings.Join(arrays, ",")+"]"), "exceeds 500000 total value limit"))
-	add(bad("truncated", []byte("["), "truncated JSON structure"))
-	add(bad("unterminated string", []byte(`["unterminated`), "unterminated JSON string"))
-	add(bad("mismatched containers", []byte(`[{"field":1]`), "mismatched JSON containers"))
-	add(bad("no value", []byte("   "), "has no JSON value"))
-	add(bad("two roots", []byte("[] []"), "malformed JSON structure"))
-	add(bad("missing colon", []byte(`[{"a" 1}]`), "malformed JSON object structure"))
-	add(bad("comma at start", []byte(`[,1]`), "malformed JSON collection structure"))
+	add(bad("truncated", []byte("["), "invalid JSON syntax"))
+	add(bad("unterminated string", []byte(`["unterminated`), "invalid JSON syntax"))
+	add(bad("mismatched containers", []byte(`[{"field":1]`), "invalid JSON syntax"))
+	add(bad("no value", []byte("   "), "invalid JSON syntax"))
+	add(bad("two roots", []byte("[] []"), "invalid JSON syntax"))
+	add(bad("missing colon", []byte(`[{"a" 1}]`), "invalid JSON syntax"))
+	add(bad("comma at start", []byte(`[,1]`), "invalid JSON syntax"))
 	add(bad("syntax error after preflight", []byte(`[tru]`), "invalid JSON syntax"))
 	add(bad("leading zero", []byte(`[01]`), "invalid JSON syntax"))
-	add(bad("trailing comma", []byte(`[null,]`), "malformed JSON array structure"))
-	add(bad("bom", append([]byte("\xef\xbb\xbf"), []byte("[]")...), "malformed JSON structure"))
+	add(bad("trailing comma", []byte(`[null,]`), "invalid JSON syntax"))
+	add(bad("bom", append([]byte("\xef\xbb\xbf"), []byte("[]")...), "invalid JSON syntax"))
 	add(bad("control characters", append(append([]byte("["), controlPayload...), ']'), "Failed to parse coverage ledger: invalid JSON syntax\n"))
 	add(bad("not an array", []byte(`{"units": []}`), "$: expected a top-level array"))
 	add(bad("10000 nulls capped", []byte("["+strings.Repeat("null,", 9999)+"null]"), "output capped at 100", "$[0]: expected object"))
@@ -110,17 +112,16 @@ func corpus() []fixture {
 	zzz := defaultRefs()
 	zzz["surface"] = "zzz"
 	add(bad("unsorted", ledgerOf(unit(M{"canonical_refs": zzz}), unit(nil)), "sorted lexicographically"))
-	add(bad("unsorted astral vs bmp", ledgerOf(
-		unit(M{"coverage_id": "\uFF5E", "canonical_refs": M{}}),
-		unit(M{"coverage_id": "\U0001F600", "canonical_refs": M{}}),
-	), "sorted lexicographically"))
-	nfd := defaultRefs()
-	nfd["surface"] = "e\u0301"
-	add(bad("non NFC ref", ledgerOf(unit(M{"canonical_refs": nfd})), "invalid canonical reference"))
-	for _, ref := range []string{"bad\u0000ref", "hidden\u200bref", " padded", "ok\u00e9", "\u1100\u1161\u11a8", "\uac01", "\u212b", "a\u0323\u0307", "a\u0307\u0323", "\u0344"} {
+	// Identifiers are ASCII: another character is written as %XX escapes.
+	for _, ref := range []string{"caf\u00e9", "e\u0301", "\u212a", "bad\u0000ref", "hidden\u200bref", " padded", "caf%E9", "100%", "a%2", "a%c3%a9", "a%00b", "%C3"} {
 		r := defaultRefs()
 		r["surface"] = ref
-		add(fixture{name: "ref " + ref, data: ledgerOf(unit(M{"canonical_refs": r})), exit: -1})
+		add(bad("rejected ref "+ref, ledgerOf(unit(M{"canonical_refs": r})), "invalid canonical reference", "write other characters as %XX"))
+	}
+	for _, ref := range []string{"caf%C3%A9", "100%25", "a b", "src/x.ts#POST /users/:id", "%E2%84%AA"} {
+		r := defaultRefs()
+		r["surface"] = ref
+		add(ok("accepted ref "+ref, ledgerOf(unit(M{"canonical_refs": r}))))
 	}
 	lifecycle := defaultRefs()
 	lifecycle["lifecycle"] = "retry"
@@ -270,53 +271,54 @@ func corpus() []fixture {
 	paths := []string{
 		"/etc/passwd", "../src/file.js", "src/../file.js", "src/con.txt", "src/PRN", "src/AUX.c", "src/NUL",
 		"src/CLOCK$.txt", "src/conin$.txt", "src/conout$", "src/COM1.log", "src/lpt9", "src/COM\u00b9.log",
-		"src/lpt\u00b3", "src/file.js.", "C:/src/file.js", "src/file\n.js", "src/file\u0085.js",
+		"src/lpt\u00b3", "src/caf\u00e9/handler.js", "src/\u0130", "src/file%.js", "src/file%2.js", "src/file%c3%a9.js", "src/file%00.js", "src/file%E2%80%AE.js", "src/file%FF.js", "src/file.js.", "C:/src/file.js", "src/file\n.js", "src/file\u0085.js",
 		"src/file\u2028.js", "src/file\u200b.js", "src/file\u034f.js", "src/file\ufe0f.js", "src/cloc\u212A$",
 		"src/ConIn$", "~/x", "src//x", "src/./x", "a\\b", "src/x ", " src/x",
 	}
 	for _, p := range paths {
 		add(bad("unsafe path "+p, ledgerOf(unit(M{"starting_paths": A{p}})), "repository-relative path"))
 	}
-	for _, p := range []string{"src/handler.js", "src/caf\u00e9/handler.js", "src/com0.txt", "src/com0", "src/com10", "src/comx", "src/cons", "src/İ", "src/conİn$", "src/\u017Fconin$"} {
+	for _, p := range []string{"src/handler.js", "src/caf%C3%A9/handler.js", "src/100%25.txt", "src/a b.txt", "src/com0.txt", "src/com0", "src/com10", "src/comx", "src/cons"} {
 		add(ok("safe path "+p, ledgerOf(unit(M{"starting_paths": A{p}}))))
 	}
 	add(bad("empty starting paths", ledgerOf(unit(M{"starting_paths": A{}})), "must not be empty"))
 	add(bad("duplicate path", ledgerOf(unit(M{"starting_paths": A{"a", "a"}})), "duplicate entry"))
-	for i, invisible := range []string{"\u200b", "\u034f", "\ufe0f", "SURR", " ", "\u00a0", "\u0085", "\ufeff", "\u3164"} {
+	for i, invisible := range []string{"\u200b", "\u034f", "\ufe0f", " ", "\u00a0", "\u0085", "\ufeff", "\u3164", "\u0301", "\ue000", "\u202e"} {
 		surface := ledgerOf(unit(M{"surface": invisible}))
 		reason := ledgerOf(unit(M{"excluded_blocks": A{M{"block": "ATTACK-CLASSES.md#Access control", "reason": invisible}}}))
-		if invisible == "SURR" {
-			surface = bytes.ReplaceAll(surface, []byte(`"SURR"`), []byte(`"\ud800"`))
-			reason = bytes.ReplaceAll(reason, []byte(`"SURR"`), []byte(`"\ud800"`))
-		}
 		add(bad(fmt.Sprintf("invisible surface %d", i), surface, "surface"))
 		add(bad(fmt.Sprintf("invisible reason %d", i), reason, "reason"))
 	}
 	add(ok("pair surrogate", bytes.ReplaceAll(ledgerOf(unit(M{"surface": "SURR"})), []byte(`"SURR"`), []byte(`"\ud83d\ude00"`))))
-	add(bad("lone high then text", bytes.ReplaceAll(ledgerOf(unit(M{"surface": "SURR"})), []byte(`"SURR"`), []byte(`"\ud83dx"`)), "surface"))
-	add(bad("lone low", bytes.ReplaceAll(ledgerOf(unit(M{"status": "SURR"})), []byte(`"SURR"`), []byte(`"a\ude00b"`)), `invalid value "a\ude00b"`))
-	add(bad("lone surrogates in path quote", bytes.ReplaceAll(ledgerOf(unit(M{"status": "in_progress", "agent_id": "a", "reviewed_paths": A{"SURR"}})), []byte(`"SURR"`), []byte(`"src/\ud800.js"`)), "reviewed_paths"))
+	add(bad("lone surrogate escape", bytes.ReplaceAll(ledgerOf(unit(M{"surface": "SURR"})), []byte(`"SURR"`), []byte(`"\ud800"`)), "invalid JSON syntax"))
+	add(ok("unicode prose", ledgerOf(unit(M{"surface": "Aktualizacja u\u017cytkownika \u2014 \u65e5\u672c\u8a9e \U0001F600", "unresolved": A{}}))))
+	add(bad("prose with a bidi control", ledgerOf(unit(M{"surface": "update \u202euser"})), "surface: invalid text"))
+	add(bad("prose with a control", ledgerOf(unit(M{"surface": "update\x01user"})), "surface: invalid text"))
+	add(ok("prose with a newline", ledgerOf(unit(M{"surface": "line one\nline two"}))))
+	add(bad("lone high then text", bytes.ReplaceAll(ledgerOf(unit(M{"surface": "SURR"})), []byte(`"SURR"`), []byte(`"\ud83dx"`)), "invalid JSON syntax"))
+	add(bad("lone low", bytes.ReplaceAll(ledgerOf(unit(M{"status": "SURR"})), []byte(`"SURR"`), []byte(`"a\ude00b"`)), "invalid JSON syntax"))
+	add(bad("lone surrogates in path quote", bytes.ReplaceAll(ledgerOf(unit(M{"status": "in_progress", "agent_id": "a", "reviewed_paths": A{"SURR"}})), []byte(`"SURR"`), []byte(`"src/\ud800.js"`)), "invalid JSON syntax"))
 	add(bad("long status clipped", ledgerOf(unit(M{"status": strings.Repeat("x", 300)})), "invalid value"))
 	add(bad("long astral status clipped", ledgerOf(unit(M{"status": strings.Repeat("\U0001F600", 200)})), "invalid value"))
 	add(bad("odd clip", ledgerOf(unit(M{"status": "\U0001F600" + strings.Repeat("y", 254) + "\U0001F600"})), "invalid value"))
 	add(bad("quotes and tabs in status", ledgerOf(unit(M{"status": "a\"b\\c\td\ne\x7f\u2028\U000E0001\u00ad"})), "invalid value"))
-	add(bad("noncanonical ordinary block", ledgerOf(unit(M{"ordinary_attack_class_block": ""})), "expected null or non-empty text"))
+	add(bad("noncanonical ordinary block", ledgerOf(unit(M{"ordinary_attack_class_block": ""})), "expected null or an ASCII reference"))
 	add(bad("bad lifecycle", ledgerOf(unit(M{"lifecycle": ""})), ".lifecycle: invalid text"))
 	add(bad("non-object unit", []byte(`[1]`), "$[0]: expected object"))
 	add(bad("oversized collection", ledgerOf(unit(M{"extra": make(A, 1001)})), "exceeds 1000 item array limit"))
 	add(bad("attempts too many", ledgerOf(unit(M{"attempts": make(A, 1001)})), "exceeds 1000 item array limit"))
 	add(bad("long text", ledgerOf(unit(M{"surface": strings.Repeat("x", 4097)})), "surface: invalid text"))
 	add(ok("max text", ledgerOf(unit(M{"surface": strings.Repeat("x", 4096)}))))
-	add(ok("astral max text", ledgerOf(unit(M{"surface": strings.Repeat("\U0001F600", 2048)}))))
-	add(bad("astral too long", ledgerOf(unit(M{"surface": strings.Repeat("\U0001F600", 2049)})), "surface: invalid text"))
+	add(ok("astral max text", ledgerOf(unit(M{"surface": strings.Repeat("\U0001F600", 4096)}))))
+	add(bad("astral too long", ledgerOf(unit(M{"surface": strings.Repeat("\U0001F600", 4097)})), "surface: invalid text"))
 
 	multibyte := M{
-		"surface":      strings.Repeat("\u6f22", 1024),
-		"boundary":     strings.Repeat("\u00e9", 1024),
+		"surface":      strings.Repeat("%E6%BC%A2", 113),
+		"boundary":     strings.Repeat("%C3%A9", 170),
 		"subsystem":    "packages/api",
-		"attack_class": strings.Repeat("\u6f22", 1023) + "\u00e9",
+		"attack_class": strings.Repeat("%E6%BC%A2", 112) + "%C3%A9",
 	}
-	add(ok("multibyte canonical id", ledgerOf(unit(M{"canonical_refs": multibyte}))))
+	add(ok("percent-encoded canonical id", ledgerOf(unit(M{"canonical_refs": multibyte}))))
 	tooLong := M{"surface": strings.Repeat("a", 1025), "boundary": "b", "subsystem": "c", "attack_class": "d"}
 	add(bad("ref too long", ledgerOf(unit(M{"canonical_refs": tooLong})), "invalid canonical reference"))
 
@@ -329,7 +331,7 @@ func corpus() []fixture {
 }
 
 func mustParse(b []byte) any {
-	v, err := parseJSON(string(b))
+	v, err := core.Parse(b, core.Limits{})
 	if err != nil {
 		panic(err)
 	}
@@ -406,14 +408,14 @@ func TestInputHandling(t *testing.T) {
 		}
 	})
 	t.Run("oversized", func(t *testing.T) {
-		data := append([]byte("["), bytes.Repeat([]byte(" "), maxInputBytes)...)
+		data := append([]byte("["), bytes.Repeat([]byte(" "), core.MaxInputBytes)...)
 		code, _, stderr := runValidateBytes(t, data)
 		if code != 1 || !strings.Contains(stderr, "input exceeds 5242880 byte limit") {
 			t.Fatalf("got %d %.200q", code, stderr)
 		}
 	})
 	t.Run("exactly at the limit", func(t *testing.T) {
-		data := append([]byte("[]"), bytes.Repeat([]byte(" "), maxInputBytes-2)...)
+		data := append([]byte("[]"), bytes.Repeat([]byte(" "), core.MaxInputBytes-2)...)
 		code, stdout, _ := runValidateBytes(t, data)
 		if code != 0 || !strings.HasPrefix(stdout, "PASS") {
 			t.Fatalf("got %d %q", code, stdout)
@@ -438,95 +440,63 @@ func TestInputHandling(t *testing.T) {
 	})
 }
 
-func TestDirectDocumentCases(t *testing.T) {
-	deep := any([]any{})
-	for i := 0; i < 20000; i++ {
-		deep = []any{deep}
+func TestDocumentLimits(t *testing.T) {
+	// The parser enforces every bound while it reads, so each case is text.
+	text := func(units, extra string) []byte { return []byte("[" + units + extra + "]") }
+	if _, _, fail := checkText(text(strings.Repeat("null,", 9999)+"null", "")); fail != "" {
+		t.Errorf("10000 units: %s", fail)
 	}
-	if errs := validateDocument(deep); !anyContains(errs, "exceeds nesting depth limit 64") {
-		t.Fatalf("deep: %v", errs)
+	if _, errs, _ := checkText(text(strings.Repeat("null,", 9999)+"null", "")); len(errs) != core.MaxErrors {
+		t.Errorf("got %d errors, want the cap", len(errs))
 	}
-	nulls := make([]any, maxUnits)
-	if errs := validateDocument(nulls); len(errs) != maxValidationErr {
-		t.Fatalf("got %d errors", len(errs))
+	if _, _, fail := checkText(text(strings.Repeat("null,", 10000)+"null", "")); !strings.Contains(fail, "10000 item array limit") {
+		t.Errorf("10001 units: %q", fail)
 	}
-	if errs := validateDocument(make([]any, maxUnits+1)); len(errs) != 1 || errs[0] != "$: exceeds 10000 coverage units" {
-		t.Fatalf("got %v", errs)
+	if _, errs, _ := checkText([]byte(`{"units": []}`)); len(errs) != 1 || errs[0] != "$: expected a top-level array" {
+		t.Errorf("got %v", errs)
 	}
-	if errs := validateDocument(mustParse([]byte(`{"units": []}`))); len(errs) != 1 || errs[0] != "$: expected a top-level array" {
-		t.Fatalf("got %v", errs)
+	if _, _, fail := checkText(mustLedgerWith(unit(M{"extra": make(A, 1001)}))); !strings.Contains(fail, "1000 item array limit") {
+		t.Errorf("1001 items: %q", fail)
 	}
-	if errs := validateDocument(mustParse(ledgerOf(unit(M{"extra": make(A, 1001)})))); !anyContains(errs, ": exceeds 1000 entries") {
-		t.Fatalf("got %v", errs)
+	if _, _, fail := checkText(nested(65, "0")); !strings.Contains(fail, "nesting depth limit 64") {
+		t.Errorf("depth 65: %q", fail)
+	}
+	if _, _, fail := checkText(nested(64, "0")); fail != "" {
+		t.Errorf("depth 64: %q", fail)
+	}
+	for _, text := range []string{"", "]", "[1 2]", `{"a":1,}`, `{"a"}`, `[1,,2]`, "[] []"} {
+		if _, _, fail := checkText([]byte(text)); fail == "" {
+			t.Errorf("%q accepted", text)
+		}
 	}
 }
 
+func mustLedgerWith(u M) []byte { return ledgerOf(u) }
+
 func TestHelpers(t *testing.T) {
-	for _, id := range []string{"hunter-1", "verifier_2", "a0"} {
-		if !isSafeAgentID(id) {
-			t.Errorf("%q rejected", id)
-		}
-	}
-	for _, id := range []string{"Hunter-1", "hunter.1", "hunter-1.", "hunter ", "con", "prn", "aux", "nul", "com1", "lpt9", "../hunter", "", "-a", strings.Repeat("a", 65)} {
-		if isSafeAgentID(id) {
-			t.Errorf("%q accepted", id)
-		}
-	}
-	if !isSafeAgentID(strings.Repeat("a", 64)) || isSafeAgentID(nil) || isSafeAgentID(1.0) {
-		t.Error("length or type handling")
-	}
 	if got := encodeCanonicalRef("route:POST /users"); got != "route%3APOST%20%2Fusers" {
 		t.Errorf("got %s", got)
 	}
 	if encodeCanonicalRef("route name") == encodeCanonicalRef("route-name") {
 		t.Error("collision")
 	}
-	if id, ok := canonicalCoverageID(mustParse([]byte(`{"surface":"a","boundary":"b","subsystem":"c","attack_class":"d","lifecycle":"retry"}`)).(*object)); !ok || id != "a::b::c::d::retry" {
+	if id, ok := canonicalCoverageID(mustParse([]byte(`{"surface":"a","boundary":"b","subsystem":"c","attack_class":"d","lifecycle":"retry"}`)).(*core.Object)); !ok || id != "a::b::c::d::retry" {
 		t.Errorf("got %q %v", id, ok)
 	}
-	for _, ref := range []string{"e\u0301", "bad\u0000ref", "hidden\u200bref"} {
+	for _, ref := range []string{"bad\u0000ref", "hidden\u200bref", " padded", "caf\u00e9", "caf%E9", "100%", "a%2", "a%c3%a9", "e\u0301"} {
 		if isCanonicalRef(ref) {
 			t.Errorf("%q accepted", ref)
 		}
 	}
-	for ref, want := range map[string]bool{
-		"\u00e9": true, "e\u0301": false, "\uac01": true, "\u1100\u1161\u11a8": false, "\u212b": false, "\u00c5": true,
-		"a\u0323\u0307": false, "\u1ea1\u0307": true, "a\u0307\u0323": false, "\u0344": false, "\u1e0b\u0323": false, "\u1e0d\u0307": true,
-		"\u0958": false, "\ufb1d": false, "\U0001D15E": false, "abc": true, "\u0300": true,
-	} {
-		if got := isNFC(ref); got != want {
-			t.Errorf("isNFC(%q) = %v, want %v", ref, got, want)
+	for _, ref := range []string{"src/router.ts#POST /users/:id", "caf%C3%A9", "100%25", "a b"} {
+		if !isCanonicalRef(ref) {
+			t.Errorf("%q rejected", ref)
 		}
-	}
-	for f, want := range map[float64]string{
-		0: "0", 1: "1", -1: "-1", 1.5: "1.5", 1e21: "1e+21", 1e20: "100000000000000000000", 123456789012345680000: "123456789012345680000",
-		0.000001: "0.000001", 1e-7: "1e-7", 1.2345e25: "1.2345e+25", 5e-324: "5e-324",
-	} {
-		if got := jsNumberString(f); got != want {
-			t.Errorf("jsNumberString(%v) = %s, want %s", f, got, want)
-		}
-	}
-	if got := safeQuote("a\x7f\u2028b"); got != `"a\u007f\u2028b"` {
-		t.Errorf("got %s", got)
-	}
-	if got := safeQuote("\U000E0001"); got != `"\u{e0001}"` {
-		t.Errorf("got %s", got)
 	}
 }
 
-func TestPreflightLimits(t *testing.T) {
-	if err := preflightJSONText(string(nested(64, "0"))); err != nil {
-		t.Errorf("depth 64: %v", err)
-	}
-	if err := preflightJSONText(string(nested(65, "0"))); err == nil || !strings.Contains(err.Error(), "exceeds nesting depth limit 64") {
-		t.Errorf("depth 65: %v", err)
-	}
-	for _, text := range []string{"", "]", "[1 2]", `{"a":1,}`, `{"a"}`, `[1,,2]`} {
-		if err := preflightJSONText(text); err == nil && text != "[1 2]" {
-			t.Errorf("%q accepted", text)
-		}
-	}
-}
+// update rewrites the golden file from the current output: go test -update.
+var update = flag.Bool("update", false, "rewrite testdata/corpus.golden.json")
 
 type goldenRecord struct {
 	Name   string `json:"name"`
@@ -541,6 +511,20 @@ type goldenRecord struct {
 // where to find it. The reassignment histories need no records: the exhaustive
 // TestReassignmentHistories states which of them are valid.
 func TestCorpusGolden(t *testing.T) {
+	if *update {
+		var records []goldenRecord
+		for _, f := range corpus() {
+			code, stdout, stderr := runValidateBytes(t, f.data)
+			records = append(records, goldenRecord{f.name, code, stdout, stderr})
+		}
+		out, err := json.MarshalIndent(records, "", " ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile("testdata/corpus.golden.json", append(out, '\n'), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	data, err := os.ReadFile("testdata/corpus.golden.json")
 	if err != nil {
 		t.Fatal(err)

@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"audit-tool/internal/core"
 )
 
 // The ledger command applies exactly one legal transition to one unit. It
@@ -111,7 +113,7 @@ func runOperation(args []string, stdout, stderr io.Writer) int {
 		if errors.As(err, &r) {
 			fmt.Fprintf(stderr, "refused: %s\n", r)
 		} else {
-			fmt.Fprintf(stderr, "audit-tool ledger %s: %s\n", op, readFailureReason(err))
+			fmt.Fprintf(stderr, "audit-tool ledger %s: %s\n", op, core.ReadReason(err))
 		}
 		return 1
 	}
@@ -122,9 +124,9 @@ func runOperation(args []string, stdout, stderr io.Writer) int {
 // apply performs one operation. Validation diagnostics go to stderr before the
 // returned refusal.
 func apply(op string, f opFlags, stderr io.Writer) error {
-	contents, err := readFileWithinLimit(f.ledger)
+	contents, err := core.ReadFile(f.ledger, core.MaxInputBytes)
 	if err != nil {
-		return refuse("cannot read ledger: %s", readFailureReason(err))
+		return refuse("cannot read ledger: %s", core.ReadReason(err))
 	}
 	tree, errs, fail := checkText(contents)
 	if fail != "" {
@@ -132,17 +134,17 @@ func apply(op string, f opFlags, stderr io.Writer) error {
 		return refuse("ledger is not valid JSON of the expected shape")
 	}
 	if len(errs) > 0 {
-		printErrors(stderr, errs)
+		core.PrintErrors(stderr, errs)
 		return refuse("ledger is invalid; fix it before applying a transition")
 	}
-	if hasDuplicateKeys(tree) {
+	if _, _, dup := firstDuplicateKey(tree); dup {
 		return refuse("ledger repeats an object key; rewriting would drop data")
 	}
 	units, _ := asArray(tree)
-	var unit *object
+	var unit *core.Object
 	for _, u := range units {
 		o, _ := asObject(u)
-		if isStr(o.get("coverage_id"), f.id) {
+		if isStr(o.Get("coverage_id"), f.id) {
 			unit = o
 			break
 		}
@@ -156,22 +158,22 @@ func apply(op string, f opFlags, stderr io.Writer) error {
 	}
 
 	if errs := validateDocument(tree); len(errs) > 0 {
-		printErrors(stderr, errs)
+		core.PrintErrors(stderr, errs)
 		return refuse("the %s would make the ledger invalid", op)
 	}
-	out := append(marshalIndent(tree), '\n')
-	if _, errs, fail := checkText(string(out)); fail != "" || len(errs) > 0 {
+	out := core.Marshal(tree)
+	if _, errs, fail := checkText(out); fail != "" || len(errs) > 0 {
 		if fail != "" {
 			fmt.Fprintln(stderr, fail)
 		}
-		printErrors(stderr, errs)
+		core.PrintErrors(stderr, errs)
 		return refuse("the rewritten ledger does not validate")
 	}
 	return replaceFile(f.ledger, contents, out)
 }
 
-func transition(op string, f opFlags, unit *object) error {
-	status, _ := unit.get("status").(string)
+func transition(op string, f opFlags, unit *core.Object) error {
+	status, _ := unit.Get("status").(string)
 	need := func(allowed ...string) error {
 		for _, a := range allowed {
 			if status == a {
@@ -185,20 +187,20 @@ func transition(op string, f opFlags, unit *object) error {
 		if err := need("planned"); err != nil {
 			return err
 		}
-		unit.set("agent_id", f.agent)
-		unit.set("status", "in_progress")
+		unit.Set("agent_id", f.agent)
+		unit.Set("status", "in_progress")
 	case "unassign":
 		if err := need("in_progress"); err != nil {
 			return err
 		}
-		unit.set("agent_id", nil)
-		unit.set("status", "planned")
+		unit.Set("agent_id", nil)
+		unit.Set("status", "planned")
 	case "defer":
 		if err := need("planned"); err != nil {
 			return err
 		}
-		unit.set("status", "deferred")
-		unit.set("unresolved", []any{f.reason})
+		unit.Set("status", "deferred")
+		unit.Set("unresolved", []any{f.reason})
 	case "close":
 		if err := need("in_progress"); err != nil {
 			return err
@@ -242,11 +244,11 @@ func joinOr(items []string) string {
 
 // readJSONFile reads and parses a small side input (hunter result or check).
 func readJSONFile(path string) (any, error) {
-	contents, err := readFileWithinLimit(path)
+	contents, err := core.ReadFile(path, core.MaxInputBytes)
 	if err != nil {
-		return nil, refuse("cannot read %s: %s", q(path), readFailureReason(err))
+		return nil, refuse("cannot read %s: %s", q(path), core.ReadReason(err))
 	}
-	v, err := parseJSON(contents)
+	v, err := core.Parse(contents, core.Limits{Depth: 64})
 	if err != nil {
 		return nil, refuse("%s is not valid JSON", q(path))
 	}
@@ -257,12 +259,12 @@ var checkFields = []string{"agent_id", "reviewed_paths", "invariant", "method", 
 
 // normalizeCheck copies a check object into canonical field order and refuses
 // fields the ledger does not define.
-func normalizeCheck(v any, where string) (*object, error) {
+func normalizeCheck(v any, where string) (*core.Object, error) {
 	src, ok := asObject(v)
 	if !ok {
 		return nil, refuse("%s: expected a check object", where)
 	}
-	for _, k := range src.keys {
+	for _, k := range src.Keys {
 		known := false
 		for _, f := range checkFields {
 			known = known || f == k
@@ -271,16 +273,16 @@ func normalizeCheck(v any, where string) (*object, error) {
 			return nil, refuse("%s: unexpected field %s", where, q(k))
 		}
 	}
-	out := newObject()
+	out := core.NewObject()
 	for _, k := range checkFields {
-		if src.has(k) {
-			out.set(k, src.get(k))
+		if src.Has(k) {
+			out.Set(k, src.Get(k))
 		}
 	}
 	return out, nil
 }
 
-func closeUnit(f opFlags, unit *object) error {
+func closeUnit(f opFlags, unit *core.Object) error {
 	root, err := readJSONFile(f.result)
 	if err != nil {
 		return err
@@ -289,13 +291,13 @@ func closeUnit(f opFlags, unit *object) error {
 	if !ok {
 		return refuse("%s: expected a hunter result object", q(f.result))
 	}
-	list, ok := asArray(obj.get("units"))
+	list, ok := asArray(obj.Get("units"))
 	if !ok {
 		return refuse("%s: units is not an array", q(f.result))
 	}
-	var entry *object
+	var entry *core.Object
 	for _, e := range list {
-		if o, ok := asObject(e); ok && isStr(o.get("coverage_id"), f.id) {
+		if o, ok := asObject(e); ok && isStr(o.Get("coverage_id"), f.id) {
 			if entry != nil {
 				return refuse("%s lists coverage_id %s more than once", q(f.result), q(f.id))
 			}
@@ -305,13 +307,13 @@ func closeUnit(f opFlags, unit *object) error {
 	if entry == nil {
 		return refuse("%s has no unit with coverage_id %s", q(f.result), q(f.id))
 	}
-	disposition := entry.get("disposition")
+	disposition := entry.Get("disposition")
 	if !inSet(attemptStatuses, disposition) {
 		return refuse("disposition %s is not covered, candidate, or blocked", q(disposition))
 	}
 	arrays := map[string][]any{}
 	for _, field := range []string{"reviewed_paths", "checks", "candidate_fingerprints", "unresolved"} {
-		a, ok := asArray(entry.get(field))
+		a, ok := asArray(entry.Get(field))
 		if !ok {
 			return refuse("result unit field %s is missing or not an array", q(field))
 		}
@@ -324,19 +326,19 @@ func closeUnit(f opFlags, unit *object) error {
 		if err != nil {
 			return err
 		}
-		if owner := unit.get("agent_id"); !isStr(n.get("agent_id"), toString(owner)) || toString(owner) == "" {
-			return refuse("%s: agent_id %s is not the assignment owner %s; verifier evidence arrives through add-check", where, q(n.get("agent_id")), q(owner))
+		if owner := unit.Get("agent_id"); !isStr(n.Get("agent_id"), toString(owner)) || toString(owner) == "" {
+			return refuse("%s: agent_id %s is not the assignment owner %s; verifier evidence arrives through add-check", where, q(n.Get("agent_id")), q(owner))
 		}
 		if err := requireLocalArtifact(f.ledger, n, where); err != nil {
 			return err
 		}
 		checks = append(checks, n)
 	}
-	unit.set("status", disposition)
-	unit.set("reviewed_paths", arrays["reviewed_paths"])
-	unit.set("local_checks", checks)
-	unit.set("result_fingerprints", arrays["candidate_fingerprints"])
-	unit.set("unresolved", arrays["unresolved"])
+	unit.Set("status", disposition)
+	unit.Set("reviewed_paths", arrays["reviewed_paths"])
+	unit.Set("local_checks", checks)
+	unit.Set("result_fingerprints", arrays["candidate_fingerprints"])
+	unit.Set("unresolved", arrays["unresolved"])
 	return nil
 }
 
@@ -345,39 +347,39 @@ func toString(v any) string {
 	return s
 }
 
-func addCheck(f opFlags, unit *object) error {
+func addCheck(f opFlags, unit *core.Object) error {
 	check, err := readCheck(f)
 	if err != nil {
 		return err
 	}
-	owner := toString(check.get("agent_id"))
-	if owner != "" && isStr(unit.get("agent_id"), owner) {
+	owner := toString(check.Get("agent_id"))
+	if owner != "" && isStr(unit.Get("agent_id"), owner) {
 		return refuse("check owner %s is the assignment owner of this unit; a verifier must be independent", q(owner))
 	}
 	if err := appendCheck(unit, check); err != nil {
 		return err
 	}
 	if f.fingerprint != "" {
-		prints, ok := asArray(unit.get("result_fingerprints"))
+		prints, ok := asArray(unit.Get("result_fingerprints"))
 		if !ok {
 			return refuse("unit result_fingerprints is not an array")
 		}
 		if !containsSame(prints, f.fingerprint) {
-			unit.set("result_fingerprints", append(append([]any{}, prints...), f.fingerprint))
+			unit.Set("result_fingerprints", append(append([]any{}, prints...), f.fingerprint))
 		}
-		unit.set("status", "candidate")
+		unit.Set("status", "candidate")
 	}
 	return requireLocalArtifact(f.ledger, check, "check")
 }
 
 // annotateUnit appends a reason to the unresolved list of a live candidate.
-func annotateUnit(f opFlags, unit *object) error {
-	unresolved, ok := asArray(unit.get("unresolved"))
+func annotateUnit(f opFlags, unit *core.Object) error {
+	unresolved, ok := asArray(unit.Get("unresolved"))
 	if !ok {
 		return refuse("unit unresolved is not an array")
 	}
 	if !containsSame(unresolved, f.unresolved) {
-		unit.set("unresolved", append(append([]any{}, unresolved...), f.unresolved))
+		unit.Set("unresolved", append(append([]any{}, unresolved...), f.unresolved))
 	}
 	return nil
 }
@@ -385,14 +387,14 @@ func annotateUnit(f opFlags, unit *object) error {
 // requireLocalArtifact checks that a local check's artifact exists as a
 // regular file below the directory that holds the ledger, reached through no
 // symlink. A path the ledger validator rejects is left to it.
-func requireLocalArtifact(ledgerPath string, check *object, where string) error {
-	if !isStr(check.get("method"), "local") {
+func requireLocalArtifact(ledgerPath string, check *core.Object, where string) error {
+	if !isStr(check.Get("method"), "local") {
 		return nil
 	}
-	if !isOwnedArtifactPath(check.get("artifact"), check.get("agent_id")) {
+	if !isOwnedArtifactPath(check.Get("artifact"), check.Get("agent_id")) {
 		return nil
 	}
-	artifact := check.get("artifact").(string)
+	artifact := check.Get("artifact").(string)
 	cur := filepath.Dir(ledgerPath)
 	parts := strings.Split(artifact, "/")
 	for i, part := range parts {
@@ -414,7 +416,7 @@ func requireLocalArtifact(ledgerPath string, check *object, where string) error 
 	return nil
 }
 
-func readCheck(f opFlags) (*object, error) {
+func readCheck(f opFlags) (*core.Object, error) {
 	root, err := readJSONFile(f.check)
 	if err != nil {
 		return nil, err
@@ -424,45 +426,45 @@ func readCheck(f opFlags) (*object, error) {
 
 // appendCheck adds a check to a unit or archived attempt and keeps its
 // reviewed_paths equal to the union of its checks' paths.
-func appendCheck(target, check *object) error {
-	checks, ok := asArray(target.get("local_checks"))
+func appendCheck(target, check *core.Object) error {
+	checks, ok := asArray(target.Get("local_checks"))
 	if !ok {
 		return refuse("unit local_checks is not an array")
 	}
-	paths, ok := asArray(target.get("reviewed_paths"))
+	paths, ok := asArray(target.Get("reviewed_paths"))
 	if !ok {
 		return refuse("unit reviewed_paths is not an array")
 	}
 	for _, c := range checks {
 		if existing, ok := asObject(c); ok && sameCheck(existing, check) {
-			return refuse("check duplicates one already recorded by %s", q(check.get("agent_id")))
+			return refuse("check duplicates one already recorded by %s", q(check.Get("agent_id")))
 		}
 	}
 	// The unit-level list is the union of the check paths: keep the order of
 	// the existing entries and append the new check's paths.
 	union := append([]any{}, paths...)
 	_, seen := orderedSet(stringsIn(paths))
-	for _, p := range stringsIn(check.get("reviewed_paths")) {
+	for _, p := range stringsIn(check.Get("reviewed_paths")) {
 		if !seen[p] {
 			seen[p] = true
 			union = append(union, p)
 		}
 	}
-	target.set("local_checks", append(append([]any{}, checks...), check))
-	target.set("reviewed_paths", union)
+	target.Set("local_checks", append(append([]any{}, checks...), check))
+	target.Set("reviewed_paths", union)
 	return nil
 }
 
 // sameCheck reports whether two checks agree on owner, invariant, method,
 // result, artifact, and the set of reviewed paths.
-func sameCheck(a, b *object) bool {
+func sameCheck(a, b *core.Object) bool {
 	for _, k := range []string{"agent_id", "invariant", "method", "result", "artifact"} {
-		if string(marshalIndent(a.get(k))) != string(marshalIndent(b.get(k))) {
+		if !core.Equal(a.Get(k), b.Get(k)) {
 			return false
 		}
 	}
-	pa, _ := orderedSet(stringsIn(a.get("reviewed_paths")))
-	pb, _ := orderedSet(stringsIn(b.get("reviewed_paths")))
+	pa, _ := orderedSet(stringsIn(a.Get("reviewed_paths")))
+	pb, _ := orderedSet(stringsIn(b.Get("reviewed_paths")))
 	if len(pa) != len(pb) {
 		return false
 	}
@@ -479,16 +481,16 @@ func sameCheck(a, b *object) bool {
 // archived candidate attempt of the requested wave. The rest of an archived
 // attempt stays immutable. The owner must not take part in any other attempt
 // or in the live state, and must not be this attempt's assignment owner.
-func addCheckToAttempt(f opFlags, unit *object) error {
-	attempts, ok := asArray(unit.get("attempts"))
+func addCheckToAttempt(f opFlags, unit *core.Object) error {
+	attempts, ok := asArray(unit.Get("attempts"))
 	if !ok {
 		return refuse("unit attempts is not an array")
 	}
-	var attempt *object
-	var others []*object
+	var attempt *core.Object
+	var others []*core.Object
 	for _, a := range attempts {
 		o, ok := asObject(a)
-		if ok && isInteger(o.get("wave")) && strconv.FormatFloat(num(o.get("wave")), 'f', 0, 64) == f.wave {
+		if ok && isInteger(o.Get("wave")) && strconv.FormatFloat(num(o.Get("wave")), 'f', 0, 64) == f.wave {
 			attempt = o
 		} else if ok {
 			others = append(others, o)
@@ -497,18 +499,18 @@ func addCheckToAttempt(f opFlags, unit *object) error {
 	if attempt == nil {
 		return refuse("unit %s has no archived attempt with wave %s", q(f.id), f.wave)
 	}
-	if status, _ := attempt.get("status").(string); status != "candidate" {
+	if status, _ := attempt.Get("status").(string); status != "candidate" {
 		return refuse("archived attempt of wave %s has status %s; add-check -wave needs candidate", f.wave, q(status))
 	}
 	check, err := readCheck(f)
 	if err != nil {
 		return err
 	}
-	owner, ok := check.get("agent_id").(string)
+	owner, ok := check.Get("agent_id").(string)
 	if !ok {
 		return refuse("check agent_id is missing or not a string")
 	}
-	if isStr(attempt.get("agent_id"), owner) {
+	if isStr(attempt.Get("agent_id"), owner) {
 		return refuse("check owner %s is the assignment owner of wave %s; a verifier must be independent", q(owner), f.wave)
 	}
 	for _, o := range append(others, unit) {
@@ -524,60 +526,60 @@ func addCheckToAttempt(f opFlags, unit *object) error {
 
 // participates reports whether agent owns the assignment or any check of an
 // attempt or of the live unit.
-func participates(o *object, agent string) bool {
-	if isStr(o.get("agent_id"), agent) {
+func participates(o *core.Object, agent string) bool {
+	if isStr(o.Get("agent_id"), agent) {
 		return true
 	}
-	checks, _ := asArray(o.get("local_checks"))
+	checks, _ := asArray(o.Get("local_checks"))
 	for _, c := range checks {
-		if co, ok := asObject(c); ok && isStr(co.get("agent_id"), agent) {
+		if co, ok := asObject(c); ok && isStr(co.Get("agent_id"), agent) {
 			return true
 		}
 	}
 	return false
 }
 
-func reopenUnit(f opFlags, unit *object) error {
-	attempts, ok := asArray(unit.get("attempts"))
+func reopenUnit(f opFlags, unit *core.Object) error {
+	attempts, ok := asArray(unit.Get("attempts"))
 	if !ok {
 		return refuse("unit attempts is not an array")
 	}
-	wave := unit.get("wave")
+	wave := unit.Get("wave")
 	if !isInteger(wave) || num(wave) < 1 || num(wave) >= 1<<53-1 {
 		return refuse("unit wave %s cannot be incremented", q(wave))
 	}
-	attempt := newObject()
-	attempt.set("wave", wave)
+	attempt := core.NewObject()
+	attempt.Set("wave", wave)
 	for _, k := range []string{"status", "agent_id", "reviewed_paths", "local_checks", "result_fingerprints", "unresolved"} {
-		attempt.set(k, unit.get(k))
+		attempt.Set(k, unit.Get(k))
 	}
-	attempt.set("reassignment_reason", f.reason)
+	attempt.Set("reassignment_reason", f.reason)
 
 	next := num(wave) + 1
-	unit.set("attempts", append(append([]any{}, attempts...), attempt))
-	unit.set("wave", number{f: next, raw: strconv.FormatFloat(next, 'f', 0, 64)})
-	unit.set("status", "planned")
-	unit.set("agent_id", nil)
-	unit.set("reviewed_paths", []any{})
-	unit.set("local_checks", []any{})
-	unit.set("result_fingerprints", []any{})
-	unit.set("unresolved", []any{})
+	unit.Set("attempts", append(append([]any{}, attempts...), attempt))
+	unit.Set("wave", core.Number{F: next, Raw: strconv.FormatFloat(next, 'f', 0, 64)})
+	unit.Set("status", "planned")
+	unit.Set("agent_id", nil)
+	unit.Set("reviewed_paths", []any{})
+	unit.Set("local_checks", []any{})
+	unit.Set("result_fingerprints", []any{})
+	unit.Set("unresolved", []any{})
 	return nil
 }
 
+// propertyLocation appends a key to a location, as ".key" when it is an
+// identifier and as ["key"] otherwise.
 func propertyLocation(loc, key string) string {
-	plain := key != ""
 	for i := 0; i < len(key); i++ {
 		c := key[i]
-		letter := c == '_' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z'
-		if !letter && (i == 0 || c < '0' || c > '9') {
-			plain = false
+		if !(c == '_' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || i > 0 && c >= '0' && c <= '9') {
+			return loc + "[" + q(key) + "]"
 		}
 	}
-	if plain {
-		return loc + "." + key
+	if key == "" {
+		return loc + `[""]`
 	}
-	return loc + "[" + q(key) + "]"
+	return loc + "." + key
 }
 
 // firstDuplicateKey returns the location of the first object, in document
@@ -592,13 +594,13 @@ func firstDuplicateKey(root any) (location, key string, found bool) {
 					return true
 				}
 			}
-		case *object:
-			if t.dup {
-				location, key = loc, t.dupKey
+		case *core.Object:
+			if t.HasDup {
+				location, key = loc, t.Dup
 				return true
 			}
-			for _, k := range t.keys {
-				if walk(t.vals[k], propertyLocation(loc, k)) {
+			for _, k := range t.Keys {
+				if walk(t.Vals[k], propertyLocation(loc, k)) {
 					return true
 				}
 			}
@@ -609,36 +611,16 @@ func firstDuplicateKey(root any) (location, key string, found bool) {
 	return
 }
 
-func hasDuplicateKeys(root any) bool {
-	stack := []any{root}
-	for len(stack) > 0 {
-		v := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		switch t := v.(type) {
-		case []any:
-			stack = append(stack, t...)
-		case *object:
-			if t.dup {
-				return true
-			}
-			for _, k := range t.keys {
-				stack = append(stack, t.vals[k])
-			}
-		}
-	}
-	return false
-}
-
 // replaceFile writes data next to path and renames it over path, after
 // confirming the file still holds the bytes the transition was computed from.
-func replaceFile(path, before string, data []byte) error {
-	current, err := readFileWithinLimit(path)
-	if err != nil || current != before {
+func replaceFile(path string, before, data []byte) error {
+	current, err := core.ReadFile(path, core.MaxInputBytes)
+	if err != nil || !bytes.Equal(current, before) {
 		return refuse("the ledger changed while the transition was computed")
 	}
 	info, err := os.Stat(path)
 	if err != nil {
-		return errors.New(genericReadFailure)
+		return refuse("the ledger cannot be inspected")
 	}
 	dir := filepath.Dir(path)
 	tmp, err := os.CreateTemp(dir, ".ledger-*.tmp")

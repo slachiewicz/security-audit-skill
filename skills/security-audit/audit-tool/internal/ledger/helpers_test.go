@@ -153,7 +153,7 @@ func runValidateFile(path string) (int, string, string) {
 // preflight or syntax failure.
 func errorsOf(t *testing.T, contents []byte) []string {
 	t.Helper()
-	_, errs, fail := checkText(string(contents))
+	_, errs, fail := checkText(contents)
 	if fail != "" {
 		t.Fatalf("unexpected failure: %s", fail)
 	}

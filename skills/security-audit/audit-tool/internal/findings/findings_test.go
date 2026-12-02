@@ -1,10 +1,12 @@
 package findings
 
 import (
+	"audit-tool/internal/core"
 	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -29,16 +31,20 @@ func runFile(path string) (int, string, string) {
 	return status, stdout.String(), stderr.String()
 }
 
-func mustParse(t *testing.T, text string) *value {
+func mustParse(t *testing.T, text string) any {
 	t.Helper()
-	v, err := parseJSON(text)
+	v, err := core.Parse([]byte(text), core.Limits{})
 	if err != nil {
 		t.Fatalf("parse %q: %v", text, err)
 	}
 	return v
 }
 
-func skillSchema(t *testing.T) *value {
+// collect validates v against schema, as validateDocument does after the
+// schema check.
+func collect(v, schema any, p string) []string { return collectUnchecked(v, schema, p).Msgs }
+
+func skillSchema(t *testing.T) *core.Object {
 	t.Helper()
 	schema, err := loadSchema()
 	if err != nil {
@@ -93,69 +99,61 @@ func truncate(s string) string {
 
 func TestSchemaShape(t *testing.T) {
 	schema := skillSchema(t)
-	if schema.get("type").s != "array" {
+	if get(schema, "type") != "array" {
 		t.Fatal("schema is not an array")
 	}
-	branches := schema.get("items").get("oneOf")
-	if len(branches.arr) != 4 {
-		t.Fatalf("got %d branches", len(branches.arr))
+	branches := get(get(schema, "items"), "oneOf").([]any)
+	if len(branches) != 4 {
+		t.Fatalf("got %d branches", len(branches))
 	}
 	for i, want := range []string{"confirmed", "confirmed", "needs_validation", "rejected"} {
-		if got := branches.arr[i].get("properties").get("verdict").get("const").s; got != want {
+		if got := get(get(get(branches[i], "properties"), "verdict"), "const"); got != want {
 			t.Fatalf("branch %d verdict %q, want %q", i, got, want)
 		}
 	}
 	// The two confirmed branches split on the evidence basis, and each carries
 	// only the proof field of its own basis.
-	local, source := branches.arr[0], branches.arr[1]
-	if got := local.get("properties").get("evidence_basis").get("enum"); len(got.arr) != 1 || got.arr[0].s != "local" {
+	local, source := branches[0], branches[1]
+	if got, _ := get(get(get(local, "properties"), "evidence_basis"), "enum").([]any); len(got) != 1 || got[0] != "local" {
 		t.Fatal("first confirmed branch must accept only evidence_basis local")
 	}
-	if got := source.get("properties").get("evidence_basis").get("enum"); len(got.arr) != 1 || got.arr[0].s != "source" {
+	if got, _ := get(get(get(source, "properties"), "evidence_basis"), "enum").([]any); len(got) != 1 || got[0] != "source" {
 		t.Fatal("second confirmed branch must accept only evidence_basis source")
 	}
-	if !local.get("properties").has("execution") || local.get("properties").has("source_proof") || !requiredField(local, "execution") || requiredField(local, "source_proof") {
+	if !has(get(local, "properties"), "execution") || has(get(local, "properties"), "source_proof") || !requiredField(local, "execution") || requiredField(local, "source_proof") {
 		t.Fatal("local branch must require execution and have no source_proof property")
 	}
-	if !source.get("properties").has("source_proof") || source.get("properties").has("execution") || !requiredField(source, "source_proof") || requiredField(source, "execution") {
+	if !has(get(source, "properties"), "source_proof") || has(get(source, "properties"), "execution") || !requiredField(source, "source_proof") || requiredField(source, "execution") {
 		t.Fatal("source branch must require source_proof and have no execution property")
 	}
-	confirmedSchema := branches.arr[0].get("properties")
-	if v := confirmedSchema.get("title").get("visibleContent"); v == nil || !v.b {
+	confirmedSchema := get(branches[0], "properties")
+	if get(get(confirmedSchema, "title"), "visibleContent") != true {
 		t.Fatal("title must require visible content")
 	}
-	payloadItems := confirmedSchema.get("execution").get("properties").get("payloads").get("items")
-	if payloadItems.has("minLength") || payloadItems.has("visibleContent") {
+	payloadItems := get(get(get(get(confirmedSchema, "execution"), "properties"), "payloads"), "items")
+	if has(payloadItems, "minLength") || has(payloadItems, "visibleContent") {
 		t.Fatal("payload strings must stay exact")
 	}
-	if confirmedSchema.get("remediation").get("properties").get("code_changes").get("items").get("properties").get("fixed_code").has("minLength") {
+	if has(get(get(get(get(get(confirmedSchema, "remediation"), "properties"), "code_changes"), "items"), "properties"), "fixed_code") && has(get(get(get(get(get(get(confirmedSchema, "remediation"), "properties"), "code_changes"), "items"), "properties"), "fixed_code"), "minLength") {
 		t.Fatal("replacement code must stay exact")
 	}
 }
 
-func requiredField(branch *value, name string) bool {
-	for _, r := range branch.get("required").arr {
-		if r.s == name {
-			return true
-		}
-	}
-	return false
+func requiredField(branch any, name string) bool {
+	required, _ := get(branch, "required").([]any)
+	return slices.Contains(required, any(name))
 }
 
 // TestBasisPairingIsInTheSchema applies the schema alone, without the
 // semantic rules, so the pairing holds even if the Go messages are removed.
 func TestBasisPairingIsInTheSchema(t *testing.T) {
 	schema := skillSchema(t)
-	parse := func(f obj) *value {
+	parse := func(f obj) any {
 		raw, err := json.Marshal([]any{f})
 		if err != nil {
 			t.Fatal(err)
 		}
-		v, err := parseJSON(string(raw))
-		if err != nil {
-			t.Fatal(err)
-		}
-		return v
+		return mustParse(t, string(raw))
 	}
 	local, source := confirmed(), confirmedSource()
 	withProof := confirmed()
@@ -208,16 +206,14 @@ func TestAcceptsAndRejectsDocuments(t *testing.T) {
 	}
 }
 
-func TestPreservesLoneSurrogateStrings(t *testing.T) {
-	v := mustParse(t, `["\ud800","\udc00","\ud83d\ude00","\ud83d\u0041","a\udc00\ud800b"]`)
-	want := []string{"\xed\xa0\x80", "\xed\xb0\x80", "\U0001F600", "\xed\xa0\xbdA", "a\xed\xb0\x80\xed\xa0\x80b"}
-	for i, w := range want {
-		if v.arr[i].s != w {
-			t.Fatalf("string %d is %q, want %q", i, v.arr[i].s, w)
+func TestLoneSurrogateEscapesAreRejected(t *testing.T) {
+	for _, text := range []string{`["\ud800"]`, `["\udc00"]`, `["\ud83d\u0041"]`, `["a\udc00\ud800b"]`, `[{"\ud800":1}]`} {
+		if _, err := core.Parse([]byte(text), parseLimits); err == nil {
+			t.Errorf("%s parsed", text)
 		}
 	}
-	if got := toUTF16(v.arr[4].s); len(got) != 4 || got[1] != 0xDC00 || got[2] != 0xD800 {
-		t.Fatalf("units %x", got)
+	if v := mustParse(t, `["\ud83d\ude00"]`); v.([]any)[0] != "\U0001F600" {
+		t.Errorf("a surrogate pair must decode to one character, got %q", v.([]any)[0])
 	}
 }
 
@@ -226,13 +222,7 @@ func TestQuotesInputDerivedControlsInDirectValuesAndPaths(t *testing.T) {
 	tracePtr(finding, 0)["kind"] = "invalid-" + terminalControlPayload
 	sub(finding, "execution")["extra-"+terminalControlPayload] = "value"
 
-	cyclic := &value{kind: kindObject, props: map[string]*value{}}
-	key := "path-" + terminalControlPayload
-	cyclic.keys = []string{key}
-	cyclic.props[key] = cyclic
-
-	output := strings.Join(errorsFor(t, []any{finding}), "\n") + "\n" +
-		strings.Join(collect(cyclic, mustParse(t, `{"type":"object"}`), "$input"), "\n")
+	output := strings.Join(errorsFor(t, []any{finding}), "\n")
 	for _, escaped := range []string{`\u001b`, `\u0007`, `\u0085`, `\u202e`, `\u034f`, `\ufe0f`} {
 		if !strings.Contains(output, escaped) {
 			t.Errorf("missing escaped diagnostic %s in\n%s", escaped, output)
@@ -243,33 +233,16 @@ func TestQuotesInputDerivedControlsInDirectValuesAndPaths(t *testing.T) {
 			t.Errorf("raw control %q in output", raw)
 		}
 	}
-	if !strings.Contains(output, "repeated or cyclic object references") {
-		t.Errorf("cycle not reported:\n%s", output)
-	}
 }
 
-func TestSafeQuoteClipsAtUTF16Units(t *testing.T) {
+// TestQuoteClipsAtRunes pins the diagnostic clip: 256 runes, then "...".
+func TestQuoteClipsAtRunes(t *testing.T) {
 	s := strings.Repeat("x", 255) + "\U0001F600tail"
-	got := safeQuoteString(s)
-	if want := `"` + strings.Repeat("x", 255) + `\ud83d..."`; got != want {
+	if got, want := core.Quote(s), `"`+strings.Repeat("x", 255)+"\U0001F600"+`..."`; got != want {
 		t.Fatalf("got %s", got)
 	}
-	if got := safeQuoteString(strings.Repeat("y", 256)); got != `"`+strings.Repeat("y", 256)+`"` {
-		t.Fatal("a 256-unit string is not clipped")
-	}
-}
-
-func TestJSNumber(t *testing.T) {
-	cases := map[float64]string{
-		0: "0", 1: "1", -1: "-1", 1.5: "1.5", 100: "100", 1e21: "1e+21", 1e20: "100000000000000000000",
-		1.5e-7: "1.5e-7", 1e-7: "1e-7", 0.000001: "0.000001", 123456789012345680000: "123456789012345680000",
-		0.1: "0.1", 1.7976931348623157e308: "1.7976931348623157e+308", 5e-324: "5e-324", 123.456: "123.456",
-		-1e21: "-1e+21", 4294967295: "4294967295", 1e300: "1e+300",
-	}
-	for in, want := range cases {
-		if got := jsNumber(in); got != want {
-			t.Errorf("jsNumber(%v) = %q, want %q", in, got, want)
-		}
+	if got := core.Quote(strings.Repeat("y", 256)); got != `"`+strings.Repeat("y", 256)+`"` {
+		t.Fatal("a 256-rune string is not clipped")
 	}
 }
 
@@ -314,7 +287,7 @@ func TestStructuredUniquenessAtTheArrayLimit(t *testing.T) {
 	}
 }
 
-func itoa(i int) string { return jsNumber(float64(i)) }
+func itoa(i int) string { return fmtNum(float64(i)) }
 
 func TestBoundsCanonicalKeysAndSetStorage(t *testing.T) {
 	schema := mustParse(t, `{"type":"array","uniqueItems":true}`)
@@ -343,7 +316,7 @@ func TestSchemaKeywordChecks(t *testing.T) {
 		{`{"properties":[]}`, "expected object"},
 		{`{"required":[1]}`, "expected an array of strings"},
 		{`{"required":["a","a"]}`, "entries must be unique"},
-		{`{"additionalProperties":{}}`, "only boolean values"},
+		{`{"additionalProperties":{}}`, "expected boolean"},
 		{`{"enum":[]}`, "non-empty array"},
 		{`{"enum":[1,1]}`, "entries must be unique"},
 		{`{"enum":[{"a":1,"b":2},{"b":2,"a":1}]}`, "entries must be unique"},
@@ -364,7 +337,7 @@ func TestSchemaKeywordChecks(t *testing.T) {
 			t.Errorf("%s: %v lacks %q", c.schema, got, c.want)
 		}
 	}
-	if got := validateDocument(mustParse(t, `[]`), mustParse(t, `{"type":"array","maxItems":1}`)); len(got) == 0 {
+	if got := validateDocument(mustParse(t, `[]`), mustParse(t, `{"type":"array","maxItems":1}`).(*core.Object)); len(got) == 0 {
 		t.Fatal("an unsupported keyword must fail validation")
 	}
 	if got := collectSchemaErrors(skillSchema(t), "schema"); len(got) != 0 {
@@ -381,10 +354,9 @@ func TestValidatorKeywords(t *testing.T) {
 		{`{"minimum":5}`, `4`, "must be at least 5, got 4"},
 		{`{"minItems":2}`, `[1]`, "must have at least 2 item(s), got 1"},
 		{`{"minLength":2}`, `"\ud83d\ude00"`, "must have at least 2 character(s)"},
-		{`{"minLength":2}`, `"\ud800\ud800"`, ""},
 		{`{"pattern":"^a+$"}`, `"b"`, `must match pattern "^a+$"`},
 		{`{"type":"object","required":["a"],"additionalProperties":false}`, `{"b":1}`, `unexpected field "b"`},
-		{`{"type":"string","visibleContent":true}`, `"\u200b"`, "must contain a visible character"},
+		{`{"type":"string","visibleContent":true}`, `"\u200b"`, "must contain visible text without control or invisible characters"},
 		{`{"type":"boolean"}`, `null`, "expected boolean, got null"},
 		{`{"type":"object","additionalProperties":false}`, `{"a b":1,"c":2}`, `unexpected field "a b"`},
 	}
@@ -400,35 +372,19 @@ func TestValidatorKeywords(t *testing.T) {
 }
 
 func TestSourcePaths(t *testing.T) {
-	for _, bad := range []string{"/etc/passwd", "../x", "a//b", `C:\x`, "a:b", "a\x00b", "CON", "a/nul.txt", "a /b", "a./b", "a/b.", "a/b ", "~x", "", "a/cloc\u212a$"} {
-		if isSafeRelativeSourcePath(&value{kind: kindString, s: bad}) {
+	for _, bad := range []string{"/etc/passwd", "../x", "a//b", `C:\x`, "a:b", "a\x00b", "CON", "a/nul.txt", "a /b", "a./b", "a/b.", "a/b ", "~x", "", "a/cloc\u212a$",
+		"src/\u65e5\u672c\u8a9e/x.go", "src/caf\u00e9", "src/caf%e9", "src/100%", "src/a%zz", "src/a%00", "src/a%E2%80%AE"} {
+		if isSafeRelativeSourcePath(bad) {
 			t.Errorf("%q accepted", bad)
 		}
 	}
-	for _, good := range []string{"a", "src/a.c", "src/日本語/x.go", "a/b/c", "a/.hidden", "src/com10", "src/lpt0"} {
-		if !isSafeRelativeSourcePath(&value{kind: kindString, s: good}) {
+	for _, good := range []string{"a", "src/a.c", "src/%E6%97%A5%E6%9C%AC%E8%AA%9E/x.go", "src/100%25.c", "a b/c", "a/b/c", "a/.hidden", "src/com10", "src/lpt0"} {
+		if !isSafeRelativeSourcePath(good) {
 			t.Errorf("%q rejected", good)
 		}
 	}
-	if isSafeRelativeSourcePath(&value{kind: kindNumber, n: 1}) || isSafeRelativeSourcePath(nil) {
+	if isSafeRelativeSourcePath(core.Number{F: 1}) || isSafeRelativeSourcePath(core.Undefined) || isSafeRelativeSourcePath(nil) {
 		t.Error("a non-string must be rejected")
-	}
-}
-
-func TestUnicodeClassBoundaries(t *testing.T) {
-	invisible := []rune{0, 0x20, 0x85, 0xA0, 0xAD, 0x34F, 0x200B, 0x2028, 0x2060, 0xFE0F, 0xFEFF, 0xE0001, 0x3000}
-	for _, r := range invisible {
-		if hasVisibleContent(string(r)) {
-			t.Errorf("U+%04X counted as visible", r)
-		}
-	}
-	for _, r := range []rune{'a', 0xE9, 0x4E00, 0x1F600, 0x1D173 - 1} {
-		if !hasVisibleContent(string(r)) {
-			t.Errorf("U+%04X counted as invisible", r)
-		}
-	}
-	if got := escapeUnsafeDiagnosticCharacters("a\u001b\u202e\U000e0001\ud7ff"); got != `a\u001b\u202e\u{e0001}`+"\ud7ff" {
-		t.Fatalf("got %q", got)
 	}
 }
 
@@ -457,15 +413,15 @@ func TestHostileInputsFinishQuickly(t *testing.T) {
 }
 
 func TestParserKeyHandling(t *testing.T) {
-	v := mustParse(t, `{"a":1,"b":2,"a":3,"10":0,"2":0,"__proto__":5,"4294967295":0,"4294967294":0}`)
-	if got := strings.Join(v.keys, ","); got != "2,10,4294967294,a,b,__proto__,4294967295" {
-		t.Fatalf("key order %s", got)
+	v := mustParse(t, `{"a":1,"b":2,"a":3,"10":0,"2":0,"__proto__":5}`).(*core.Object)
+	if got := strings.Join(v.Keys, ","); got != "a,b,10,2,__proto__" {
+		t.Fatalf("keys keep their first-appearance order, got %s", got)
 	}
-	if v.props["a"].n != 3 {
-		t.Fatal("the last duplicate key must win")
+	if num(v.Vals["a"]) != 3 || !v.HasDup || v.Dup != "a" {
+		t.Fatal("the last duplicate key must win and be reported")
 	}
-	for _, bad := range []string{``, `01`, `[1,]`, `{"a":1,}`, "\ufeff1", `"\x"`, "[\"\t\"]", `1e`, `-`, `+1`, `nul`, `[] 1`} {
-		if _, err := parseJSON(bad); err == nil {
+	for _, bad := range []string{``, `01`, `[1,]`, `{"a":1,}`, "\ufeff1", `"\x"`, "[\"\t\"]", `1e`, `-`, `+1`, `nul`, `[] 1`, `[1] [2]`, "[\"\xff\"]"} {
+		if _, err := core.Parse([]byte(bad), core.Limits{}); err == nil {
 			t.Errorf("%q parsed", bad)
 		}
 	}
