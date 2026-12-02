@@ -83,23 +83,27 @@ The parent, not the agent, fixes the allowlist before launch. For each hunter or
 
 `audit-tool promote` is the implementation. The parent uses it and nothing else. If any check is unavailable, cannot be enforced, or fails, discard the scratch entry; if it is decisive evidence, retain `needs_validation` with the exact promotion blocker.
 
-`audit-tool/` is a Go program with no dependencies beyond the standard library, and the only tool this skill needs. Its `promote` command implements the procedure above; `validate-findings`, `validate-ledger`, `ledger`, and `scan-formal` are described where the workflow uses them. It needs Go 1.27 or later, at its latest patch release. The parent builds it once per run, before reconnaissance, into the output directory, never into an agent directory, with the build cache inside the output directory and no toolchain or module download:
+`audit-tool/` is a Go program with no dependencies beyond the standard library, and the only tool this skill needs. Its `promote` command implements the procedure above; `validate-findings`, `validate-ledger`, `ledger`, and `scan-formal` are described where the workflow uses them. A run uses the prebuilt binary `<skill-dir>/bin/audit-tool` and needs no Go toolchain. `<skill-dir>/install.sh` builds that binary for the current machine with Go 1.27 or later, offline; run it once after installing or updating the skill.
+
+Before reconnaissance, and before using the tool in guidance mode, the parent checks that the binary was built from the sources shipped beside it:
 
 ```sh
-GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOPROXY=off GOCACHE=<output-dir>/go-cache \
-  go -C <skill-dir>/audit-tool build -o <output-dir>/audit-tool .
+<skill-dir>/bin/audit-tool version
+cat <skill-dir>/audit-tool/SOURCE-HASH
 ```
+
+The two lines must be identical. If the binary is missing or the lines differ, run `<skill-dir>/install.sh` when `go version` reports Go 1.27 or later; otherwise stop and ask the user to run it on a machine of the same operating system and architecture, or to install Go. Never use a binary whose digest differs, and never build the tool into the output directory or an agent directory. The skill directory is never exposed to a sandbox.
 
 Start it for an agent before launching that agent, with exactly the names in the agent's prompt, so that it opens and holds both directories, and write one line to its standard input only after the agent's sandbox and all its processes have terminated:
 
 ```sh
-<output-dir>/audit-tool promote -hold \
+<skill-dir>/bin/audit-tool promote -hold \
   -scratch <output-dir>/agents/<agent-id>/scratch \
   -artifacts <output-dir>/agents/<agent-id>/artifacts \
   -max-file-bytes <N> -max-total-bytes <N> <scratch-relative-path>...
 ```
 
-The helper never leaves the two held directories, and it uses an entry only if it is the same real directory or regular file it inspected before opening it. That holds only once nothing can write to scratch any more: a process that is still running there can defeat the hard-link check, so the line on standard input is the parent's statement that the sandbox is gone. The scratch and artifacts directories must not be the same or nested. It prints `{"ready":true}` once both directories are held, then one JSON line listing each `promoted` path with its byte count and SHA-256 and each `rejected` path with the reason. Exit status 0 means every declared file was promoted, 1 that at least one was rejected, and 2 that it could not start. Use a rejected file as evidence under no circumstances; its reason is the promotion blocker. A name the agent never wrote is reported rejected as absent; that is not a blocker unless a check relied on the file. If Go is missing or older, promotion and both validators are unavailable: do not substitute a copy command, and stop before reconnaissance to ask for Go 1.27 or later.
+The helper never leaves the two held directories, and it uses an entry only if it is the same real directory or regular file it inspected before opening it. That holds only once nothing can write to scratch any more: a process that is still running there can defeat the hard-link check, so the line on standard input is the parent's statement that the sandbox is gone. The scratch and artifacts directories must not be the same or nested. It prints `{"ready":true}` once both directories are held, then one JSON line listing each `promoted` path with its byte count and SHA-256 and each `rejected` path with the reason. Exit status 0 means every declared file was promoted, 1 that at least one was rejected, and 2 that it could not start. Use a rejected file as evidence under no circumstances; its reason is the promotion blocker. A name the agent never wrote is reported rejected as absent; that is not a blocker unless a check relied on the file. Without a binary that passes the digest check, promotion and both validators are unavailable: do not substitute a copy command, and stop before reconnaissance.
 
 For a reproduced check, record the command, exact test input, sandbox limits, and only the allowlisted environment variable names plus safe non-secret values needed to reproduce it. Never capture or copy the ambient environment, inherited variables, credential values, authentication state, or unrelated host paths. Launch from an empty environment rather than trying to redact one after execution.
 

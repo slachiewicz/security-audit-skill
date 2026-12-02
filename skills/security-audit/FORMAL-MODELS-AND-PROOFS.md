@@ -12,10 +12,10 @@ Do not select this file because a `.lean` or `.tla` file exists. Select it becau
 During reconnaissance, run the read-only inventory and treat its output as leads:
 
 ```sh
-<output-dir>/audit-tool scan-formal <target>
+<skill-dir>/bin/audit-tool scan-formal <target>
 ```
 
-In guidance mode there is no output directory: run the scanner from a build in a temporary directory outside the target, or skip it.
+The scanner needs no output directory, so it also runs in guidance mode.
 
 It builds, elaborates, and model-checks nothing, and it does not read inside a `.lake` directory. `Scanner leads` at the end of this file maps each rule to a class.
 

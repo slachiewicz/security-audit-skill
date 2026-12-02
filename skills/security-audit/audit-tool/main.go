@@ -20,6 +20,7 @@ type command struct {
 }
 
 var commands = map[string]command{
+	"version":           {"print the digest of the sources this binary was built from", runVersion},
 	"validate-findings": {"validate findings.json against the report schema", findings.Run},
 	"validate-ledger":   {"validate coverage-ledger.json", ledger.Run},
 	"ledger":            {"apply one legal transition to coverage-ledger.json", ledger.Run},
@@ -29,7 +30,7 @@ var commands = map[string]command{
 	}},
 }
 
-var order = []string{"validate-findings", "validate-ledger", "ledger", "scan-formal", "promote"}
+var order = []string{"validate-findings", "validate-ledger", "ledger", "scan-formal", "promote", "version"}
 
 func main() {
 	os.Exit(dispatch(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))

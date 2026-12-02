@@ -96,8 +96,8 @@ Integer fields (`line`) are written as plain decimal digits with no sign, fracti
 Run:
 
 ```sh
-<output-dir>/audit-tool validate-findings -run-metadata <output-dir>/run-metadata.json <output-dir>/findings.json
-<output-dir>/audit-tool validate-ledger -run-metadata <output-dir>/run-metadata.json <output-dir>/coverage-ledger.json
+<skill-dir>/bin/audit-tool validate-findings -run-metadata <output-dir>/run-metadata.json <output-dir>/findings.json
+<skill-dir>/bin/audit-tool validate-ledger -run-metadata <output-dir>/run-metadata.json <output-dir>/coverage-ledger.json
 ```
 
 Fix every structural and semantic error before continuing. The findings validator rejects input beyond 5 MiB, 1,000 top-level findings, or 64 nesting levels, and caps reported error output at 100 messages. In a `source-only` run the findings validator also rejects a `confirmed` record with `evidence_basis: "local"`, and the ledger validator rejects any check with `method: "local"`, live or archived. Validator success proves format and ledger consistency only.
