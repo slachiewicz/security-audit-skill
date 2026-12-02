@@ -1,0 +1,1172 @@
+[
+ {
+  "name": "empty ledger",
+  "exit": 0,
+  "stdout": "PASS: 0 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "planned unit",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "missing attempts",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: missing required field \"attempts\"\nERROR: $[0].attempts: expected array\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "covered unit",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "pretty printed",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "structural characters in strings",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "depth 64 reaches validation",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: expected object\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "depth 65",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input exceeds nesting depth limit 64\n"
+ },
+ {
+  "name": "20000 nested",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input exceeds nesting depth limit 64\n"
+ },
+ {
+  "name": "2M open",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input exceeds nesting depth limit 64\n"
+ },
+ {
+  "name": "2M nested",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input exceeds nesting depth limit 64\n"
+ },
+ {
+  "name": "too many units",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input exceeds 10000 top-level unit limit\n"
+ },
+ {
+  "name": "too many items",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input exceeds 1000 item array limit\n"
+ },
+ {
+  "name": "too many fields",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input exceeds 1000 field object limit\n"
+ },
+ {
+  "name": "too many values",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input exceeds 500000 total value limit\n"
+ },
+ {
+  "name": "truncated",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input has truncated JSON structure\n"
+ },
+ {
+  "name": "unterminated string",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input has an unterminated JSON string\n"
+ },
+ {
+  "name": "mismatched containers",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input has mismatched JSON containers\n"
+ },
+ {
+  "name": "no value",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input has no JSON value\n"
+ },
+ {
+  "name": "two roots",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input has malformed JSON structure\n"
+ },
+ {
+  "name": "missing colon",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input has malformed JSON object structure\n"
+ },
+ {
+  "name": "comma at start",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input has malformed JSON collection structure\n"
+ },
+ {
+  "name": "syntax error after preflight",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
+ },
+ {
+  "name": "leading zero",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
+ },
+ {
+  "name": "trailing comma",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input has malformed JSON array structure\n"
+ },
+ {
+  "name": "bom",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input has malformed JSON structure\n"
+ },
+ {
+  "name": "control characters",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: invalid JSON syntax\n"
+ },
+ {
+  "name": "not an array",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $: expected a top-level array\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "10000 nulls capped",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: expected object\nERROR: $[1]: expected object\nERROR: $[2]: expected object\nERROR: $[3]: expected object\nERROR: $[4]: expected object\nERROR: $[5]: expected object\nERROR: $[6]: expected object\nERROR: $[7]: expected object\nERROR: $[8]: expected object\nERROR: $[9]: expected object\nERROR: $[10]: expected object\nERROR: $[11]: expected object\nERROR: $[12]: expected object\nERROR: $[13]: expected object\nERROR: $[14]: expected object\nERROR: $[15]: expected object\nERROR: $[16]: expected object\nERROR: $[17]: expected object\nERROR: $[18]: expected object\nERROR: $[19]: expected object\nERROR: $[20]: expected object\nERROR: $[21]: expected object\nERROR: $[22]: expected object\nERROR: $[23]: expected object\nERROR: $[24]: expected object\nERROR: $[25]: expected object\nERROR: $[26]: expected object\nERROR: $[27]: expected object\nERROR: $[28]: expected object\nERROR: $[29]: expected object\nERROR: $[30]: expected object\nERROR: $[31]: expected object\nERROR: $[32]: expected object\nERROR: $[33]: expected object\nERROR: $[34]: expected object\nERROR: $[35]: expected object\nERROR: $[36]: expected object\nERROR: $[37]: expected object\nERROR: $[38]: expected object\nERROR: $[39]: expected object\nERROR: $[40]: expected object\nERROR: $[41]: expected object\nERROR: $[42]: expected object\nERROR: $[43]: expected object\nERROR: $[44]: expected object\nERROR: $[45]: expected object\nERROR: $[46]: expected object\nERROR: $[47]: expected object\nERROR: $[48]: expected object\nERROR: $[49]: expected object\nERROR: $[50]: expected object\nERROR: $[51]: expected object\nERROR: $[52]: expected object\nERROR: $[53]: expected object\nERROR: $[54]: expected object\nERROR: $[55]: expected object\nERROR: $[56]: expected object\nERROR: $[57]: expected object\nERROR: $[58]: expected object\nERROR: $[59]: expected object\nERROR: $[60]: expected object\nERROR: $[61]: expected object\nERROR: $[62]: expected object\nERROR: $[63]: expected object\nERROR: $[64]: expected object\nERROR: $[65]: expected object\nERROR: $[66]: expected object\nERROR: $[67]: expected object\nERROR: $[68]: expected object\nERROR: $[69]: expected object\nERROR: $[70]: expected object\nERROR: $[71]: expected object\nERROR: $[72]: expected object\nERROR: $[73]: expected object\nERROR: $[74]: expected object\nERROR: $[75]: expected object\nERROR: $[76]: expected object\nERROR: $[77]: expected object\nERROR: $[78]: expected object\nERROR: $[79]: expected object\nERROR: $[80]: expected object\nERROR: $[81]: expected object\nERROR: $[82]: expected object\nERROR: $[83]: expected object\nERROR: $[84]: expected object\nERROR: $[85]: expected object\nERROR: $[86]: expected object\nERROR: $[87]: expected object\nERROR: $[88]: expected object\nERROR: $[89]: expected object\nERROR: $[90]: expected object\nERROR: $[91]: expected object\nERROR: $[92]: expected object\nERROR: $[93]: expected object\nERROR: $[94]: expected object\nERROR: $[95]: expected object\nERROR: $[96]: expected object\nERROR: $[97]: expected object\nERROR: $[98]: expected object\nERROR: $[99]: expected object\nFAIL: 100 validation error(s); output capped at 100\n"
+ },
+ {
+  "name": "noncanonical id",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].coverage_id: expected canonical ID \"src%2Frouter.ts%23POST%20%2Fusers%2F%3Aid::src%2Fauthz.ts%23requireOwner::packages%2Fapi::ATTACK-CLASSES.md%23Access%20control\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "duplicate id",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[1].coverage_id: duplicate coverage ID at $[0]\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "identity collision",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[1].coverage_id: canonical identity collision with different semantic fields at $[0]\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "canonical_refs missing fields",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs: missing required field \"surface\"\nERROR: $[0].canonical_refs: missing required field \"boundary\"\nERROR: $[0].canonical_refs: missing required field \"subsystem\"\nERROR: $[0].canonical_refs: missing required field \"attack_class\"\nERROR: $[0].coverage_id: invalid text\nFAIL: 5 validation error(s)\n"
+ },
+ {
+  "name": "alias for one tuple",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[1].canonical_refs: semantic tuple already uses coverage ID \"src%2Falias.ts%23updateUser::src%2Fauthz.ts%23requireOwner::packages%2Fapi::ATTACK-CLASSES.md%23Access%20control\" at $[0]\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsorted",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[1].canonical_refs: semantic tuple already uses coverage ID \"zzz::src%2Fauthz.ts%23requireOwner::packages%2Fapi::ATTACK-CLASSES.md%23Access%20control\" at $[0]\nERROR: $[1].coverage_id: units must be sorted lexicographically\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "unsorted astral vs bmp",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs: missing required field \"surface\"\nERROR: $[0].canonical_refs: missing required field \"boundary\"\nERROR: $[0].canonical_refs: missing required field \"subsystem\"\nERROR: $[0].canonical_refs: missing required field \"attack_class\"\nERROR: $[1].canonical_refs: missing required field \"surface\"\nERROR: $[1].canonical_refs: missing required field \"boundary\"\nERROR: $[1].canonical_refs: missing required field \"subsystem\"\nERROR: $[1].canonical_refs: missing required field \"attack_class\"\nERROR: $[1].canonical_refs: semantic tuple already uses coverage ID \"～\" at $[0]\nERROR: $[1].coverage_id: units must be sorted lexicographically\nFAIL: 10 validation error(s)\n"
+ },
+ {
+  "name": "non NFC ref",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "ref bad\u0000ref",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "ref hidden​ref",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "ref  padded",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "ref oké",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "ref 각",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "ref 각",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "ref Å",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "ref ạ̇",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "ref ạ̇",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "ref ̈́",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "lifecycle mismatch",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: lifecycle and canonical_refs.lifecycle must appear together\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unexpected ref field",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs: contains unexpected fields\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "block selected and excluded",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].excluded_blocks[0].block: block is also selected\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "excluded without reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "null selected and excluded",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].selected_companion_blocks[0]: invalid text\nERROR: $[0].excluded_blocks[0].block: invalid text\nERROR: $[0].excluded_blocks[0].block: block is also selected\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "local check",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "independent verifier",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "path without check owner",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].reviewed_paths: \"src/authz.ts\" has no check owner\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "owned path absent from aggregate",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks: owned path \"src/authz.ts\" is absent from aggregate reviewed_paths\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad local check 0",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].agent_id: expected a canonical lowercase agent ID\nERROR: $[0].local_checks[0].artifact: local check requires an artifact owned by agent \"\u003cagent-id\u003e\"\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "bad local check 1",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].artifact: local check requires an artifact owned by agent \"hunter-1\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad local check 2",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].artifact: local check requires an artifact owned by agent \"hunter-1\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad local check 3",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].artifact: local check requires an artifact owned by agent \"hunter-1\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad local check 4",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].agent_id: expected a canonical lowercase agent ID\nERROR: $[0].local_checks[0].artifact: local check requires an artifact owned by agent \"\u003cagent-id\u003e\"\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "bad local check 5",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].artifact: local check requires an artifact owned by agent \"hunter-1\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "blocked without owner",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].agent_id: unit with status \"blocked\" requires a canonical lowercase agent ID\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "source check with artifact",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].artifact: source-only check must use null\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad method",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].method: expected \"source\" or \"local\"\nERROR: $[0].local_checks[0].artifact: expected null or a safe output-relative path\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "check not object",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0]: expected object\nERROR: $[0].reviewed_paths: \"src/router.ts\" has no check owner\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "check missing fields",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0]: missing required field \"agent_id\"\nERROR: $[0].local_checks[0]: missing required field \"reviewed_paths\"\nERROR: $[0].local_checks[0]: missing required field \"invariant\"\nERROR: $[0].local_checks[0]: missing required field \"method\"\nERROR: $[0].local_checks[0]: missing required field \"result\"\nERROR: $[0].local_checks[0]: missing required field \"artifact\"\nERROR: $[0].local_checks[0].agent_id: expected a canonical lowercase agent ID\nERROR: $[0].local_checks[0].reviewed_paths: expected array\nERROR: $[0].local_checks[0].invariant: invalid text\nERROR: $[0].local_checks[0].method: expected \"source\" or \"local\"\nERROR: $[0].local_checks[0].result: invalid text\nERROR: $[0].local_checks[0].artifact: expected null or a safe output-relative path\nERROR: $[0].reviewed_paths: \"src/router.ts\" has no check owner\nFAIL: 13 validation error(s)\n"
+ },
+ {
+  "name": "uppercase owner",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].agent_id: expected null or a safe agent ID\nERROR: $[0].agent_id: unit with status \"in_progress\" requires a canonical lowercase agent ID\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "agent con",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].agent_id: expected null or a safe agent ID\nERROR: $[0].agent_id: unit with status \"in_progress\" requires a canonical lowercase agent ID\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "agent com1",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].agent_id: expected null or a safe agent ID\nERROR: $[0].agent_id: unit with status \"in_progress\" requires a canonical lowercase agent ID\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "agent lpt9",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].agent_id: expected null or a safe agent ID\nERROR: $[0].agent_id: unit with status \"in_progress\" requires a canonical lowercase agent ID\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "agent a.b",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].agent_id: expected null or a safe agent ID\nERROR: $[0].agent_id: unit with status \"in_progress\" requires a canonical lowercase agent ID\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "agent hunter-1.",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].agent_id: expected null or a safe agent ID\nERROR: $[0].agent_id: unit with status \"in_progress\" requires a canonical lowercase agent ID\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "in_progress without owner",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].agent_id: unit with status \"in_progress\" requires a canonical lowercase agent ID\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "blocked unresolved",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].agent_id: unit with status \"blocked\" requires a canonical lowercase agent ID\nERROR: $[0].reviewed_paths: unit with status \"blocked\" requires entries\nERROR: $[0].local_checks: unit with status \"blocked\" requires entries\nERROR: $[0].unresolved: unit with status \"blocked\" requires entries\nFAIL: 4 validation error(s)\n"
+ },
+ {
+  "name": "candidate paths",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].agent_id: unit with status \"candidate\" requires a canonical lowercase agent ID\nERROR: $[0].reviewed_paths: unit with status \"candidate\" requires entries\nERROR: $[0].local_checks: unit with status \"candidate\" requires entries\nERROR: $[0].result_fingerprints: unit with status \"candidate\" requires entries\nFAIL: 4 validation error(s)\n"
+ },
+ {
+  "name": "in_progress owner",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "in_progress with evidence",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].reviewed_paths: unit with status \"in_progress\" must keep this array empty\nERROR: $[0].local_checks: unit with status \"in_progress\" must keep this array empty\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "assigned planned",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].agent_id: planned unit must be unassigned\nERROR: $[0].reviewed_paths: unit with status \"planned\" must keep this array empty\nERROR: $[0].local_checks: unit with status \"planned\" must keep this array empty\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "candidate",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "candidate bad fingerprint",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].result_fingerprints[0]: invalid fingerprint\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "candidate duplicate fingerprint",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].result_fingerprints[1]: duplicate entry\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "blocked",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "blocked fingerprint",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].result_fingerprints: unit with status \"blocked\" must keep this array empty\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "not_applicable",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "not_applicable invalid",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].result_fingerprints: unit with status \"not_applicable\" must keep this array empty\nERROR: $[0].agent_id: unit with status \"not_applicable\" must be unassigned\nERROR: $[0].reviewed_paths: unit with status \"not_applicable\" must keep this array empty\nERROR: $[0].local_checks: unit with status \"not_applicable\" must keep this array empty\nFAIL: 4 validation error(s)\n"
+ },
+ {
+  "name": "out_of_scope",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "out_of_scope invalid",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].result_fingerprints: unit with status \"out_of_scope\" must keep this array empty\nERROR: $[0].agent_id: unit with status \"out_of_scope\" must be unassigned\nERROR: $[0].reviewed_paths: unit with status \"out_of_scope\" must keep this array empty\nERROR: $[0].local_checks: unit with status \"out_of_scope\" must keep this array empty\nFAIL: 4 validation error(s)\n"
+ },
+ {
+  "name": "deferred",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "deferred invalid",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].result_fingerprints: unit with status \"deferred\" must keep this array empty\nERROR: $[0].agent_id: unit with status \"deferred\" must be unassigned\nERROR: $[0].reviewed_paths: unit with status \"deferred\" must keep this array empty\nERROR: $[0].local_checks: unit with status \"deferred\" must keep this array empty\nFAIL: 4 validation error(s)\n"
+ },
+ {
+  "name": "covered fingerprint",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].result_fingerprints: unit with status \"covered\" must keep this array empty\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "covered unresolved",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].unresolved: unit with status \"covered\" must keep this array empty\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad status",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].status: invalid value \"invalid-\\u001b\\u0007\\u0085\\u202e\"\nERROR: $[0].result_fingerprints: unit with status \"invalid-\\u001b\\u0007\\u0085\\u202e\" must keep this array empty\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "status types",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].prior_status: invalid value true\nERROR: $[0].status: invalid value 12345678901234567000\nERROR: $[0].agent_id: expected null or a safe agent ID\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "status object",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].prior_status: invalid value \"\u003carray\u003e\"\nERROR: $[0].status: invalid value \"\u003cobject\u003e\"\nERROR: $[0].wave: expected a positive integer\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "status missing",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: missing required field \"wave\"\nERROR: $[0]: missing required field \"status\"\nERROR: $[0].status: invalid value \"\u003cundefined\u003e\"\nERROR: $[0].wave: expected a positive integer\nFAIL: 4 validation error(s)\n"
+ },
+ {
+  "name": "huge number",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].wave: expected a positive integer\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "float wave",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "exponent wave",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "duplicate key last wins",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "duplicate key last loses",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].wave: expected a positive integer\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "proto key",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "integer keys in object",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: missing required field \"coverage_id\"\nERROR: $[0]: missing required field \"canonical_refs\"\nERROR: $[0]: missing required field \"surface\"\nERROR: $[0]: missing required field \"boundary\"\nERROR: $[0]: missing required field \"subsystem\"\nERROR: $[0]: missing required field \"attack_class\"\nERROR: $[0]: missing required field \"starting_paths\"\nERROR: $[0]: missing required field \"ordinary_attack_class_block\"\nERROR: $[0]: missing required field \"selected_companion_blocks\"\nERROR: $[0]: missing required field \"excluded_blocks\"\nERROR: $[0]: missing required field \"prior_status\"\nERROR: $[0]: missing required field \"attempts\"\nERROR: $[0]: missing required field \"wave\"\nERROR: $[0]: missing required field \"status\"\nERROR: $[0]: missing required field \"agent_id\"\nERROR: $[0]: missing required field \"reviewed_paths\"\nERROR: $[0]: missing required field \"local_checks\"\nERROR: $[0]: missing required field \"result_fingerprints\"\nERROR: $[0]: missing required field \"unresolved\"\nERROR: $[0].surface: invalid text\nERROR: $[0].boundary: invalid text\nERROR: $[0].subsystem: invalid text\nERROR: $[0].attack_class: invalid text\nERROR: $[0].canonical_refs: expected object\nERROR: $[0].coverage_id: invalid text\nERROR: $[0].starting_paths: expected array\nERROR: $[0].ordinary_attack_class_block: expected null or non-empty text\nERROR: $[0].selected_companion_blocks: expected array\nERROR: $[0].excluded_blocks: expected array\nERROR: $[0].prior_status: invalid value \"\u003cundefined\u003e\"\nERROR: $[0].status: invalid value \"\u003cundefined\u003e\"\nERROR: $[0].wave: expected a positive integer\nERROR: $[0].agent_id: expected null or a safe agent ID\nERROR: $[0].attempts: expected array\nERROR: $[0].reviewed_paths: expected array\nERROR: $[0].local_checks: expected array\nERROR: $[0].result_fingerprints: expected array\nERROR: $[0].unresolved: expected array\nFAIL: 38 validation error(s)\n"
+ },
+ {
+  "name": "reassigned",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "reassigned final closure",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "candidate provenance deferred",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "owner reuse",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].agent_id: current assignment owner must be fresh after reassignment\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "evidence mixing",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].agent_id: prior assignment owner evidence must remain in its archived attempt\nERROR: $[0].local_checks[0].artifact: artifact from an archived attempt cannot be reused\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "history mixing",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].attempts[1].local_checks[0].agent_id: prior assignment owner evidence must remain in its earlier attempt\nERROR: $[0].attempts[1].local_checks[0].artifact: artifact from an earlier attempt cannot be reused\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "unordered attempts",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].attempts[1].wave: archived attempt waves must be strictly increasing\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "attempt wave not before current",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].attempts[0].wave: archived attempt wave must precede current wave 2\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "attempt shapes",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].attempts[0]: expected object\nERROR: $[0].attempts[1]: missing required field \"wave\"\nERROR: $[0].attempts[1]: missing required field \"status\"\nERROR: $[0].attempts[1]: missing required field \"agent_id\"\nERROR: $[0].attempts[1]: missing required field \"reviewed_paths\"\nERROR: $[0].attempts[1]: missing required field \"local_checks\"\nERROR: $[0].attempts[1]: missing required field \"result_fingerprints\"\nERROR: $[0].attempts[1]: missing required field \"unresolved\"\nERROR: $[0].attempts[1]: missing required field \"reassignment_reason\"\nERROR: $[0].attempts[1].wave: expected a positive integer\nERROR: $[0].attempts[1].status: expected \"covered\", \"candidate\", or \"blocked\"\nERROR: $[0].attempts[1].agent_id: archived attempt requires a canonical lowercase agent ID\nERROR: $[0].attempts[1].reviewed_paths: expected array\nERROR: $[0].attempts[1].local_checks: expected array\nERROR: $[0].attempts[1].result_fingerprints: expected array\nERROR: $[0].attempts[1].unresolved: expected array\nERROR: $[0].attempts[1].reassignment_reason: invalid text\nERROR: $[0].attempts[2].status: expected \"covered\", \"candidate\", or \"blocked\"\nERROR: $[0].attempts[2].agent_id: archived attempt requires a canonical lowercase agent ID\nERROR: $[0].attempts[2].reassignment_reason: invalid text\nERROR: $[0].attempts[2].agent_id: planned unit must be unassigned\nERROR: $[0].attempts[2].reviewed_paths: unit with status \"planned\" must keep this array empty\nERROR: $[0].attempts[2].local_checks: unit with status \"planned\" must keep this array empty\nERROR: $[0].attempts[2].unresolved: unit with status \"planned\" must keep this array empty\nFAIL: 24 validation error(s)\n"
+ },
+ {
+  "name": "verifier returns as owner",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].agent_id: check owner from an archived attempt cannot own the current assignment\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "verifier returns in live checks",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[1].agent_id: check owner from an archived attempt cannot add evidence to the live state\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "verifier returns in history",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].attempts[1].agent_id: check owner from an earlier attempt cannot own a later attempt\nERROR: $[0].attempts[2].local_checks[1].agent_id: check owner from an earlier attempt cannot add evidence to a later attempt\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path /etc/passwd",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path ../src/file.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/../file.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/con.txt",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/PRN",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/AUX.c",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/NUL",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/CLOCK$.txt",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/conin$.txt",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/conout$",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/COM1.log",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/lpt9",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/COM¹.log",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/lpt³",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/file.js.",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path C:/src/file.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/file\n.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/file.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/file\u2028.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/file​.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/file͏.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/file️.js",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/clocK$",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/ConIn$",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path ~/x",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src//x",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/./x",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path a\\b",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path src/x ",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "unsafe path  src/x",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[0]: invalid repository-relative path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "safe path src/handler.js",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "safe path src/café/handler.js",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "safe path src/com0.txt",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "safe path src/com0",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "safe path src/com10",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "safe path src/comx",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "safe path src/cons",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "safe path src/İ",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "safe path src/conİn$",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "safe path src/ſconin$",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "empty starting paths",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths: must not be empty\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "duplicate path",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].starting_paths[1]: duplicate entry\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible surface 0",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible reason 0",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible surface 1",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible reason 1",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible surface 2",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible reason 2",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible surface 3",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible reason 3",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible surface 4",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible reason 4",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible surface 5",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible reason 5",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible surface 6",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible reason 6",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible surface 7",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible reason 7",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible surface 8",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "invisible reason 8",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].excluded_blocks[0].reason: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "pair surrogate",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "lone high then text",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "lone low",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].status: invalid value \"a\\ude00b\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "lone surrogates in path quote",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].reviewed_paths[0]: invalid repository-relative path\nERROR: $[0].reviewed_paths: \"src/\\ud800.js\" has no check owner\nERROR: $[0].reviewed_paths: unit with status \"in_progress\" must keep this array empty\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "long status clipped",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].status: invalid value \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "long astral status clipped",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].status: invalid value \"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀...\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "odd clip",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].status: invalid value \"😀yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy...\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "quotes and tabs in status",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].status: invalid value \"a\\\"b\\\\c\\td\\ne\\u007f\\u2028\\u{e0001}\\u00ad\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "noncanonical ordinary block",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].ordinary_attack_class_block: expected null or non-empty text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad lifecycle",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].lifecycle: invalid text\nERROR: $[0]: lifecycle and canonical_refs.lifecycle must appear together\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "non-object unit",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: expected object\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "oversized collection",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input exceeds 1000 item array limit\n"
+ },
+ {
+  "name": "attempts too many",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse coverage ledger: input exceeds 1000 item array limit\n"
+ },
+ {
+  "name": "long text",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "max text",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "astral max text",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "astral too long",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].surface: invalid text\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "multibyte canonical id",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "ref too long",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs.surface: invalid canonical reference\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "error cap",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].status: invalid value \"bogus\"\nERROR: $[1].status: invalid value \"bogus\"\nERROR: $[1].coverage_id: duplicate coverage ID at $[0]\nERROR: $[2].status: invalid value \"bogus\"\nERROR: $[2].coverage_id: duplicate coverage ID at $[0]\nERROR: $[3].status: invalid value \"bogus\"\nERROR: $[3].coverage_id: duplicate coverage ID at $[0]\nERROR: $[4].status: invalid value \"bogus\"\nERROR: $[4].coverage_id: duplicate coverage ID at $[0]\nERROR: $[5].status: invalid value \"bogus\"\nERROR: $[5].coverage_id: duplicate coverage ID at $[0]\nERROR: $[6].status: invalid value \"bogus\"\nERROR: $[6].coverage_id: duplicate coverage ID at $[0]\nERROR: $[7].status: invalid value \"bogus\"\nERROR: $[7].coverage_id: duplicate coverage ID at $[0]\nERROR: $[8].status: invalid value \"bogus\"\nERROR: $[8].coverage_id: duplicate coverage ID at $[0]\nERROR: $[9].status: invalid value \"bogus\"\nERROR: $[9].coverage_id: duplicate coverage ID at $[0]\nERROR: $[10].status: invalid value \"bogus\"\nERROR: $[10].coverage_id: duplicate coverage ID at $[0]\nERROR: $[11].status: invalid value \"bogus\"\nERROR: $[11].coverage_id: duplicate coverage ID at $[0]\nERROR: $[12].status: invalid value \"bogus\"\nERROR: $[12].coverage_id: duplicate coverage ID at $[0]\nERROR: $[13].status: invalid value \"bogus\"\nERROR: $[13].coverage_id: duplicate coverage ID at $[0]\nERROR: $[14].status: invalid value \"bogus\"\nERROR: $[14].coverage_id: duplicate coverage ID at $[0]\nERROR: $[15].status: invalid value \"bogus\"\nERROR: $[15].coverage_id: duplicate coverage ID at $[0]\nERROR: $[16].status: invalid value \"bogus\"\nERROR: $[16].coverage_id: duplicate coverage ID at $[0]\nERROR: $[17].status: invalid value \"bogus\"\nERROR: $[17].coverage_id: duplicate coverage ID at $[0]\nERROR: $[18].status: invalid value \"bogus\"\nERROR: $[18].coverage_id: duplicate coverage ID at $[0]\nERROR: $[19].status: invalid value \"bogus\"\nERROR: $[19].coverage_id: duplicate coverage ID at $[0]\nERROR: $[20].status: invalid value \"bogus\"\nERROR: $[20].coverage_id: duplicate coverage ID at $[0]\nERROR: $[21].status: invalid value \"bogus\"\nERROR: $[21].coverage_id: duplicate coverage ID at $[0]\nERROR: $[22].status: invalid value \"bogus\"\nERROR: $[22].coverage_id: duplicate coverage ID at $[0]\nERROR: $[23].status: invalid value \"bogus\"\nERROR: $[23].coverage_id: duplicate coverage ID at $[0]\nERROR: $[24].status: invalid value \"bogus\"\nERROR: $[24].coverage_id: duplicate coverage ID at $[0]\nERROR: $[25].status: invalid value \"bogus\"\nERROR: $[25].coverage_id: duplicate coverage ID at $[0]\nERROR: $[26].status: invalid value \"bogus\"\nERROR: $[26].coverage_id: duplicate coverage ID at $[0]\nERROR: $[27].status: invalid value \"bogus\"\nERROR: $[27].coverage_id: duplicate coverage ID at $[0]\nERROR: $[28].status: invalid value \"bogus\"\nERROR: $[28].coverage_id: duplicate coverage ID at $[0]\nERROR: $[29].status: invalid value \"bogus\"\nERROR: $[29].coverage_id: duplicate coverage ID at $[0]\nERROR: $[30].status: invalid value \"bogus\"\nERROR: $[30].coverage_id: duplicate coverage ID at $[0]\nERROR: $[31].status: invalid value \"bogus\"\nERROR: $[31].coverage_id: duplicate coverage ID at $[0]\nERROR: $[32].status: invalid value \"bogus\"\nERROR: $[32].coverage_id: duplicate coverage ID at $[0]\nERROR: $[33].status: invalid value \"bogus\"\nERROR: $[33].coverage_id: duplicate coverage ID at $[0]\nERROR: $[34].status: invalid value \"bogus\"\nERROR: $[34].coverage_id: duplicate coverage ID at $[0]\nERROR: $[35].status: invalid value \"bogus\"\nERROR: $[35].coverage_id: duplicate coverage ID at $[0]\nERROR: $[36].status: invalid value \"bogus\"\nERROR: $[36].coverage_id: duplicate coverage ID at $[0]\nERROR: $[37].status: invalid value \"bogus\"\nERROR: $[37].coverage_id: duplicate coverage ID at $[0]\nERROR: $[38].status: invalid value \"bogus\"\nERROR: $[38].coverage_id: duplicate coverage ID at $[0]\nERROR: $[39].status: invalid value \"bogus\"\nERROR: $[39].coverage_id: duplicate coverage ID at $[0]\nERROR: $[40].status: invalid value \"bogus\"\nERROR: $[40].coverage_id: duplicate coverage ID at $[0]\nERROR: $[41].status: invalid value \"bogus\"\nERROR: $[41].coverage_id: duplicate coverage ID at $[0]\nERROR: $[42].status: invalid value \"bogus\"\nERROR: $[42].coverage_id: duplicate coverage ID at $[0]\nERROR: $[43].status: invalid value \"bogus\"\nERROR: $[43].coverage_id: duplicate coverage ID at $[0]\nERROR: $[44].status: invalid value \"bogus\"\nERROR: $[44].coverage_id: duplicate coverage ID at $[0]\nERROR: $[45].status: invalid value \"bogus\"\nERROR: $[45].coverage_id: duplicate coverage ID at $[0]\nERROR: $[46].status: invalid value \"bogus\"\nERROR: $[46].coverage_id: duplicate coverage ID at $[0]\nERROR: $[47].status: invalid value \"bogus\"\nERROR: $[47].coverage_id: duplicate coverage ID at $[0]\nERROR: $[48].status: invalid value \"bogus\"\nERROR: $[48].coverage_id: duplicate coverage ID at $[0]\nERROR: $[49].status: invalid value \"bogus\"\nERROR: $[49].coverage_id: duplicate coverage ID at $[0]\nERROR: $[50].status: invalid value \"bogus\"\nFAIL: 100 validation error(s); output capped at 100\n"
+ }
+]

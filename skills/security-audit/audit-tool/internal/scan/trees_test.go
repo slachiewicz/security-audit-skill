@@ -167,7 +167,7 @@ func must(t *testing.T, err error) {
 	}
 }
 
-// Trees that exist only to compare with the reference scanner on edge cases.
+// Trees that exist only to pin the scanner's output on edge cases.
 func init() {
 	addTree(tree{name: "empty"})
 	addTree(tree{name: "extensions-and-names", files: map[string]string{

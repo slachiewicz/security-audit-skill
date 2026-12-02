@@ -1,7 +1,7 @@
 // Package findings implements the validate-findings command: it checks a
 // findings.json file against the embedded report schema and the semantic
-// rules that are clearer in code than in the schema. It is a port of
-// validate-findings.cjs and keeps its messages, limits and exit statuses.
+// rules that are clearer in code than in the schema. It is a port of the
+// original Node validator and keeps its messages, limits and exit statuses.
 package findings
 
 import (

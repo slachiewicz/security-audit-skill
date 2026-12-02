@@ -127,8 +127,8 @@ func producerShaped() []any {
 }
 
 // fixture is one input file for the validator, with what a run must show.
-// wantExit and wantErr describe the expected outcome; the differential test
-// compares the full output with the reference validator instead.
+// wantExit and wantErr describe the expected outcome; TestFixturesGolden
+// compares the full output with a recorded one.
 type fixture struct {
 	name     string
 	data     []byte

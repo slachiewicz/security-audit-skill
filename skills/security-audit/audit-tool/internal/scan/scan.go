@@ -1,8 +1,8 @@
 // Package scan implements the scan-formal command: a read-only inventory of
 // formal artifacts (Lean, TLA+, TLC configurations) in a target tree, with the
 // constructs that widen what a proof or model check trusts, prune what it
-// explores, or run code when the artifact is built. It is a port of
-// scan-formal-artifacts.cjs and keeps its rule ids, limits and output.
+// explores, or run code when the artifact is built. It is a port of the
+// original Node scanner and keeps its rule ids, limits and output.
 //
 // A hit is a lead for FORMAL-MODELS-AND-PROOFS.md, never a finding, and a
 // clean scan is not evidence of absence: a text filter is evaded by

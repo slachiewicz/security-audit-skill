@@ -2,6 +2,7 @@ package ledger
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -40,8 +41,8 @@ func nested(depth int, leaf string) []byte {
 	return []byte(strings.Repeat("[", depth) + leaf + strings.Repeat("]", depth))
 }
 
-// corpus ports the fixtures of validate-coverage-ledger.test.cjs. The
-// differential test feeds the same files to the Node validator.
+// corpus holds the validator's fixtures. TestPortedCases checks their
+// outcome and TestCorpusGolden their exact output.
 func corpus() []fixture {
 	var fs []fixture
 	add := func(f ...fixture) { fs = append(fs, f...) }
@@ -523,5 +524,49 @@ func TestPreflightLimits(t *testing.T) {
 		if err := preflightJSONText(text); err == nil && text != "[1 2]" {
 			t.Errorf("%q accepted", text)
 		}
+	}
+}
+
+type goldenRecord struct {
+	Name   string `json:"name"`
+	Exit   int    `json:"exit"`
+	Stdout string `json:"stdout"`
+	Stderr string `json:"stderr"`
+}
+
+// TestCorpusGolden requires the exact status and output for every corpus
+// fixture. testdata/corpus.golden.json was recorded from the reference
+// validator the Go validator was ported from; the commit that removed it is
+// where to find it. The reassignment histories need no records: the exhaustive
+// TestReassignmentHistories states which of them are valid.
+func TestCorpusGolden(t *testing.T) {
+	data, err := os.ReadFile("testdata/corpus.golden.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var records []goldenRecord
+	if err := json.Unmarshal(data, &records); err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string]goldenRecord{}
+	for _, r := range records {
+		byName[r.Name] = r
+	}
+	fixtures := corpus()
+	if len(byName) != len(records) || len(records) != len(fixtures) {
+		t.Fatalf("%d golden records (%d distinct) for %d fixtures", len(records), len(byName), len(fixtures))
+	}
+	for _, f := range fixtures {
+		want, ok := byName[f.name]
+		if !ok {
+			t.Fatalf("no golden record for fixture %q", f.name)
+		}
+		t.Run(f.name, func(t *testing.T) {
+			code, stdout, stderr := runValidateBytes(t, f.data)
+			if code != want.Exit || stdout != want.Stdout || stderr != want.Stderr {
+				t.Fatalf("output differs from the golden record\nwant exit %d stdout %q stderr %.600q\n got exit %d stdout %q stderr %.600q",
+					want.Exit, want.Stdout, want.Stderr, code, stdout, stderr)
+			}
+		})
 	}
 }

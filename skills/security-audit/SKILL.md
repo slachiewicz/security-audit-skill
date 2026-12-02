@@ -82,7 +82,7 @@ Before execution, the parent records an allowlist of expected scratch-relative a
 
 `audit-tool promote` is the implementation. The parent uses it and nothing else. If any check is unavailable, cannot be enforced, or fails, discard the scratch entry; if it is decisive evidence, retain `needs_validation` with the exact promotion blocker.
 
-`audit-tool/` implements the procedure, as its `promote` command, in a Go program with no dependencies beyond the standard library; it needs Go 1.24 or later, at its latest patch release. The parent builds it once per run into the output directory, never into an agent directory, with the build cache inside the output directory and no toolchain or module download:
+`audit-tool/` is a Go program with no dependencies beyond the standard library, and the only tool this skill needs. Its `promote` command implements the procedure above; `validate-findings`, `validate-ledger`, `ledger`, and `scan-formal` are described where the workflow uses them. It needs Go 1.24 or later, at its latest patch release. The parent builds it once per run, before reconnaissance, into the output directory, never into an agent directory, with the build cache inside the output directory and no toolchain or module download:
 
 ```sh
 GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOPROXY=off GOCACHE=<output-dir>/go-cache \
@@ -98,7 +98,7 @@ Start it before the sandboxed check so that it opens and holds both directories,
   -max-file-bytes <N> -max-total-bytes <N> <scratch-relative-path>...
 ```
 
-The helper never leaves the two held directories, and it uses an entry only if it is the same real directory or regular file it inspected before opening it. That holds only once nothing can write to scratch any more: a process that is still running there can defeat the hard-link check, so the line on standard input is the parent's statement that the sandbox is gone. The scratch and artifacts directories must not be the same or nested. It prints `{"ready":true}` once both directories are held, then one JSON line listing each `promoted` path with its byte count and SHA-256 and each `rejected` path with the reason. Exit status 0 means every declared file was promoted, 1 that at least one was rejected, and 2 that it could not start. Use a rejected file as evidence under no circumstances; its reason is the promotion blocker. If Go is missing or older, promotion is unavailable: do not substitute a copy command.
+The helper never leaves the two held directories, and it uses an entry only if it is the same real directory or regular file it inspected before opening it. That holds only once nothing can write to scratch any more: a process that is still running there can defeat the hard-link check, so the line on standard input is the parent's statement that the sandbox is gone. The scratch and artifacts directories must not be the same or nested. It prints `{"ready":true}` once both directories are held, then one JSON line listing each `promoted` path with its byte count and SHA-256 and each `rejected` path with the reason. Exit status 0 means every declared file was promoted, 1 that at least one was rejected, and 2 that it could not start. Use a rejected file as evidence under no circumstances; its reason is the promotion blocker. If Go is missing or older, promotion and both validators are unavailable: do not substitute a copy command, and stop before reconnaissance to ask for Go 1.24 or later.
 
 For a reproduced check, record the command, exact test input, sandbox limits, and only the allowlisted environment variable names plus safe non-secret values needed to reproduce it. Never capture or copy the ambient environment, inherited variables, credential values, authentication state, or unrelated host paths. Launch from an empty environment rather than trying to redact one after execution.
 
@@ -112,7 +112,7 @@ The coverage, prior-run, profile, and budget requirements in this section apply 
 
 ### Coverage and prior runs
 
-No one pass is complete. Build a deterministic coverage plan before hunting and update it after every agent result. [RECONNAISSANCE.md](RECONNAISSANCE.md) defines the stable coverage units and [HUNTING.md](HUNTING.md) defines coverage-critic waves. The parent alone updates the ledger.
+No one pass is complete. Build a deterministic coverage plan before hunting and update it after every agent result. [RECONNAISSANCE.md](RECONNAISSANCE.md) defines the stable coverage units and [HUNTING.md](HUNTING.md) defines coverage-critic waves. The parent alone updates the ledger, and after seeding it changes unit state only through `audit-tool ledger`.
 
 If prior runs exist, read every compatible `coverage-ledger.json` and `findings.json` before planning the current run:
 
@@ -195,7 +195,7 @@ In full audit mode, follow all six phases in order:
 1. **Reconnaissance** — map the source, trust boundaries, local build paths, companion selections, prior evidence, and initial deterministic coverage ledger with [RECONNAISSANCE.md](RECONNAISSANCE.md).
 2. **Coverage-led hunting waves** — assign isolated hunters from the ledger and collect structured candidate results with [HUNTING.md](HUNTING.md), [ATTACK-CLASSES.md](ATTACK-CLASSES.md), and the selected domain companions.
 3. **Candidate validation** — consolidate fingerprints and give every candidate to a fresh source verifier as defined in [VALIDATION-AND-REPORTING.md](VALIDATION-AND-REPORTING.md).
-4. **Structured output** — write all final `confirmed`, `needs_validation`, and `rejected` records to `findings.json`; validate it with `report-schema.json` and `validate-findings.cjs`, and validate the coverage claim with `validate-coverage-ledger.cjs`.
+4. **Structured output** — write all final `confirmed`, `needs_validation`, and `rejected` records to `findings.json`; validate it with `report-schema.json` and `audit-tool validate-findings`, and validate the coverage claim with `audit-tool validate-ledger`.
 5. **Independent record verification** — verify final source claims with the number of fresh passes the profile sets, and reconcile corrections or state changes.
 6. **Target-neutral report** — derive `REPORT.md`, `FINDINGS-DETAIL.md`, and `NEEDS-VALIDATION.md` from the final records, with no live-probe instructions.
 

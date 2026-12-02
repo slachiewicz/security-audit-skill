@@ -15,9 +15,9 @@ The skill runs a structured audit in six phases:
 5. **Independent record verification** -- fresh agents verify final source claims. Material replacements receive another independent verifier.
 6. **Target-neutral reporting** -- derive `REPORT.md`, `FINDINGS-DETAIL.md`, and `NEEDS-VALIDATION.md` from the verified records and coverage ledger.
 
-The parent runs `validate-coverage-ledger.cjs` after creating the ledger and after each later ledger update. It runs `validate-findings.cjs` in Phase 4 and again after every Phase 5 replacement.
+The parent runs `audit-tool validate-ledger` after seeding the ledger and after every hand edit, and changes unit state afterward only through `audit-tool ledger`. It runs `audit-tool validate-findings` in Phase 4 and again after every Phase 5 replacement.
 
-The verdicts are distinct: `confirmed` has a complete source trace and bounded observed result, `needs_validation` has an exact unresolved fact and no severity, and `rejected` records a disproved candidate.
+The verdicts are distinct: `confirmed` has a complete source trace and either a bounded observed result or a source proof that leaves no runtime fact open, `needs_validation` has an exact unresolved fact and no severity, and `rejected` records a disproved candidate.
 
 Multiple runs against the same repo are additive. The skill uses prior ledgers and findings to target gaps, revalidate changed source, and carry forward current-source evidence without treating stale or unresolved work as covered.
 
@@ -42,13 +42,7 @@ Multiple runs against the same repo are additive. The skill uses prior ledgers a
 | `FORMAL-MODELS-AND-PROOFS.md` | Hunting classes for security claims that rest on TLA+ models or Lean proofs, for jobs that build or check them, and rules for using a model or proof as bounded local evidence |
 | `VALIDATION-AND-REPORTING.md` | Phases 3–6 candidate validation, structured output, record verification, and reporting |
 | `report-schema.json` | JSON schema for all three `findings.json` verdicts |
-| `validate-findings.cjs` | Zero-dependency validator for `findings.json` in Phases 4 and 5 |
-| `validate-findings.test.cjs` | Findings-validator tests and producer-compatible fixture checks |
-| `validate-coverage-ledger.cjs` | Zero-dependency validator for `coverage-ledger.json` in Phases 1–5 |
-| `validate-coverage-ledger.test.cjs` | Coverage-ledger validator tests |
-| `audit-tool/` | Go program whose `promote` command promotes allowlisted scratch files into retained artifacts: it never leaves the two held directories and rejects links, special files, changed files, and files over the byte limits. Includes its tests. |
-| `scan-formal-artifacts.cjs` | Zero-dependency, read-only inventory of Lean, TLA+, and TLC files and the constructs that widen trust, prune the search, or run code at build time |
-| `scan-formal-artifacts.test.cjs` | Formal-artifact scanner tests |
+| `audit-tool/` | Go program, standard library only, with five commands and its tests. `validate-findings` checks `findings.json` against `report-schema.json`. `validate-ledger` checks `coverage-ledger.json`. `ledger` applies one legal transition (`assign`, `close`, `add-check`, `reopen`, `defer`) to a ledger unit. `scan-formal` is a read-only inventory of Lean, TLA+, and TLC files and the constructs that widen trust, prune the search, or run code at build time. `promote` copies allowlisted scratch files into retained artifacts: it never leaves the two held directories and rejects links, special files, changed files, and files over the byte limits. |
 
 ## Installation
 
@@ -90,8 +84,7 @@ The skill activates automatically when the request matches its trigger (security
 ## Requirements
 
 - A coding agent with a model that supports tool use and parallel sub-agents
-- Node.js for the zero-dependency findings and coverage-ledger validators
-- Go 1.24 or later to build `audit-tool`, whose `promote` command copies evidence out of a sandboxed check. Without it, local evidence cannot be retained and those leads stay `needs_validation`.
+- Go 1.24 or later to build `audit-tool`, the only tool the skill needs. It validates the run files, updates the coverage ledger, inventories formal artifacts, and copies evidence out of a sandboxed check.
 - An OS-enforced sandbox for target-controlled builds, tests, processes, browsers, emulators, fuzzers, proof and model checks of target files, and fixtures. It must disable external networking, use a sanitized allowlisted environment, enforce resource limits, and allow writes only to assigned scratch paths. Without these controls, the workflow keeps the lead as `needs_validation` instead of executing target code.
 
 ## Formal model of the workflow

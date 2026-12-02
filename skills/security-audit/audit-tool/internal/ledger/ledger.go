@@ -1,5 +1,5 @@
 // Package ledger validates coverage-ledger.json and applies single legal
-// transitions to it. The validator is a port of validate-coverage-ledger.cjs
+// transitions to it. The validator is a port of the original Node validator
 // and keeps its rules, limits, messages, and exit codes.
 package ledger
 

@@ -1,0 +1,1544 @@
+[
+ {
+  "name": "producer-shaped",
+  "exit": 0,
+  "stdout": "PASS: 3 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "empty",
+  "exit": 0,
+  "stdout": "PASS: 0 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "all-three-branches",
+  "exit": 0,
+  "stdout": "PASS: 3 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "local-plan-only",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "deployment-plan-only",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "source-basis",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "both-bases",
+  "exit": 0,
+  "stdout": "PASS: 4 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "one-line-trace",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "exact-payload-strings",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "legitimate-unicode",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "basis-missing",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"evidence_basis\"\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "basis-unknown",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence_basis: invalid value \"static\" (expected one of \"local\", \"source\")\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "basis-not-a-string",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence_basis: invalid value true (expected one of \"local\", \"source\")\nERROR: $[0].evidence_basis: expected string, got boolean\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "basis-local-without-execution",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: confirmed finding requires a visible execution observed_result\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "basis-local-with-source-proof",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: confirmed finding with evidence_basis \"local\" must not contain \"source_proof\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "basis-source-without-proof",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: confirmed finding with evidence_basis \"source\" requires \"source_proof\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "basis-source-with-execution",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: confirmed finding with evidence_basis \"source\" must not contain \"execution\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "source-proof-no-ruled-out",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].source_proof.runtime_facts_ruled_out: must have at least 1 item(s), got 0\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "source-proof-blank-argument",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].source_proof.argument: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "source-proof-extra-field",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].source_proof: unexpected field \"note\"\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "source-proof-on-needs-validation",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: unexpected field \"source_proof\"\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "empty-title-empty",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must have at least 1 character(s)\nERROR: $[0].title: must contain a visible character\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "empty-title-spaces",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "empty-evidence-empty",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence: must have at least 1 item(s), got 0\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "empty-payloads-empty",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.payloads: must have at least 1 item(s), got 0\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "empty-instructions-empty",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.instructions: must have at least 1 item(s), got 0\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "empty-observed-empty",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.observed_result: must have at least 1 character(s)\nERROR: $[0].execution.observed_result: must contain a visible character\nERROR: $[0]: confirmed finding requires a visible execution observed_result\nFAIL: 4 validation error(s)\n"
+ },
+ {
+  "name": "empty-strategy-empty",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must have at least 1 character(s)\nERROR: $[0].remediation.strategy: must contain a visible character\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 4 validation error(s)\n"
+ },
+ {
+  "name": "empty-blockers-empty",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers: must have at least 1 item(s), got 0\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "empty-plan-empty",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].validation_plan: requires at least one visible local or deployment plan\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "empty-plan-blank-local",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].validation_plan.local: must contain a visible character\nERROR: $[0].validation_plan: requires at least one visible local or deployment plan\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "empty-claimed-root-cause-empty",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].claimed_root_cause: must have at least 1 character(s)\nERROR: $[0].claimed_root_cause: must contain a visible character\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-vs16-title",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-vs16-scope",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].scope: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-vs16-evidence-description",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence[0].description: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-vs16-instructions",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.instructions[0]: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-vs16-strategy",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain a visible character\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-vs16-impact-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].severity.impact.reason: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-vs16-confidence-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].confidence.reason: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-vs16-blockers",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers[0]: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-vs16-plan-local",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].validation_plan.local: must contain a visible character\nERROR: $[0].validation_plan: requires at least one visible local or deployment plan\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-vs16-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].reason: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-title",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-scope",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].scope: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-evidence-description",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence[0].description: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-instructions",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.instructions[0]: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-strategy",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain only valid Unicode scalar values\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-impact-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].severity.impact.reason: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-confidence-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].confidence.reason: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-blockers",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers[0]: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-plan-local",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].validation_plan.local: must contain only valid Unicode scalar values\nERROR: $[0].validation_plan: requires at least one visible local or deployment plan\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].reason: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-low-title",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-low-scope",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].scope: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-low-evidence-description",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence[0].description: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-low-instructions",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.instructions[0]: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-low-strategy",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain only valid Unicode scalar values\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-low-impact-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].severity.impact.reason: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-low-confidence-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].confidence.reason: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-low-blockers",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers[0]: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-low-plan-local",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].validation_plan.local: must contain only valid Unicode scalar values\nERROR: $[0].validation_plan: requires at least one visible local or deployment plan\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-low-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].reason: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-suffix-title",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-suffix-scope",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].scope: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-suffix-evidence-description",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence[0].description: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-suffix-instructions",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.instructions[0]: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-suffix-strategy",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain only valid Unicode scalar values\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-suffix-impact-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].severity.impact.reason: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-suffix-confidence-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].confidence.reason: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-suffix-blockers",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers[0]: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-suffix-plan-local",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].validation_plan.local: must contain only valid Unicode scalar values\nERROR: $[0].validation_plan: requires at least one visible local or deployment plan\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-high-suffix-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].reason: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-title",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-scope",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].scope: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-evidence-description",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence[0].description: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-instructions",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.instructions[0]: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-strategy",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain a visible character\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-impact-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].severity.impact.reason: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-confidence-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].confidence.reason: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-blockers",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers[0]: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-plan-local",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].validation_plan.local: must contain a visible character\nERROR: $[0].validation_plan: requires at least one visible local or deployment plan\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].reason: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-title",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-scope",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].scope: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-evidence-description",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence[0].description: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-instructions",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.instructions[0]: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-strategy",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain a visible character\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-impact-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].severity.impact.reason: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-confidence-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].confidence.reason: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-blockers",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers[0]: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-plan-local",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].validation_plan.local: must contain a visible character\nERROR: $[0].validation_plan: requires at least one visible local or deployment plan\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].reason: must contain a visible character\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "line-zero-trace",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: must be at least 1, got 0\nERROR: $[0].trace[0].line: must be a positive integer\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "line-zero-evidence",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence[0].line: must be at least 1, got 0\nERROR: $[0].evidence[0].line: must be a positive integer\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "constructor-key",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: unexpected field \"constructor\"\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "pattern-fingerprint",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].fingerprint: must match pattern \"^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$\"\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "severity-on-needs-validation",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: unexpected field \"severity\"\nERROR: $[0]: needs_validation finding must not contain \"severity\"\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "duplicate-fingerprint",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[1].fingerprint: duplicate of $[0].fingerprint\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "duplicate-blockers",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers: items must be unique; duplicate at index 1\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "unsorted-fingerprints",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[1].fingerprint: findings must be sorted lexicographically\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "severity-above-impact",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].severity.overall_severity: cannot exceed demonstrated impact \"medium\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-00",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-01",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-02",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-03",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-04",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-05",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-06",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-07",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-08",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-09",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-10",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-11",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-12",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-13",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-14",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-15",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-16",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-17",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-18",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-19",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-20",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-21",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-22",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-23",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-24",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-25",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-26",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-27",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-28",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-29",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-30",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-31",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-32",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-33",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-34",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-35",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-36",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-37",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-38",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-39",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-40",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-41",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].file: must have at least 1 character(s)\nERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-42",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-43",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-44",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-45",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-46",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-47",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-rejected-nul",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].evidence[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "bad-path-code-change",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].remediation.code_changes[0].file_name: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "good-path-00",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "good-path-01",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "good-path-02",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "good-path-03",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "good-path-04",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "good-path-05",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "good-path-06",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "good-path-07",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "good-path-08",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "terminal-controls",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution: unexpected field \"extra-\\u001b\\u0007\\u0085\\u202e\\u034f\\ufe0f\"\nERROR: $[0].trace[0].kind: invalid value \"invalid-\\u001b\\u0007\\u0085\\u202e\\u034f\\ufe0f\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"invalid-\\u001b\\u0007\\u0085\\u202e\\u034f\\ufe0f\"\nFAIL: 4 validation error(s)\n"
+ },
+ {
+  "name": "lone-surrogate-title",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain only valid Unicode scalar values\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "format-control-path",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "trace-scalars",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got number\nERROR: $[0].trace[1]: expected object, got string\nERROR: $[0].trace[2]: expected object, got array\nERROR: $[0].trace[3]: missing required field \"kind\"\nERROR: $[0].trace[3]: missing required field \"file\"\nERROR: $[0].trace[3]: missing required field \"line\"\nERROR: $[0].trace[3]: missing required field \"scope\"\nERROR: $[0].trace[3]: missing required field \"description\"\nERROR: $[0].trace[4]: expected object, got null\nERROR: $[0].trace[5]: expected object, got number\nERROR: $[0].trace[6]: expected object, got boolean\nERROR: $[0].trace[7]: expected object, got boolean\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[7].kind: must be \"sink\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[1].kind: must be \"propagation\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[2].kind: must be \"propagation\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[3].kind: must be \"propagation\", got \"\u003cundefined\u003e\"\nFAIL: 18 validation error(s)\n"
+ },
+ {
+  "name": "trace-nested-kinds",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: invalid value \"\u003carray\u003e\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: expected string, got array\nERROR: $[0].trace[1]: missing required field \"file\"\nERROR: $[0].trace[1]: missing required field \"line\"\nERROR: $[0].trace[1]: missing required field \"scope\"\nERROR: $[0].trace[1]: missing required field \"description\"\nERROR: $[0].trace[1].kind: invalid value \"\u003cobject\u003e\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[1].kind: expected string, got object\nERROR: $[0].trace[2]: missing required field \"file\"\nERROR: $[0].trace[2]: missing required field \"line\"\nERROR: $[0].trace[2]: missing required field \"scope\"\nERROR: $[0].trace[2]: missing required field \"description\"\nERROR: $[0].trace[2].kind: invalid value null (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[2].kind: expected string, got null\nERROR: $[0].trace[3]: missing required field \"file\"\nERROR: $[0].trace[3]: missing required field \"line\"\nERROR: $[0].trace[3]: missing required field \"scope\"\nERROR: $[0].trace[3]: missing required field \"description\"\nERROR: $[0].trace[3].kind: invalid value true (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[3].kind: expected string, got boolean\nERROR: $[0].trace[4]: missing required field \"kind\"\nERROR: $[0].trace[4]: missing required field \"file\"\nERROR: $[0].trace[4]: missing required field \"line\"\nERROR: $[0].trace[4]: missing required field \"scope\"\nERROR: $[0].trace[4]: missing required field \"description\"\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003carray\u003e\"\nERROR: $[0].trace[4].kind: must be \"sink\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[1].kind: must be \"propagation\", got \"\u003cobject\u003e\"\nERROR: $[0].trace[2].kind: must be \"propagation\", got null\nERROR: $[0].trace[3].kind: must be \"propagation\", got true\nFAIL: 35 validation error(s)\n"
+ },
+ {
+  "name": "trace-single-empty",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"kind\"\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 7 validation error(s)\n"
+ },
+ {
+  "name": "trace-single-false",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got boolean\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "trace-two-scalars",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got number\nERROR: $[0].trace[1]: expected object, got string\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[1].kind: must be \"sink\", got \"\u003cundefined\u003e\"\nFAIL: 5 validation error(s)\n"
+ },
+ {
+  "name": "trace-wrong-kinds",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"sink\"\nERROR: $[0].trace[1].kind: must be \"sink\", got \"entrypoint\"\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "trace-mid-wrong",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[1].kind: must be \"propagation\", got \"sink\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "trace-number-kinds",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: invalid value \"\u003cnumber\u003e\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: expected string, got number\nERROR: $[0].trace[1]: missing required field \"file\"\nERROR: $[0].trace[1]: missing required field \"line\"\nERROR: $[0].trace[1]: missing required field \"scope\"\nERROR: $[0].trace[1]: missing required field \"description\"\nERROR: $[0].trace[1].kind: invalid value 0 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[1].kind: expected string, got number\nERROR: $[0].trace[2]: missing required field \"file\"\nERROR: $[0].trace[2]: missing required field \"line\"\nERROR: $[0].trace[2]: missing required field \"scope\"\nERROR: $[0].trace[2]: missing required field \"description\"\nERROR: $[0].trace[2].kind: invalid value 1.5e-7 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[2].kind: expected string, got number\nERROR: $[0].trace[3]: missing required field \"file\"\nERROR: $[0].trace[3]: missing required field \"line\"\nERROR: $[0].trace[3]: missing required field \"scope\"\nERROR: $[0].trace[3]: missing required field \"description\"\nERROR: $[0].trace[3].kind: invalid value 1e+21 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[3].kind: expected string, got number\nERROR: $[0].trace[4]: missing required field \"file\"\nERROR: $[0].trace[4]: missing required field \"line\"\nERROR: $[0].trace[4]: missing required field \"scope\"\nERROR: $[0].trace[4]: missing required field \"description\"\nERROR: $[0].trace[4].kind: invalid value 123456789012345680000 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[4].kind: expected string, got number\nERROR: $[0].trace[5]: missing required field \"file\"\nERROR: $[0].trace[5]: missing required field \"line\"\nERROR: $[0].trace[5]: missing required field \"scope\"\nERROR: $[0].trace[5]: missing required field \"description\"\nERROR: $[0].trace[5].kind: invalid value 0.000001 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[5].kind: expected string, got number\nERROR: $[0].trace[6]: missing required field \"file\"\nERROR: $[0].trace[6]: missing required field \"line\"\nERROR: $[0].trace[6]: missing required field \"scope\"\nERROR: $[0].trace[6]: missing required field \"description\"\nERROR: $[0].trace[6].kind: invalid value 1e-7 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[6].kind: expected string, got number\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003cnumber\u003e\"\nERROR: $[0].trace[6].kind: must be \"sink\", got 1e-7\nERROR: $[0].trace[1].kind: must be \"propagation\", got 0\nERROR: $[0].trace[2].kind: must be \"propagation\", got 1.5e-7\nERROR: $[0].trace[3].kind: must be \"propagation\", got 1e+21\nERROR: $[0].trace[4].kind: must be \"propagation\", got 123456789012345680000\nERROR: $[0].trace[5].kind: must be \"propagation\", got 0.000001\nFAIL: 50 validation error(s)\n"
+ },
+ {
+  "name": "trace-long-kind",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: invalid value \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\ud83d...\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[1]: missing required field \"file\"\nERROR: $[0].trace[1]: missing required field \"line\"\nERROR: $[0].trace[1]: missing required field \"scope\"\nERROR: $[0].trace[1]: missing required field \"description\"\nERROR: $[0].trace[1].kind: invalid value \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy...\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\ud83d...\"\nERROR: $[0].trace[1].kind: must be \"sink\", got \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy...\"\nFAIL: 13 validation error(s)\n"
+ },
+ {
+  "name": "trace-controls",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: invalid value \"a\\u0000b\\\"c\\\\d\\u007f\\u0085\\u2028\\u{e0001}\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[1]: missing required field \"file\"\nERROR: $[0].trace[1]: missing required field \"line\"\nERROR: $[0].trace[1]: missing required field \"scope\"\nERROR: $[0].trace[1]: missing required field \"description\"\nERROR: $[0].trace[1].kind: invalid value \"😀\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"a\\u0000b\\\"c\\\\d\\u007f\\u0085\\u2028\\u{e0001}\"\nERROR: $[0].trace[1].kind: must be \"sink\", got \"😀\"\nFAIL: 13 validation error(s)\n"
+ },
+ {
+  "name": "trace-single-bad",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got number\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "line-forms",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: expected integer, got number\nERROR: $[0].trace[1].line: expected integer, got string\nERROR: $[0].trace[2].line: expected integer, got number\nERROR: $[0].trace[0].line: must be a positive integer\nERROR: $[0].trace[1].line: must be a positive integer\nERROR: $[0].trace[2].line: must be a positive integer\nFAIL: 7 validation error(s)\n"
+ },
+ {
+  "name": "line-integral-float",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "verdict-shapes",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[1]: must match exactly one schema in oneOf; matched 0\nERROR: $[2]: must match exactly one schema in oneOf; matched 0\nERROR: $[3]: must match exactly one schema in oneOf; matched 0\nERROR: $[4]: must match exactly one schema in oneOf; matched 0\nERROR: $[5]: must match exactly one schema in oneOf; matched 0\nERROR: $[6]: must match exactly one schema in oneOf; matched 0\nERROR: $[7]: must match exactly one schema in oneOf; matched 0\nERROR: $[8]: must match exactly one schema in oneOf; matched 0\nERROR: $[9]: must match exactly one schema in oneOf; matched 0\nFAIL: 10 validation error(s)\n"
+ },
+ {
+  "name": "odd-confirmed-shapes",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"root_cause\"\nERROR: $[0]: missing required field \"intended_behavior\"\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"conditions\"\nERROR: $[0]: missing required field \"evidence_basis\"\nERROR: $[0]: missing required field \"confidence\"\nERROR: $[0].execution: expected object, got array\nERROR: $[0].remediation: expected object, got string\nERROR: $[0].severity: expected object, got string\nERROR: $[1]: must match exactly one schema in oneOf; matched 0\nERROR: $[1]: missing required field \"title\"\nERROR: $[1]: missing required field \"description\"\nERROR: $[1]: missing required field \"root_cause\"\nERROR: $[1]: missing required field \"intended_behavior\"\nERROR: $[1]: missing required field \"trace\"\nERROR: $[1]: missing required field \"evidence\"\nERROR: $[1]: missing required field \"conditions\"\nERROR: $[1]: missing required field \"evidence_basis\"\nERROR: $[1]: missing required field \"confidence\"\nERROR: $[1].execution: expected object, got string\nERROR: $[1].remediation: expected object, got array\nERROR: $[1].severity: missing required field \"likelihood\"\nERROR: $[1].severity.impact: missing required field \"reason\"\nERROR: $[2]: must match exactly one schema in oneOf; matched 0\nERROR: $[2]: missing required field \"title\"\nERROR: $[2]: missing required field \"description\"\nERROR: $[2]: missing required field \"root_cause\"\nERROR: $[2]: missing required field \"intended_behavior\"\nERROR: $[2]: missing required field \"trace\"\nERROR: $[2]: missing required field \"evidence\"\nERROR: $[2]: missing required field \"conditions\"\nERROR: $[2]: missing required field \"evidence_basis\"\nERROR: $[2]: missing required field \"confidence\"\nERROR: $[2].remediation: missing required field \"strategy\"\nERROR: $[2].remediation.code_changes[0]: expected object, got null\nERROR: $[2].remediation.code_changes[1]: expected object, got number\nERROR: $[2].remediation.code_changes[2]: expected object, got string\nERROR: $[2].remediation.code_changes[3]: missing required field \"fixed_code\"\nERROR: $[2].remediation.code_changes[3].file_name: expected string, got number\nERROR: $[2].remediation.code_changes[4]: missing required field \"fixed_code\"\nERROR: $[2].severity: missing required field \"likelihood\"\nERROR: $[2].severity.impact: expected object, got string\nERROR: $[3]: must match exactly one schema in oneOf; matched 0\nERROR: $[3]: missing required field \"title\"\nERROR: $[3]: missing required field \"description\"\nERROR: $[3]: missing required field \"claimed_root_cause\"\nERROR: $[3]: missing required field \"trace\"\nERROR: $[3]: missing required field \"evidence\"\nERROR: $[3]: missing required field \"blockers\"\nERROR: $[3].validation_plan: expected object, got string\nERROR: $[4]: must match exactly one schema in oneOf; matched 0\nERROR: $[4]: missing required field \"title\"\nERROR: $[4]: missing required field \"description\"\nERROR: $[4]: missing required field \"claimed_root_cause\"\nERROR: $[4]: missing required field \"trace\"\nERROR: $[4]: missing required field \"evidence\"\nERROR: $[4]: missing required field \"blockers\"\nERROR: $[4].validation_plan: expected object, got array\nERROR: $[5]: must match exactly one schema in oneOf; matched 0\nERROR: $[5]: missing required field \"title\"\nERROR: $[5]: missing required field \"description\"\nERROR: $[5]: missing required field \"claimed_root_cause\"\nERROR: $[5]: missing required field \"trace\"\nERROR: $[5]: missing required field \"evidence\"\nERROR: $[5]: missing required field \"reason\"\nERROR: $[5]: unexpected field \"severity\"\nERROR: $[0]: confirmed finding requires visible remediation\nERROR: $[1]: confirmed finding requires visible remediation\nERROR: $[1].severity.overall_severity: cannot exceed demonstrated impact \"low\"\nERROR: $[2].remediation.code_changes[3].file_name: must be a safe repository-relative source path\nERROR: $[2]: confirmed finding requires visible remediation\nERROR: $[3].validation_plan: requires at least one visible local or deployment plan\nERROR: $[4].validation_plan: requires at least one visible local or deployment plan\nERROR: $[5]: rejected finding must not contain \"severity\"\nFAIL: 78 validation error(s)\n"
+ },
+ {
+  "name": "fingerprint-order-forms",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"claimed_root_cause\"\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"reason\"\nERROR: $[1]: must match exactly one schema in oneOf; matched 0\nERROR: $[1]: missing required field \"title\"\nERROR: $[1]: missing required field \"description\"\nERROR: $[1]: missing required field \"claimed_root_cause\"\nERROR: $[1]: missing required field \"trace\"\nERROR: $[1]: missing required field \"evidence\"\nERROR: $[1]: missing required field \"reason\"\nERROR: $[2]: must match exactly one schema in oneOf; matched 0\nERROR: $[2]: missing required field \"title\"\nERROR: $[2]: missing required field \"description\"\nERROR: $[2]: missing required field \"claimed_root_cause\"\nERROR: $[2]: missing required field \"trace\"\nERROR: $[2]: missing required field \"evidence\"\nERROR: $[2]: missing required field \"reason\"\nERROR: $[3]: must match exactly one schema in oneOf; matched 0\nERROR: $[3]: missing required field \"title\"\nERROR: $[3]: missing required field \"description\"\nERROR: $[3]: missing required field \"claimed_root_cause\"\nERROR: $[3]: missing required field \"trace\"\nERROR: $[3]: missing required field \"evidence\"\nERROR: $[3]: missing required field \"reason\"\nERROR: $[3].fingerprint: must match pattern \"^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$\"\nERROR: $[4]: must match exactly one schema in oneOf; matched 0\nERROR: $[4]: missing required field \"title\"\nERROR: $[4]: missing required field \"description\"\nERROR: $[4]: missing required field \"claimed_root_cause\"\nERROR: $[4]: missing required field \"trace\"\nERROR: $[4]: missing required field \"evidence\"\nERROR: $[4]: missing required field \"reason\"\nERROR: $[4].fingerprint: must match pattern \"^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$\"\nERROR: $[5]: must match exactly one schema in oneOf; matched 0\nERROR: $[5]: missing required field \"title\"\nERROR: $[5]: missing required field \"description\"\nERROR: $[5]: missing required field \"claimed_root_cause\"\nERROR: $[5]: missing required field \"trace\"\nERROR: $[5]: missing required field \"evidence\"\nERROR: $[5]: missing required field \"reason\"\nERROR: $[5].fingerprint: expected string, got number\nERROR: $[1].fingerprint: findings must be sorted lexicographically\nERROR: $[2].fingerprint: duplicate of $[0].fingerprint\nFAIL: 47 validation error(s)\n"
+ },
+ {
+  "name": "top-level-object",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $: expected array, got object\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "top-level-null",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $: expected array, got null\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "top-level-string",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $: expected array, got string\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "top-level-number",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $: expected array, got number\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "syntax-trailing-comma",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-empty",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-whitespace",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-controls-in-array",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-bom",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-trailing-garbage",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-two-values",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-single-quote",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-leading-zero",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-plus",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-dot",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-dot-lead",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-exp",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-minus",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-nan",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-bad-escape",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-bad-unicode-escape",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-raw-control",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-raw-newline",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-unterminated",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-unterminated-array",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-missing-colon",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-nonspace-ws",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-vt",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-key-not-string",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-literal-prefix",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
+ },
+ {
+  "name": "syntax-garbage-then-deep",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: input exceeds 64 level nesting depth limit\n"
+ },
+ {
+  "name": "syntax-garbage-then-wide",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: input exceeds 1000 item array limit\n"
+ },
+ {
+  "name": "whitespace-forms",
+  "exit": 0,
+  "stdout": "PASS: 0 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "number-forms-ok",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "duplicate-key-last-wins",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"fingerprint\"\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"root_cause\"\nERROR: $[0]: missing required field \"intended_behavior\"\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"conditions\"\nERROR: $[0]: missing required field \"evidence_basis\"\nERROR: $[0]: missing required field \"remediation\"\nERROR: $[0]: missing required field \"severity\"\nERROR: $[0]: missing required field \"confidence\"\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 14 validation error(s)\n"
+ },
+ {
+  "name": "duplicate-key-position",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"fingerprint\"\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"claimed_root_cause\"\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"reason\"\nERROR: $[0]: unexpected field \"x\"\nERROR: $[0]: unexpected field \"y\"\nFAIL: 10 validation error(s)\n"
+ },
+ {
+  "name": "numeric-key-order",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"fingerprint\"\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"claimed_root_cause\"\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"reason\"\nERROR: $[0]: unexpected field \"2\"\nERROR: $[0]: unexpected field \"10\"\nERROR: $[0]: unexpected field \"4294967294\"\nERROR: $[0]: unexpected field \"b\"\nERROR: $[0]: unexpected field \"a\"\nERROR: $[0]: unexpected field \"4294967295\"\nERROR: $[0]: unexpected field \"01\"\nERROR: $[0]: unexpected field \"-1\"\nERROR: $[0]: unexpected field \"1e3\"\nFAIL: 17 validation error(s)\n"
+ },
+ {
+  "name": "proto-key",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"fingerprint\"\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"claimed_root_cause\"\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"reason\"\nERROR: $[0]: unexpected field \"__proto__\"\nFAIL: 9 validation error(s)\n"
+ },
+ {
+  "name": "constructor-proto-keys",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "escaped-keys",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "lone-surrogate-escapes",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0].title: must contain only valid Unicode scalar values\nERROR: $[0].description: must contain only valid Unicode scalar values\nERROR: $[0].reason: must contain only valid Unicode scalar values\nFAIL: 6 validation error(s)\n"
+ },
+ {
+  "name": "pair-escape-title",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "raw-line-separators",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "brace-in-string",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "depth-exactly-64",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "depth-65",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: input exceeds 64 level nesting depth limit\n"
+ },
+ {
+  "name": "depth-65-objects",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: input exceeds 64 level nesting depth limit\n"
+ },
+ {
+  "name": "depth-in-strings-ignored",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "depth-at-data-limit",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "array-1000",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[1]: must match exactly one schema in oneOf; matched 0\nERROR: $[2]: must match exactly one schema in oneOf; matched 0\nERROR: $[3]: must match exactly one schema in oneOf; matched 0\nERROR: $[4]: must match exactly one schema in oneOf; matched 0\nERROR: $[5]: must match exactly one schema in oneOf; matched 0\nERROR: $[6]: must match exactly one schema in oneOf; matched 0\nERROR: $[7]: must match exactly one schema in oneOf; matched 0\nERROR: $[8]: must match exactly one schema in oneOf; matched 0\nERROR: $[9]: must match exactly one schema in oneOf; matched 0\nERROR: $[10]: must match exactly one schema in oneOf; matched 0\nERROR: $[11]: must match exactly one schema in oneOf; matched 0\nERROR: $[12]: must match exactly one schema in oneOf; matched 0\nERROR: $[13]: must match exactly one schema in oneOf; matched 0\nERROR: $[14]: must match exactly one schema in oneOf; matched 0\nERROR: $[15]: must match exactly one schema in oneOf; matched 0\nERROR: $[16]: must match exactly one schema in oneOf; matched 0\nERROR: $[17]: must match exactly one schema in oneOf; matched 0\nERROR: $[18]: must match exactly one schema in oneOf; matched 0\nERROR: $[19]: must match exactly one schema in oneOf; matched 0\nERROR: $[20]: must match exactly one schema in oneOf; matched 0\nERROR: $[21]: must match exactly one schema in oneOf; matched 0\nERROR: $[22]: must match exactly one schema in oneOf; matched 0\nERROR: $[23]: must match exactly one schema in oneOf; matched 0\nERROR: $[24]: must match exactly one schema in oneOf; matched 0\nERROR: $[25]: must match exactly one schema in oneOf; matched 0\nERROR: $[26]: must match exactly one schema in oneOf; matched 0\nERROR: $[27]: must match exactly one schema in oneOf; matched 0\nERROR: $[28]: must match exactly one schema in oneOf; matched 0\nERROR: $[29]: must match exactly one schema in oneOf; matched 0\nERROR: $[30]: must match exactly one schema in oneOf; matched 0\nERROR: $[31]: must match exactly one schema in oneOf; matched 0\nERROR: $[32]: must match exactly one schema in oneOf; matched 0\nERROR: $[33]: must match exactly one schema in oneOf; matched 0\nERROR: $[34]: must match exactly one schema in oneOf; matched 0\nERROR: $[35]: must match exactly one schema in oneOf; matched 0\nERROR: $[36]: must match exactly one schema in oneOf; matched 0\nERROR: $[37]: must match exactly one schema in oneOf; matched 0\nERROR: $[38]: must match exactly one schema in oneOf; matched 0\nERROR: $[39]: must match exactly one schema in oneOf; matched 0\nERROR: $[40]: must match exactly one schema in oneOf; matched 0\nERROR: $[41]: must match exactly one schema in oneOf; matched 0\nERROR: $[42]: must match exactly one schema in oneOf; matched 0\nERROR: $[43]: must match exactly one schema in oneOf; matched 0\nERROR: $[44]: must match exactly one schema in oneOf; matched 0\nERROR: $[45]: must match exactly one schema in oneOf; matched 0\nERROR: $[46]: must match exactly one schema in oneOf; matched 0\nERROR: $[47]: must match exactly one schema in oneOf; matched 0\nERROR: $[48]: must match exactly one schema in oneOf; matched 0\nERROR: $[49]: must match exactly one schema in oneOf; matched 0\nERROR: $[50]: must match exactly one schema in oneOf; matched 0\nERROR: $[51]: must match exactly one schema in oneOf; matched 0\nERROR: $[52]: must match exactly one schema in oneOf; matched 0\nERROR: $[53]: must match exactly one schema in oneOf; matched 0\nERROR: $[54]: must match exactly one schema in oneOf; matched 0\nERROR: $[55]: must match exactly one schema in oneOf; matched 0\nERROR: $[56]: must match exactly one schema in oneOf; matched 0\nERROR: $[57]: must match exactly one schema in oneOf; matched 0\nERROR: $[58]: must match exactly one schema in oneOf; matched 0\nERROR: $[59]: must match exactly one schema in oneOf; matched 0\nERROR: $[60]: must match exactly one schema in oneOf; matched 0\nERROR: $[61]: must match exactly one schema in oneOf; matched 0\nERROR: $[62]: must match exactly one schema in oneOf; matched 0\nERROR: $[63]: must match exactly one schema in oneOf; matched 0\nERROR: $[64]: must match exactly one schema in oneOf; matched 0\nERROR: $[65]: must match exactly one schema in oneOf; matched 0\nERROR: $[66]: must match exactly one schema in oneOf; matched 0\nERROR: $[67]: must match exactly one schema in oneOf; matched 0\nERROR: $[68]: must match exactly one schema in oneOf; matched 0\nERROR: $[69]: must match exactly one schema in oneOf; matched 0\nERROR: $[70]: must match exactly one schema in oneOf; matched 0\nERROR: $[71]: must match exactly one schema in oneOf; matched 0\nERROR: $[72]: must match exactly one schema in oneOf; matched 0\nERROR: $[73]: must match exactly one schema in oneOf; matched 0\nERROR: $[74]: must match exactly one schema in oneOf; matched 0\nERROR: $[75]: must match exactly one schema in oneOf; matched 0\nERROR: $[76]: must match exactly one schema in oneOf; matched 0\nERROR: $[77]: must match exactly one schema in oneOf; matched 0\nERROR: $[78]: must match exactly one schema in oneOf; matched 0\nERROR: $[79]: must match exactly one schema in oneOf; matched 0\nERROR: $[80]: must match exactly one schema in oneOf; matched 0\nERROR: $[81]: must match exactly one schema in oneOf; matched 0\nERROR: $[82]: must match exactly one schema in oneOf; matched 0\nERROR: $[83]: must match exactly one schema in oneOf; matched 0\nERROR: $[84]: must match exactly one schema in oneOf; matched 0\nERROR: $[85]: must match exactly one schema in oneOf; matched 0\nERROR: $[86]: must match exactly one schema in oneOf; matched 0\nERROR: $[87]: must match exactly one schema in oneOf; matched 0\nERROR: $[88]: must match exactly one schema in oneOf; matched 0\nERROR: $[89]: must match exactly one schema in oneOf; matched 0\nERROR: $[90]: must match exactly one schema in oneOf; matched 0\nERROR: $[91]: must match exactly one schema in oneOf; matched 0\nERROR: $[92]: must match exactly one schema in oneOf; matched 0\nERROR: $[93]: must match exactly one schema in oneOf; matched 0\nERROR: $[94]: must match exactly one schema in oneOf; matched 0\nERROR: $[95]: must match exactly one schema in oneOf; matched 0\nERROR: $[96]: must match exactly one schema in oneOf; matched 0\nERROR: $[97]: must match exactly one schema in oneOf; matched 0\nERROR: $[98]: must match exactly one schema in oneOf; matched 0\nERROR: $[99]: must match exactly one schema in oneOf; matched 0\nFAIL: 100 validation error(s); output capped at 100\n"
+ },
+ {
+  "name": "array-1001",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: input exceeds 1000 item array limit\n"
+ },
+ {
+  "name": "array-1001-nested",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: input exceeds 1000 item array limit\n"
+ },
+ {
+  "name": "array-1001-in-object-after-wide",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: input exceeds 1000 item array limit\n"
+ },
+ {
+  "name": "array-items-count-strings-and-literals",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to parse findings JSON: input exceeds 1000 item array limit\n"
+ },
+ {
+  "name": "data-limit-object-array",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"claimed_root_cause\"\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"reason\"\nERROR: $[0]: unexpected field \"blockers\"\nERROR: $[0]: rejected finding must not contain \"blockers\"\nFAIL: 9 validation error(s)\n"
+ },
+ {
+  "name": "enum-diagnostics",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"root_cause\"\nERROR: $[0]: missing required field \"intended_behavior\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"evidence_basis\"\nERROR: $[0]: missing required field \"remediation\"\nERROR: $[0]: missing required field \"severity\"\nERROR: $[0]: missing required field \"confidence\"\nERROR: $[0].trace[0].kind: invalid value \"\u003cnumber\u003e\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: expected string, got number\nERROR: $[0].conditions[0].kind: invalid value \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz...\" (expected one of \"authentication_level\", \"authorization_role\", \"user_interaction\", \"system_configuration\", \"network_routing\", \"environmental_dependency\", \"data_state\", \"timing_dependency\", \"third_party_dependency\")\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 15 validation error(s)\n"
+ },
+ {
+  "name": "oversized-input",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to read findings JSON: input exceeds 5242880 byte limit\n"
+ },
+ {
+  "name": "exactly-limit-input",
+  "exit": 0,
+  "stdout": "PASS: 0 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "invalid-utf8",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to read findings JSON: input is not valid UTF-8\n"
+ },
+ {
+  "name": "invalid-utf8-overlong",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to read findings JSON: input is not valid UTF-8\n"
+ },
+ {
+  "name": "invalid-utf8-surrogate",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to read findings JSON: input is not valid UTF-8\n"
+ },
+ {
+  "name": "invalid-utf8-truncated",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to read findings JSON: input is not valid UTF-8\n"
+ },
+ {
+  "name": "invalid-utf8-above-max",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to read findings JSON: input is not valid UTF-8\n"
+ },
+ {
+  "name": "utf8-noncharacters-ok",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "amplified-output",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"fingerprint\"\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"root_cause\"\nERROR: $[0]: missing required field \"intended_behavior\"\nERROR: $[0]: missing required field \"conditions\"\nERROR: $[0]: missing required field \"evidence_basis\"\nERROR: $[0]: missing required field \"remediation\"\nERROR: $[0]: missing required field \"severity\"\nERROR: $[0]: missing required field \"confidence\"\nERROR: $[0].evidence: items must be unique; duplicate at index 1\nERROR: $[0].evidence: items must be unique; duplicate at index 2\nERROR: $[0].evidence: items must be unique; duplicate at index 3\nERROR: $[0].evidence: items must be unique; duplicate at index 4\nERROR: $[0].evidence: items must be unique; duplicate at index 5\nERROR: $[0].evidence: items must be unique; duplicate at index 6\nERROR: $[0].evidence: items must be unique; duplicate at index 7\nERROR: $[0].evidence: items must be unique; duplicate at index 8\nERROR: $[0].evidence: items must be unique; duplicate at index 9\nERROR: $[0].evidence: items must be unique; duplicate at index 10\nERROR: $[0].evidence: items must be unique; duplicate at index 11\nERROR: $[0].evidence: items must be unique; duplicate at index 12\nERROR: $[0].evidence: items must be unique; duplicate at index 13\nERROR: $[0].evidence: items must be unique; duplicate at index 14\nERROR: $[0].evidence: items must be unique; duplicate at index 15\nERROR: $[0].evidence: items must be unique; duplicate at index 16\nERROR: $[0].evidence: items must be unique; duplicate at index 17\nERROR: $[0].evidence: items must be unique; duplicate at index 18\nERROR: $[0].evidence: items must be unique; duplicate at index 19\nERROR: $[0].evidence: items must be unique; duplicate at index 20\nERROR: $[0].evidence: items must be unique; duplicate at index 21\nERROR: $[0].evidence: items must be unique; duplicate at index 22\nERROR: $[0].evidence: items must be unique; duplicate at index 23\nERROR: $[0].evidence: items must be unique; duplicate at index 24\nERROR: $[0].evidence: items must be unique; duplicate at index 25\nERROR: $[0].evidence: items must be unique; duplicate at index 26\nERROR: $[0].evidence: items must be unique; duplicate at index 27\nERROR: $[0].evidence: items must be unique; duplicate at index 28\nERROR: $[0].evidence: items must be unique; duplicate at index 29\nERROR: $[0].evidence: items must be unique; duplicate at index 30\nERROR: $[0].evidence: items must be unique; duplicate at index 31\nERROR: $[0].evidence: items must be unique; duplicate at index 32\nERROR: $[0].evidence: items must be unique; duplicate at index 33\nERROR: $[0].evidence: items must be unique; duplicate at index 34\nERROR: $[0].evidence: items must be unique; duplicate at index 35\nERROR: $[0].evidence: items must be unique; duplicate at index 36\nERROR: $[0].evidence: items must be unique; duplicate at index 37\nERROR: $[0].evidence: items must be unique; duplicate at index 38\nERROR: $[0].evidence: items must be unique; duplicate at index 39\nERROR: $[0].evidence: items must be unique; duplicate at index 40\nERROR: $[0].evidence: items must be unique; duplicate at index 41\nERROR: $[0].evidence: items must be unique; duplicate at index 42\nERROR: $[0].evidence: items must be unique; duplicate at index 43\nERROR: $[0].evidence: items must be unique; duplicate at index 44\nERROR: $[0].evidence: items must be unique; duplicate at index 45\nERROR: $[0].evidence: items must be unique; duplicate at index 46\nERROR: $[0].evidence: items must be unique; duplicate at index 47\nERROR: $[0].evidence: items must be unique; duplicate at index 48\nERROR: $[0].evidence: items must be unique; duplicate at index 49\nERROR: $[0].evidence: items must be unique; duplicate at index 50\nERROR: $[0].evidence: items must be unique; duplicate at index 51\nERROR: $[0].evidence: items must be unique; duplicate at index 52\nERROR: $[0].evidence: items must be unique; duplicate at index 53\nERROR: $[0].evidence: items must be unique; duplicate at index 54\nERROR: $[0].evidence: items must be unique; duplicate at index 55\nERROR: $[0].evidence: items must be unique; duplicate at index 56\nERROR: $[0].evidence: items must be unique; duplicate at index 57\nERROR: $[0].evidence: items must be unique; duplicate at index 58\nERROR: $[0].evidence: items must be unique; duplicate at index 59\nERROR: $[0].evidence: items must be unique; duplicate at index 60\nERROR: $[0].evidence: items must be unique; duplicate at index 61\nERROR: $[0].evidence: items must be unique; duplicate at index 62\nERROR: $[0].evidence: items must be unique; duplicate at index 63\nERROR: $[0].evidence: items must be unique; duplicate at index 64\nERROR: $[0].evidence: items must be unique; duplicate at index 65\nERROR: $[0].evidence: items must be unique; duplicate at index 66\nERROR: $[0].evidence: items must be unique; duplicate at index 67\nERROR: $[0].evidence: items must be unique; duplicate at index 68\nERROR: $[0].evidence: items must be unique; duplicate at index 69\nERROR: $[0].evidence: items must be unique; duplicate at index 70\nERROR: $[0].evidence: items must be unique; duplicate at index 71\nERROR: $[0].evidence: items must be unique; duplicate at index 72\nERROR: $[0].evidence: items must be unique; duplicate at index 73\nERROR: $[0].evidence: items must be unique; duplicate at index 74\nERROR: $[0].evidence: items must be unique; duplicate at index 75\nERROR: $[0].evidence: items must be unique; duplicate at index 76\nERROR: $[0].evidence: items must be unique; duplicate at index 77\nERROR: $[0].evidence: items must be unique; duplicate at index 78\nERROR: $[0].evidence: items must be unique; duplicate at index 79\nERROR: $[0].evidence: items must be unique; duplicate at index 80\nERROR: $[0].evidence: items must be unique; duplicate at index 81\nERROR: $[0].evidence: items must be unique; duplicate at index 82\nERROR: $[0].evidence: items must be unique; duplicate at index 83\nERROR: $[0].evidence: items must be unique; duplicate at index 84\nERROR: $[0].evidence: items must be unique; duplicate at index 85\nERROR: $[0].evidence: items must be unique; duplicate at index 86\nERROR: $[0].evidence: items must be unique; duplicate at index 87\nERROR: $[0].evidence: items must be unique; duplicate at index 88\nERROR: $[0].evidence: items must be unique; duplicate at index 89\nFAIL: 100 validation error(s); output capped at 100\n"
+ },
+ {
+  "name": "caps-1000-nulls",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[1]: must match exactly one schema in oneOf; matched 0\nERROR: $[2]: must match exactly one schema in oneOf; matched 0\nERROR: $[3]: must match exactly one schema in oneOf; matched 0\nERROR: $[4]: must match exactly one schema in oneOf; matched 0\nERROR: $[5]: must match exactly one schema in oneOf; matched 0\nERROR: $[6]: must match exactly one schema in oneOf; matched 0\nERROR: $[7]: must match exactly one schema in oneOf; matched 0\nERROR: $[8]: must match exactly one schema in oneOf; matched 0\nERROR: $[9]: must match exactly one schema in oneOf; matched 0\nERROR: $[10]: must match exactly one schema in oneOf; matched 0\nERROR: $[11]: must match exactly one schema in oneOf; matched 0\nERROR: $[12]: must match exactly one schema in oneOf; matched 0\nERROR: $[13]: must match exactly one schema in oneOf; matched 0\nERROR: $[14]: must match exactly one schema in oneOf; matched 0\nERROR: $[15]: must match exactly one schema in oneOf; matched 0\nERROR: $[16]: must match exactly one schema in oneOf; matched 0\nERROR: $[17]: must match exactly one schema in oneOf; matched 0\nERROR: $[18]: must match exactly one schema in oneOf; matched 0\nERROR: $[19]: must match exactly one schema in oneOf; matched 0\nERROR: $[20]: must match exactly one schema in oneOf; matched 0\nERROR: $[21]: must match exactly one schema in oneOf; matched 0\nERROR: $[22]: must match exactly one schema in oneOf; matched 0\nERROR: $[23]: must match exactly one schema in oneOf; matched 0\nERROR: $[24]: must match exactly one schema in oneOf; matched 0\nERROR: $[25]: must match exactly one schema in oneOf; matched 0\nERROR: $[26]: must match exactly one schema in oneOf; matched 0\nERROR: $[27]: must match exactly one schema in oneOf; matched 0\nERROR: $[28]: must match exactly one schema in oneOf; matched 0\nERROR: $[29]: must match exactly one schema in oneOf; matched 0\nERROR: $[30]: must match exactly one schema in oneOf; matched 0\nERROR: $[31]: must match exactly one schema in oneOf; matched 0\nERROR: $[32]: must match exactly one schema in oneOf; matched 0\nERROR: $[33]: must match exactly one schema in oneOf; matched 0\nERROR: $[34]: must match exactly one schema in oneOf; matched 0\nERROR: $[35]: must match exactly one schema in oneOf; matched 0\nERROR: $[36]: must match exactly one schema in oneOf; matched 0\nERROR: $[37]: must match exactly one schema in oneOf; matched 0\nERROR: $[38]: must match exactly one schema in oneOf; matched 0\nERROR: $[39]: must match exactly one schema in oneOf; matched 0\nERROR: $[40]: must match exactly one schema in oneOf; matched 0\nERROR: $[41]: must match exactly one schema in oneOf; matched 0\nERROR: $[42]: must match exactly one schema in oneOf; matched 0\nERROR: $[43]: must match exactly one schema in oneOf; matched 0\nERROR: $[44]: must match exactly one schema in oneOf; matched 0\nERROR: $[45]: must match exactly one schema in oneOf; matched 0\nERROR: $[46]: must match exactly one schema in oneOf; matched 0\nERROR: $[47]: must match exactly one schema in oneOf; matched 0\nERROR: $[48]: must match exactly one schema in oneOf; matched 0\nERROR: $[49]: must match exactly one schema in oneOf; matched 0\nERROR: $[50]: must match exactly one schema in oneOf; matched 0\nERROR: $[51]: must match exactly one schema in oneOf; matched 0\nERROR: $[52]: must match exactly one schema in oneOf; matched 0\nERROR: $[53]: must match exactly one schema in oneOf; matched 0\nERROR: $[54]: must match exactly one schema in oneOf; matched 0\nERROR: $[55]: must match exactly one schema in oneOf; matched 0\nERROR: $[56]: must match exactly one schema in oneOf; matched 0\nERROR: $[57]: must match exactly one schema in oneOf; matched 0\nERROR: $[58]: must match exactly one schema in oneOf; matched 0\nERROR: $[59]: must match exactly one schema in oneOf; matched 0\nERROR: $[60]: must match exactly one schema in oneOf; matched 0\nERROR: $[61]: must match exactly one schema in oneOf; matched 0\nERROR: $[62]: must match exactly one schema in oneOf; matched 0\nERROR: $[63]: must match exactly one schema in oneOf; matched 0\nERROR: $[64]: must match exactly one schema in oneOf; matched 0\nERROR: $[65]: must match exactly one schema in oneOf; matched 0\nERROR: $[66]: must match exactly one schema in oneOf; matched 0\nERROR: $[67]: must match exactly one schema in oneOf; matched 0\nERROR: $[68]: must match exactly one schema in oneOf; matched 0\nERROR: $[69]: must match exactly one schema in oneOf; matched 0\nERROR: $[70]: must match exactly one schema in oneOf; matched 0\nERROR: $[71]: must match exactly one schema in oneOf; matched 0\nERROR: $[72]: must match exactly one schema in oneOf; matched 0\nERROR: $[73]: must match exactly one schema in oneOf; matched 0\nERROR: $[74]: must match exactly one schema in oneOf; matched 0\nERROR: $[75]: must match exactly one schema in oneOf; matched 0\nERROR: $[76]: must match exactly one schema in oneOf; matched 0\nERROR: $[77]: must match exactly one schema in oneOf; matched 0\nERROR: $[78]: must match exactly one schema in oneOf; matched 0\nERROR: $[79]: must match exactly one schema in oneOf; matched 0\nERROR: $[80]: must match exactly one schema in oneOf; matched 0\nERROR: $[81]: must match exactly one schema in oneOf; matched 0\nERROR: $[82]: must match exactly one schema in oneOf; matched 0\nERROR: $[83]: must match exactly one schema in oneOf; matched 0\nERROR: $[84]: must match exactly one schema in oneOf; matched 0\nERROR: $[85]: must match exactly one schema in oneOf; matched 0\nERROR: $[86]: must match exactly one schema in oneOf; matched 0\nERROR: $[87]: must match exactly one schema in oneOf; matched 0\nERROR: $[88]: must match exactly one schema in oneOf; matched 0\nERROR: $[89]: must match exactly one schema in oneOf; matched 0\nERROR: $[90]: must match exactly one schema in oneOf; matched 0\nERROR: $[91]: must match exactly one schema in oneOf; matched 0\nERROR: $[92]: must match exactly one schema in oneOf; matched 0\nERROR: $[93]: must match exactly one schema in oneOf; matched 0\nERROR: $[94]: must match exactly one schema in oneOf; matched 0\nERROR: $[95]: must match exactly one schema in oneOf; matched 0\nERROR: $[96]: must match exactly one schema in oneOf; matched 0\nERROR: $[97]: must match exactly one schema in oneOf; matched 0\nERROR: $[98]: must match exactly one schema in oneOf; matched 0\nERROR: $[99]: must match exactly one schema in oneOf; matched 0\nFAIL: 100 validation error(s); output capped at 100\n"
+ },
+ {
+  "name": "uniqueness-key-over-limit",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers[0]: canonical key exceeds 1048576 byte limit\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "uniqueness-set-over-limit",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers: canonical uniqueness set exceeds 5242880 byte limit\nERROR: $[0].blockers[0]: expected string, got array\nERROR: $[0].blockers[1]: expected string, got array\nERROR: $[0].blockers[2]: expected string, got array\nERROR: $[0].blockers[3]: expected string, got array\nERROR: $[0].blockers[4]: expected string, got array\nERROR: $[0].blockers[5]: expected string, got array\nERROR: $[0].blockers[6]: expected string, got array\nERROR: $[0].blockers[7]: expected string, got array\nERROR: $[0].blockers[8]: expected string, got array\nERROR: $[0].blockers[9]: expected string, got array\nERROR: $[0].blockers[10]: expected string, got array\nERROR: $[0].blockers[11]: expected string, got array\nERROR: $[0].blockers[12]: expected string, got array\nERROR: $[0].blockers[13]: expected string, got array\nERROR: $[0].blockers[14]: expected string, got array\nERROR: $[0].blockers[15]: expected string, got array\nERROR: $[0].blockers[16]: expected string, got array\nERROR: $[0].blockers[17]: expected string, got array\nERROR: $[0].blockers[18]: expected string, got array\nERROR: $[0].blockers[19]: expected string, got array\nERROR: $[0].blockers[20]: expected string, got array\nERROR: $[0].blockers[21]: expected string, got array\nERROR: $[0].blockers[22]: expected string, got array\nERROR: $[0].blockers[23]: expected string, got array\nERROR: $[0].blockers[24]: expected string, got array\nERROR: $[0].blockers[25]: expected string, got array\nERROR: $[0].blockers[26]: expected string, got array\nERROR: $[0].blockers[27]: expected string, got array\nERROR: $[0].blockers[28]: expected string, got array\nERROR: $[0].blockers[29]: expected string, got array\nERROR: $[0].blockers[30]: expected string, got array\nERROR: $[0].blockers[31]: expected string, got array\nERROR: $[0].blockers[32]: expected string, got array\nERROR: $[0].blockers[33]: expected string, got array\nERROR: $[0].blockers[34]: expected string, got array\nERROR: $[0].blockers[35]: expected string, got array\nERROR: $[0].blockers[36]: expected string, got array\nERROR: $[0].blockers[37]: expected string, got array\nERROR: $[0].blockers[38]: expected string, got array\nERROR: $[0].blockers[39]: expected string, got array\nERROR: $[0].blockers[40]: expected string, got array\nERROR: $[0].blockers[41]: expected string, got array\nERROR: $[0].blockers[42]: expected string, got array\nERROR: $[0].blockers[43]: expected string, got array\nERROR: $[0].blockers[44]: expected string, got array\nERROR: $[0].blockers[45]: expected string, got array\nERROR: $[0].blockers[46]: expected string, got array\nERROR: $[0].blockers[47]: expected string, got array\nERROR: $[0].blockers[48]: expected string, got array\nERROR: $[0].blockers[49]: expected string, got array\nERROR: $[0].blockers[50]: expected string, got array\nERROR: $[0].blockers[51]: expected string, got array\nERROR: $[0].blockers[52]: expected string, got array\nERROR: $[0].blockers[53]: expected string, got array\nERROR: $[0].blockers[54]: expected string, got array\nERROR: $[0].blockers[55]: expected string, got array\nERROR: $[0].blockers[56]: expected string, got array\nERROR: $[0].blockers[57]: expected string, got array\nERROR: $[0].blockers[58]: expected string, got array\nERROR: $[0].blockers[59]: expected string, got array\nERROR: $[0].blockers[60]: expected string, got array\nERROR: $[0].blockers[61]: expected string, got array\nERROR: $[0].blockers[62]: expected string, got array\nERROR: $[0].blockers[63]: expected string, got array\nERROR: $[0].blockers[64]: expected string, got array\nERROR: $[0].blockers[65]: expected string, got array\nERROR: $[0].blockers[66]: expected string, got array\nERROR: $[0].blockers[67]: expected string, got array\nERROR: $[0].blockers[68]: expected string, got array\nERROR: $[0].blockers[69]: expected string, got array\nERROR: $[0].blockers[70]: expected string, got array\nERROR: $[0].blockers[71]: expected string, got array\nERROR: $[0].blockers[72]: expected string, got array\nERROR: $[0].blockers[73]: expected string, got array\nERROR: $[0].blockers[74]: expected string, got array\nERROR: $[0].blockers[75]: expected string, got array\nERROR: $[0].blockers[76]: expected string, got array\nERROR: $[0].blockers[77]: expected string, got array\nERROR: $[0].blockers[78]: expected string, got array\nERROR: $[0].blockers[79]: expected string, got array\nERROR: $[0].blockers[80]: expected string, got array\nERROR: $[0].blockers[81]: expected string, got array\nERROR: $[0].blockers[82]: expected string, got array\nERROR: $[0].blockers[83]: expected string, got array\nERROR: $[0].blockers[84]: expected string, got array\nERROR: $[0].blockers[85]: expected string, got array\nERROR: $[0].blockers[86]: expected string, got array\nERROR: $[0].blockers[87]: expected string, got array\nERROR: $[0].blockers[88]: expected string, got array\nERROR: $[0].blockers[89]: expected string, got array\nERROR: $[0].blockers[90]: expected string, got array\nERROR: $[0].blockers[91]: expected string, got array\nERROR: $[0].blockers[92]: expected string, got array\nERROR: $[0].blockers[93]: expected string, got array\nERROR: $[0].blockers[94]: expected string, got array\nERROR: $[0].blockers[95]: expected string, got array\nERROR: $[0].blockers[96]: expected string, got array\nERROR: $[0].blockers[97]: expected string, got array\nFAIL: 100 validation error(s); output capped at 100\n"
+ },
+ {
+  "name": "uniqueness-structured-at-limit",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers[0]: expected string, got object\nERROR: $[0].blockers[1]: expected string, got object\nERROR: $[0].blockers[2]: expected string, got object\nERROR: $[0].blockers[3]: expected string, got object\nERROR: $[0].blockers[4]: expected string, got object\nERROR: $[0].blockers[5]: expected string, got object\nERROR: $[0].blockers[6]: expected string, got object\nERROR: $[0].blockers[7]: expected string, got object\nERROR: $[0].blockers[8]: expected string, got object\nERROR: $[0].blockers[9]: expected string, got object\nERROR: $[0].blockers[10]: expected string, got object\nERROR: $[0].blockers[11]: expected string, got object\nERROR: $[0].blockers[12]: expected string, got object\nERROR: $[0].blockers[13]: expected string, got object\nERROR: $[0].blockers[14]: expected string, got object\nERROR: $[0].blockers[15]: expected string, got object\nERROR: $[0].blockers[16]: expected string, got object\nERROR: $[0].blockers[17]: expected string, got object\nERROR: $[0].blockers[18]: expected string, got object\nERROR: $[0].blockers[19]: expected string, got object\nERROR: $[0].blockers[20]: expected string, got object\nERROR: $[0].blockers[21]: expected string, got object\nERROR: $[0].blockers[22]: expected string, got object\nERROR: $[0].blockers[23]: expected string, got object\nERROR: $[0].blockers[24]: expected string, got object\nERROR: $[0].blockers[25]: expected string, got object\nERROR: $[0].blockers[26]: expected string, got object\nERROR: $[0].blockers[27]: expected string, got object\nERROR: $[0].blockers[28]: expected string, got object\nERROR: $[0].blockers[29]: expected string, got object\nERROR: $[0].blockers[30]: expected string, got object\nERROR: $[0].blockers[31]: expected string, got object\nERROR: $[0].blockers[32]: expected string, got object\nERROR: $[0].blockers[33]: expected string, got object\nERROR: $[0].blockers[34]: expected string, got object\nERROR: $[0].blockers[35]: expected string, got object\nERROR: $[0].blockers[36]: expected string, got object\nERROR: $[0].blockers[37]: expected string, got object\nERROR: $[0].blockers[38]: expected string, got object\nERROR: $[0].blockers[39]: expected string, got object\nERROR: $[0].blockers[40]: expected string, got object\nERROR: $[0].blockers[41]: expected string, got object\nERROR: $[0].blockers[42]: expected string, got object\nERROR: $[0].blockers[43]: expected string, got object\nERROR: $[0].blockers[44]: expected string, got object\nERROR: $[0].blockers[45]: expected string, got object\nERROR: $[0].blockers[46]: expected string, got object\nERROR: $[0].blockers[47]: expected string, got object\nERROR: $[0].blockers[48]: expected string, got object\nERROR: $[0].blockers[49]: expected string, got object\nERROR: $[0].blockers[50]: expected string, got object\nERROR: $[0].blockers[51]: expected string, got object\nERROR: $[0].blockers[52]: expected string, got object\nERROR: $[0].blockers[53]: expected string, got object\nERROR: $[0].blockers[54]: expected string, got object\nERROR: $[0].blockers[55]: expected string, got object\nERROR: $[0].blockers[56]: expected string, got object\nERROR: $[0].blockers[57]: expected string, got object\nERROR: $[0].blockers[58]: expected string, got object\nERROR: $[0].blockers[59]: expected string, got object\nERROR: $[0].blockers[60]: expected string, got object\nERROR: $[0].blockers[61]: expected string, got object\nERROR: $[0].blockers[62]: expected string, got object\nERROR: $[0].blockers[63]: expected string, got object\nERROR: $[0].blockers[64]: expected string, got object\nERROR: $[0].blockers[65]: expected string, got object\nERROR: $[0].blockers[66]: expected string, got object\nERROR: $[0].blockers[67]: expected string, got object\nERROR: $[0].blockers[68]: expected string, got object\nERROR: $[0].blockers[69]: expected string, got object\nERROR: $[0].blockers[70]: expected string, got object\nERROR: $[0].blockers[71]: expected string, got object\nERROR: $[0].blockers[72]: expected string, got object\nERROR: $[0].blockers[73]: expected string, got object\nERROR: $[0].blockers[74]: expected string, got object\nERROR: $[0].blockers[75]: expected string, got object\nERROR: $[0].blockers[76]: expected string, got object\nERROR: $[0].blockers[77]: expected string, got object\nERROR: $[0].blockers[78]: expected string, got object\nERROR: $[0].blockers[79]: expected string, got object\nERROR: $[0].blockers[80]: expected string, got object\nERROR: $[0].blockers[81]: expected string, got object\nERROR: $[0].blockers[82]: expected string, got object\nERROR: $[0].blockers[83]: expected string, got object\nERROR: $[0].blockers[84]: expected string, got object\nERROR: $[0].blockers[85]: expected string, got object\nERROR: $[0].blockers[86]: expected string, got object\nERROR: $[0].blockers[87]: expected string, got object\nERROR: $[0].blockers[88]: expected string, got object\nERROR: $[0].blockers[89]: expected string, got object\nERROR: $[0].blockers[90]: expected string, got object\nERROR: $[0].blockers[91]: expected string, got object\nERROR: $[0].blockers[92]: expected string, got object\nERROR: $[0].blockers[93]: expected string, got object\nERROR: $[0].blockers[94]: expected string, got object\nERROR: $[0].blockers[95]: expected string, got object\nERROR: $[0].blockers[96]: expected string, got object\nERROR: $[0].blockers[97]: expected string, got object\nERROR: $[0].blockers[98]: expected string, got object\nFAIL: 100 validation error(s); output capped at 100\n"
+ },
+ {
+  "name": "uniqueness-key-order",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].conditions: items must be unique; duplicate at index 1\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "uniqueness-number-forms",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace: items must be unique; duplicate at index 1\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"sink\"\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "uniqueness-surrogate-keys",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: unexpected field \"😀\"\nERROR: $[0].trace[0]: unexpected field \"\"\nERROR: $[0].trace[0]: unexpected field \"\\ud800\"\nERROR: $[0].blockers: items must be unique; duplicate at index 2\nERROR: $[0].blockers[1]: must contain only valid Unicode scalar values\nERROR: $[0].blockers[2]: must contain only valid Unicode scalar values\nFAIL: 7 validation error(s)\n"
+ },
+ {
+  "name": "path-missing",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to read findings JSON: input could not be opened or read safely\n"
+ },
+ {
+  "name": "path-directory",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to read findings JSON: input must be a regular file\n"
+ },
+ {
+  "name": "path-fifo",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to read findings JSON: input must be a regular file\n"
+ },
+ {
+  "name": "path-symlink",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to read findings JSON: input must not be a symlink\n"
+ },
+ {
+  "name": "path-dangling-symlink",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to read findings JSON: input must not be a symlink\n"
+ },
+ {
+  "name": "path-symlink-to-dir",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Failed to read findings JSON: input must not be a symlink\n"
+ }
+]
