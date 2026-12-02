@@ -738,3 +738,100 @@ test("accepts a canonical ID derived from near-maximum multibyte references", ()
     assert.equal(result.status, 0, cliOutput(result));
   }
 });
+
+// Replays the counterexample TLC reports for formal/tla/Upstream.cfg: the
+// verifier of an archived attempt comes back as the next assignment owner.
+test("rejects an archived check owner returning in a later attempt", () => {
+  const verified = archivedAttempt({
+    status: "candidate",
+    local_checks: [sourceCheck("hunter-1"), sourceCheck("verifier-1")],
+    result_fingerprints: ["src-router-missing-owner-check"],
+    unresolved: [],
+  });
+
+  const returnsAsOwner = unit({ attempts: [verified], wave: 2, status: "in_progress", agent_id: "verifier-1" });
+  assert(errorsFor([returnsAsOwner]).some((error) => error.includes("check owner from an archived attempt cannot own the current assignment")));
+
+  const returnsAsCheckOwner = unit({
+    attempts: [verified],
+    wave: 2,
+    status: "covered",
+    agent_id: "hunter-2",
+    reviewed_paths: ["src/router.ts"],
+    local_checks: [sourceCheck("hunter-2"), sourceCheck("verifier-1")],
+  });
+  assert(errorsFor([returnsAsCheckOwner]).some((error) => error.includes("check owner from an archived attempt cannot add evidence to the live state")));
+
+  const returnsInHistory = unit({
+    attempts: [
+      verified,
+      archivedAttempt({ wave: 2, agent_id: "verifier-1", local_checks: [sourceCheck("hunter-2")] }),
+      archivedAttempt({ wave: 3, agent_id: "hunter-3", local_checks: [sourceCheck("hunter-3"), sourceCheck("hunter-2")] }),
+    ],
+    wave: 4,
+    status: "in_progress",
+    agent_id: "hunter-4",
+  });
+  const historyErrors = errorsFor([returnsInHistory]);
+  assert(historyErrors.some((error) => error.includes("check owner from an earlier attempt cannot own a later attempt")));
+  assert(historyErrors.some((error) => error.includes("check owner from an earlier attempt cannot add evidence to a later attempt")));
+});
+
+// Bounded exhaustive conformance with formal/tla/LedgerIndependence.tla and
+// formal/lean/Model.lean: over three agents and up to two archived
+// attempts, the validator accepts a well-formed history exactly when no agent
+// takes part in two different attempts.
+test("accepts exactly the reassignment histories with independent participants", () => {
+  const agents = ["agent-a", "agent-b", "agent-c"];
+  const checkSets = [];
+  for (let mask = 1; mask < 1 << agents.length; mask += 1) {
+    checkSets.push(agents.filter((_, index) => mask & (1 << index)));
+  }
+  const attemptShapes = [];
+  for (const owner of agents) {
+    for (const checkOwners of checkSets) attemptShapes.push({ owner, checkOwners });
+  }
+  const liveShapes = [{ owner: null, checkOwners: [] }];
+  for (const owner of agents) {
+    liveShapes.push({ owner, checkOwners: [] });
+    for (const checkOwners of checkSets) liveShapes.push({ owner, checkOwners });
+  }
+  const histories = [[]];
+  for (const first of attemptShapes) {
+    histories.push([first]);
+    for (const second of attemptShapes) histories.push([first, second]);
+  }
+
+  const participants = (shape) => new Set(shape.owner === null ? shape.checkOwners : [shape.owner, ...shape.checkOwners]);
+  const independent = (shapes) => shapes.every((later, index) => shapes.slice(0, index).every((earlier) => {
+    const seen = participants(earlier);
+    return [...participants(later)].every((agent) => !seen.has(agent));
+  }));
+
+  let accepted = 0;
+  let rejected = 0;
+  for (const history of histories) {
+    for (const live of liveShapes) {
+      const ledgerUnit = unit({
+        attempts: history.map((shape, index) => archivedAttempt({
+          wave: index + 1,
+          status: "covered",
+          agent_id: shape.owner,
+          local_checks: shape.checkOwners.map((agent) => sourceCheck(agent)),
+          unresolved: [],
+        })),
+        wave: history.length + 1,
+        status: live.owner === null ? "planned" : live.checkOwners.length === 0 ? "in_progress" : "covered",
+        agent_id: live.owner,
+        reviewed_paths: live.checkOwners.length === 0 ? [] : ["src/router.ts"],
+        local_checks: live.checkOwners.map((agent) => sourceCheck(agent)),
+      });
+      const valid = errorsFor([ledgerUnit]).length === 0;
+      assert.equal(valid, independent([...history, live]), JSON.stringify({ history, live }));
+      if (valid) accepted += 1; else rejected += 1;
+    }
+  }
+  assert.equal(accepted + rejected, histories.length * liveShapes.length);
+  assert(accepted > 0 && rejected > 0);
+  console.log(`reassignment histories: ${accepted} accepted, ${rejected} rejected`);
+});

@@ -39,12 +39,15 @@ Multiple runs against the same repo are additive. The skill uses prior ledgers a
 | `RESOURCE-EXHAUSTION-AND-AVAILABILITY.md` | Shared resource, quota, queue, worker, and operator-spend hunting classes |
 | `DATA-ISOLATION-AND-LIFECYCLE.md` | Tenant isolation, cache, search, export, backup, migration, deletion, and restore hunting classes |
 | `DESKTOP-MOBILE-AND-LOCAL-IPC.md` | Native app, deep-link, webview, exported-component, helper, daemon, and local-IPC hunting classes |
+| `FORMAL-MODELS-AND-PROOFS.md` | Hunting classes for security claims that rest on TLA+ models or Lean proofs, for jobs that build or check them, and rules for using a model or proof as bounded local evidence |
 | `VALIDATION-AND-REPORTING.md` | Phases 3–6 candidate validation, structured output, record verification, and reporting |
 | `report-schema.json` | JSON schema for all three `findings.json` verdicts |
 | `validate-findings.cjs` | Zero-dependency validator for `findings.json` in Phases 4 and 5 |
 | `validate-findings.test.cjs` | Findings-validator tests and producer-compatible fixture checks |
 | `validate-coverage-ledger.cjs` | Zero-dependency validator for `coverage-ledger.json` in Phases 1–5 |
 | `validate-coverage-ledger.test.cjs` | Coverage-ledger validator tests |
+| `scan-formal-artifacts.cjs` | Zero-dependency, read-only inventory of Lean, TLA+, and TLC files and the constructs that widen trust, prune the search, or run code at build time |
+| `scan-formal-artifacts.test.cjs` | Formal-artifact scanner tests |
 
 ## Installation
 
@@ -87,7 +90,11 @@ The skill activates automatically when the request matches its trigger (security
 
 - A coding agent with a model that supports tool use and parallel sub-agents
 - Node.js for the zero-dependency findings and coverage-ledger validators
-- An OS-enforced sandbox for target-controlled builds, tests, processes, browsers, emulators, fuzzers, and fixtures. It must disable external networking, use a sanitized allowlisted environment, enforce resource limits, and allow writes only to assigned scratch paths. Without these controls, the workflow keeps the lead as `needs_validation` instead of executing target code.
+- An OS-enforced sandbox for target-controlled builds, tests, processes, browsers, emulators, fuzzers, proof and model checks of target files, and fixtures. It must disable external networking, use a sanitized allowlisted environment, enforce resource limits, and allow writes only to assigned scratch paths. Without these controls, the workflow keeps the lead as `needs_validation` instead of executing target code.
+
+## Formal model of the workflow
+
+[`formal/`](formal/) holds a TLA+ model and a Lean proof of one rule the coverage-ledger validator enforces: after a critic reopens a unit, no agent from an archived attempt takes part in a later one. The model found a gap in the rule as the validator implemented it, a test replays the counterexample on the validator, and the proof covers the corrected rule for any number of agents and attempts. The directory is not part of the installed skill.
 
 ## Design principles
 

@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": ["accept_iff_independent", "owners_rule_unsound"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
