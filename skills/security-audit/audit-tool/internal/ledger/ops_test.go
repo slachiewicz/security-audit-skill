@@ -111,8 +111,8 @@ func (e *env) noTempFiles() {
 		e.t.Fatal(err)
 	}
 	for _, en := range entries {
-		if strings.HasSuffix(en.Name(), ".tmp") {
-			e.t.Errorf("leftover temporary file %s", en.Name())
+		if strings.HasSuffix(en.Name(), ".tmp") || strings.HasSuffix(en.Name(), ".lock") {
+			e.t.Errorf("leftover temporary or lock file %s", en.Name())
 		}
 	}
 }

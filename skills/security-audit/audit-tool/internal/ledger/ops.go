@@ -123,6 +123,11 @@ func runOperation(args []string, stdout, stderr io.Writer) int {
 // apply performs one operation. Validation diagnostics go to stderr before the
 // returned refusal.
 func apply(op string, f opFlags, stderr io.Writer) error {
+	unlock, err := lockLedger(f.ledger)
+	if err != nil {
+		return err
+	}
+	defer unlock()
 	contents, err := core.ReadFile(f.ledger, core.MaxInputBytes)
 	if err != nil {
 		return refuse("cannot read ledger: %s", core.ReadReason(err))
@@ -169,6 +174,22 @@ func apply(op string, f opFlags, stderr io.Writer) error {
 		return refuse("the rewritten ledger does not validate")
 	}
 	return replaceFile(f.ledger, contents, out)
+}
+
+// lockLedger takes the exclusive lock of one ledger: it creates <ledger>.lock
+// with O_EXCL and returns the function that removes it. Every operation holds
+// the lock from its first read of the ledger to its replacement of the file.
+func lockLedger(ledgerPath string) (unlock func(), err error) {
+	lock := ledgerPath + ".lock"
+	file, err := os.OpenFile(lock, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	switch {
+	case errors.Is(err, os.ErrExist):
+		return nil, refuse("another ledger operation is running on this ledger: %s exists; if none is running, a stale lock file may be removed by hand", q(filepath.Base(lock)))
+	case err != nil:
+		return nil, refuse("cannot create the lock file %s beside the ledger", q(filepath.Base(lock)))
+	}
+	file.Close()
+	return func() { os.Remove(lock) }, nil
 }
 
 func transition(op string, f opFlags, unit *core.Object) error {
