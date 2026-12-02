@@ -21,9 +21,11 @@ type goldenRecord struct {
 
 // TestFixturesGolden requires the exact exit status and output for every
 // fixture. The records equal the reference validator's output, except for the
-// fixtures about evidence_basis and source_proof, which postdate it, and three
+// fixtures about evidence_basis and source_proof, which postdate it, three
 // fixtures without evidence_basis, which no longer also report a missing
-// execution result.
+// execution result, and the fixtures whose confirmed records pair a basis with
+// the wrong proof field, which the schema's two confirmed branches now also
+// reject.
 func TestFixturesGolden(t *testing.T) {
 	data, err := os.ReadFile("testdata/fixtures.golden.json")
 	if err != nil {

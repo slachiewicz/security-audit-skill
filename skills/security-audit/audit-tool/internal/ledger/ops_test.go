@@ -75,6 +75,19 @@ func (e *env) write(name string, v any) string {
 	return p
 }
 
+// artifact creates the retained file a local check names, below the
+// directory that holds the ledger.
+func (e *env) artifact(rel string) {
+	e.t.Helper()
+	p := filepath.Join(e.dir, filepath.FromSlash(rel))
+	if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
+		e.t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte("retained evidence\n"), 0o600); err != nil {
+		e.t.Fatal(err)
+	}
+}
+
 func (e *env) read() []byte {
 	e.t.Helper()
 	b, err := os.ReadFile(e.path)
@@ -265,16 +278,17 @@ func TestClose(t *testing.T) {
 	})
 	t.Run("legal candidate and blocked", func(t *testing.T) {
 		e := newEnv(t, fixtureUnits())
+		e.artifact("agents/hunter-1/artifacts/result.txt")
 		res := e.write("result.json", hunterResult(resultUnit(id, "candidate", M{
 			"candidate_fingerprints": A{"fp-1"}, "unresolved": A{"optional"},
-			"checks":         A{sourceCheck("hunter-1"), localCheck("verifier-1", M{"reviewed_paths": A{"src/authz.ts"}})},
+			"checks":         A{sourceCheck("hunter-1"), localCheck("hunter-1", M{"reviewed_paths": A{"src/authz.ts"}})},
 			"reviewed_paths": A{"src/router.ts", "src/authz.ts"},
 		})))
 		got := e.ok("close", "-id", id, "-result", res)
 		want := fixtureUnits()
 		want[1]["status"] = "candidate"
 		want[1]["reviewed_paths"] = A{"src/router.ts", "src/authz.ts"}
-		want[1]["local_checks"] = A{sourceCheck("hunter-1"), localCheck("verifier-1", M{"reviewed_paths": A{"src/authz.ts"}})}
+		want[1]["local_checks"] = A{sourceCheck("hunter-1"), localCheck("hunter-1", M{"reviewed_paths": A{"src/authz.ts"}})}
 		want[1]["result_fingerprints"], want[1]["unresolved"] = A{"fp-1"}, A{"optional"}
 		e.expect(got, want, 1)
 
@@ -335,7 +349,7 @@ func TestClose(t *testing.T) {
 		e := newEnv(t, units)
 		fid := idOf("f-reopened")
 		res := e.write("result.json", hunterResult(resultUnit(fid, "covered", M{"checks": A{sourceCheck("hunter-1")}})))
-		if msg := e.refused("close", "-id", fid, "-result", res); !strings.Contains(msg, "prior assignment owner evidence must remain") {
+		if msg := e.refused("close", "-id", fid, "-result", res); !strings.Contains(msg, "is not the assignment owner") {
 			t.Error(msg)
 		}
 		res = e.write("ok.json", hunterResult(resultUnit(fid, "covered", M{"checks": A{sourceCheck("hunter-2")}})))
@@ -348,6 +362,7 @@ func TestAddCheck(t *testing.T) {
 	verifier := localCheck("verifier-1", M{"reviewed_paths": A{"src/authz.ts", "src/router.ts"}})
 	t.Run("legal transition", func(t *testing.T) {
 		e := newEnv(t, fixtureUnits())
+		e.artifact("agents/verifier-1/artifacts/result.txt")
 		got := e.ok("add-check", "-id", id, "-check", e.write("check.json", verifier))
 		want := fixtureUnits()
 		want[2]["local_checks"] = A{sourceCheck("hunter-1"), verifier}
@@ -746,6 +761,7 @@ func TestAddCheckToArchivedAttempt(t *testing.T) {
 	})
 	t.Run("a local check keeps its artifact under the owner", func(t *testing.T) {
 		e := newEnv(t, []M{reopenedCandidate()})
+		e.artifact("agents/verifier-3/artifacts/result.txt")
 		e.ok("add-check", "-id", id, "-wave", "1", "-check", e.write("check.json", localCheck("verifier-3")))
 		msg := e.refused("add-check", "-id", id, "-wave", "1", "-check", e.write("bad.json", localCheck("verifier-4", M{"artifact": "agents/verifier-3/artifacts/result.txt"})))
 		if !strings.Contains(msg, "artifact") {

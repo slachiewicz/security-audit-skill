@@ -1,11 +1,17 @@
 // Package ledger validates coverage-ledger.json and applies single legal
-// transitions to it. The validator is a port of the original Node validator
-// and keeps its rules, limits, messages, and exit codes.
+// transitions to it. The validator checks the structure, state table, and
+// agent independence of the ledger; its rules, limits, messages, and exit
+// codes are stable.
 package ledger
 
 import (
+	"errors"
+	"flag"
 	"fmt"
 	"io"
+	"strconv"
+
+	"audit-tool/internal/runmeta"
 )
 
 // Run executes the subcommand and returns its exit status. name is
@@ -49,11 +55,30 @@ func printErrors(stderr io.Writer, errs []string) {
 }
 
 func runValidate(args []string, stdout, stderr io.Writer) int {
-	if len(args) == 0 || args[0] == "" {
-		fmt.Fprintln(stderr, "Usage: audit-tool validate-ledger <path-to-coverage-ledger.json>")
+	fs := flag.NewFlagSet("validate-ledger", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	metadata := fs.String("run-metadata", "", "run-metadata.json whose execution_policy the ledger must respect")
+	if err := fs.Parse(args); err != nil {
 		return 1
 	}
-	contents, err := readFileWithinLimit(args[0])
+	if fs.NArg() == 0 || fs.Arg(0) == "" {
+		fmt.Fprintln(stderr, "Usage: audit-tool validate-ledger [-run-metadata <run-metadata.json>] <path-to-coverage-ledger.json>")
+		return 1
+	}
+	sourceOnly := false
+	if *metadata != "" {
+		var err error
+		sourceOnly, err = runmeta.SourceOnly(*metadata, readFileWithinLimit)
+		if err != nil {
+			if errors.Is(err, runmeta.ErrMalformed) {
+				fmt.Fprintln(stderr, "Failed to parse run metadata: expected a JSON object")
+			} else {
+				fmt.Fprintf(stderr, "Failed to read run metadata: %s\n", readFailureReason(err))
+			}
+			return 1
+		}
+	}
+	contents, err := readFileWithinLimit(fs.Arg(0))
 	if err != nil {
 		fmt.Fprintf(stderr, "Failed to read coverage ledger: %s\n", readFailureReason(err))
 		return 1
@@ -63,6 +88,13 @@ func runValidate(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, fail)
 		return 1
 	}
+	if loc, key, dup := firstDuplicateKey(ledger); dup {
+		printErrors(stderr, []string{loc + ": repeats object key " + q(key)})
+		return 1
+	}
+	if sourceOnly && len(errs) < maxValidationErr {
+		errs = append(errs, sourceOnlyErrors(ledger, maxValidationErr-len(errs))...)
+	}
 	if len(errs) > 0 {
 		printErrors(stderr, errs)
 		return 1
@@ -70,4 +102,37 @@ func runValidate(args []string, stdout, stderr io.Writer) int {
 	arr, _ := asArray(ledger)
 	fmt.Fprintf(stdout, "PASS: %d coverage units valid\n", len(arr))
 	return 0
+}
+
+// sourceOnlyErrors reports every local check, live or archived, in a ledger
+// of a run that executed nothing.
+func sourceOnlyErrors(ledger any, limit int) []string {
+	var errs []string
+	report := func(checks any, loc string) {
+		list, _ := asArray(checks)
+		for i, c := range list {
+			if len(errs) >= limit {
+				return
+			}
+			if check, ok := asObject(c); ok && isStr(check.get("method"), "local") {
+				errs = append(errs, loc+".local_checks["+strconv.Itoa(i)+"].method: a source-only run cannot hold a local check")
+			}
+		}
+	}
+	units, _ := asArray(ledger)
+	for i, u := range units {
+		unit, ok := asObject(u)
+		if !ok {
+			continue
+		}
+		base := "$[" + strconv.Itoa(i) + "]"
+		attempts, _ := asArray(unit.get("attempts"))
+		for j, a := range attempts {
+			if attempt, ok := asObject(a); ok {
+				report(attempt.get("local_checks"), base+".attempts["+strconv.Itoa(j)+"]")
+			}
+		}
+		report(unit.get("local_checks"), base)
+	}
+	return errs
 }

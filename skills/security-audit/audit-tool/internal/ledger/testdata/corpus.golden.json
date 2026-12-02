@@ -595,15 +595,21 @@
  },
  {
   "name": "duplicate key last wins",
-  "exit": 0,
-  "stdout": "PASS: 1 coverage units valid\n",
-  "stderr": ""
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: repeats object key \"wave\"\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "duplicate key last loses",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].wave: expected a positive integer\nFAIL: 1 validation error(s)\n"
+  "stderr": "ERROR: $[0]: repeats object key \"wave\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "duplicate key in a nested object",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].canonical_refs: repeats object key \"subsystem\"\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "proto key",

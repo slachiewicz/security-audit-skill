@@ -2,6 +2,7 @@ package findings
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -96,13 +97,28 @@ func TestSchemaShape(t *testing.T) {
 		t.Fatal("schema is not an array")
 	}
 	branches := schema.get("items").get("oneOf")
-	if len(branches.arr) != 3 {
+	if len(branches.arr) != 4 {
 		t.Fatalf("got %d branches", len(branches.arr))
 	}
-	for i, want := range []string{"confirmed", "needs_validation", "rejected"} {
+	for i, want := range []string{"confirmed", "confirmed", "needs_validation", "rejected"} {
 		if got := branches.arr[i].get("properties").get("verdict").get("const").s; got != want {
 			t.Fatalf("branch %d verdict %q, want %q", i, got, want)
 		}
+	}
+	// The two confirmed branches split on the evidence basis, and each carries
+	// only the proof field of its own basis.
+	local, source := branches.arr[0], branches.arr[1]
+	if got := local.get("properties").get("evidence_basis").get("enum"); len(got.arr) != 1 || got.arr[0].s != "local" {
+		t.Fatal("first confirmed branch must accept only evidence_basis local")
+	}
+	if got := source.get("properties").get("evidence_basis").get("enum"); len(got.arr) != 1 || got.arr[0].s != "source" {
+		t.Fatal("second confirmed branch must accept only evidence_basis source")
+	}
+	if !local.get("properties").has("execution") || local.get("properties").has("source_proof") || !requiredField(local, "execution") || requiredField(local, "source_proof") {
+		t.Fatal("local branch must require execution and have no source_proof property")
+	}
+	if !source.get("properties").has("source_proof") || source.get("properties").has("execution") || !requiredField(source, "source_proof") || requiredField(source, "execution") {
+		t.Fatal("source branch must require source_proof and have no execution property")
 	}
 	confirmedSchema := branches.arr[0].get("properties")
 	if v := confirmedSchema.get("title").get("visibleContent"); v == nil || !v.b {
@@ -114,6 +130,56 @@ func TestSchemaShape(t *testing.T) {
 	}
 	if confirmedSchema.get("remediation").get("properties").get("code_changes").get("items").get("properties").get("fixed_code").has("minLength") {
 		t.Fatal("replacement code must stay exact")
+	}
+}
+
+func requiredField(branch *value, name string) bool {
+	for _, r := range branch.get("required").arr {
+		if r.s == name {
+			return true
+		}
+	}
+	return false
+}
+
+// TestBasisPairingIsInTheSchema applies the schema alone, without the
+// semantic rules, so the pairing holds even if the Go messages are removed.
+func TestBasisPairingIsInTheSchema(t *testing.T) {
+	schema := skillSchema(t)
+	parse := func(f obj) *value {
+		raw, err := json.Marshal([]any{f})
+		if err != nil {
+			t.Fatal(err)
+		}
+		v, err := parseJSON(string(raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	local, source := confirmed(), confirmedSource()
+	withProof := confirmed()
+	withProof["source_proof"] = source["source_proof"]
+	withExecution := confirmedSource()
+	withExecution["execution"] = local["execution"]
+	noExecution := confirmed()
+	delete(noExecution, "execution")
+	noProof := confirmedSource()
+	delete(noProof, "source_proof")
+	for name, f := range map[string]obj{"local": local, "source": source} {
+		if errs := collect(parse(f), schema, "$"); len(errs) != 0 {
+			t.Errorf("%s basis rejected by the schema: %v", name, errs)
+		}
+	}
+	for name, f := range map[string]obj{
+		"local with source_proof":  withProof,
+		"source with execution":    withExecution,
+		"local without execution":  noExecution,
+		"source without the proof": noProof,
+	} {
+		if errs := collect(parse(f), schema, "$"); len(errs) == 0 {
+			t.Errorf("%s accepted by the schema alone", name)
+		}
 	}
 }
 
@@ -451,5 +517,81 @@ func TestEvidenceBasisPairing(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func writeJSONFile(t *testing.T, dir, name string, doc any) string {
+	t.Helper()
+	p := filepath.Join(dir, name)
+	if err := os.WriteFile(p, marshal(doc), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func runWithMetadata(args ...string) (int, string, string) {
+	var stdout, stderr bytes.Buffer
+	status := Run("validate-findings", args, nil, &stdout, &stderr)
+	return status, stdout.String(), stderr.String()
+}
+
+func TestRunMetadataExecutionPolicy(t *testing.T) {
+	dir := t.TempDir()
+	sourceRecord := confirmedSource()
+	sourceRecord["fingerprint"] = "src-handler-missing-check-source"
+	findings := writeJSONFile(t, dir, "findings.json", []any{confirmed(), sourceRecord})
+	sourceOnly := writeJSONFile(t, dir, "source-only.json", obj{"execution_policy": "source-only"})
+	sandboxed := writeJSONFile(t, dir, "sandboxed.json", obj{"execution_policy": "sandboxed-source-and-local-only"})
+	pending := writeJSONFile(t, dir, "pending.json", obj{"execution_policy": "pending", "sandbox_controls": nil})
+	localOnly := writeJSONFile(t, dir, "local-only.json", []any{confirmed()})
+	sourceFindings := writeJSONFile(t, dir, "source-findings.json", []any{sourceRecord, needsValidation(), rejected()})
+
+	status, _, stderr := runWithMetadata("-run-metadata", sourceOnly, findings)
+	if status != 1 || !strings.Contains(stderr, "$[0].evidence_basis: a source-only run cannot confirm from a local reproduction") || strings.Contains(stderr, "$[1]") {
+		t.Errorf("source-only: %d %q", status, stderr)
+	}
+	if status, _, stderr := runWithMetadata("-run-metadata", sourceOnly, localOnly); status != 1 || !strings.Contains(stderr, "source-only run") {
+		t.Errorf("source-only, local record alone: %d %q", status, stderr)
+	}
+	if status, stdout, stderr := runWithMetadata("-run-metadata", sourceOnly, sourceFindings); status != 0 || stdout != "PASS: 3 findings valid\n" || stderr != "" {
+		t.Errorf("source-only, source records: %d %q %q", status, stdout, stderr)
+	}
+	for name, meta := range map[string]string{"sandboxed": sandboxed, "pending": pending} {
+		if status, stdout, stderr := runWithMetadata("-run-metadata", meta, findings); status != 0 || stdout != "PASS: 2 findings valid\n" || stderr != "" {
+			t.Errorf("%s: %d %q %q", name, status, stdout, stderr)
+		}
+	}
+	if status, _, _ := runWithMetadata(findings); status != 0 {
+		t.Errorf("no flag: %d", status)
+	}
+}
+
+func TestRunMetadataFailures(t *testing.T) {
+	dir := t.TempDir()
+	findings := writeJSONFile(t, dir, "findings.json", []any{confirmedSource()})
+	bad := map[string]string{
+		"missing":   filepath.Join(dir, "missing.json"),
+		"directory": dir,
+	}
+	for name, content := range map[string]string{"not json": "{", "array": "[]", "null": "null", "number": "3"} {
+		p := filepath.Join(dir, name+".json")
+		if err := os.WriteFile(p, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		bad[name] = p
+	}
+	link := filepath.Join(dir, "link.json")
+	good := writeJSONFile(t, dir, "good.json", obj{"execution_policy": "source-only"})
+	if err := os.Symlink(good, link); err == nil {
+		bad["symlink"] = link
+	}
+	for name, meta := range bad {
+		status, stdout, stderr := runWithMetadata("-run-metadata", meta, findings)
+		if status != 1 || stdout != "" || !strings.Contains(stderr, "run metadata") {
+			t.Errorf("%s: %d %q %q", name, status, stdout, stderr)
+		}
+	}
+	if status, _, _ := runWithMetadata("-run-metadata", good); status != 1 {
+		t.Errorf("flag without a findings file: %d", status)
 	}
 }

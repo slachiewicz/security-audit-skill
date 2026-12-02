@@ -1,8 +1,8 @@
 // Package scan implements the scan-formal command: a read-only inventory of
 // formal artifacts (Lean, TLA+, TLC configurations) in a target tree, with the
 // constructs that widen what a proof or model check trusts, prune what it
-// explores, or run code when the artifact is built. It is a port of the
-// original Node scanner and keeps its rule ids, limits and output.
+// explores, or run code when the artifact is built. Rule ids, limits, and the
+// output layout are stable, so the output can be compared across runs.
 //
 // A hit is a lead for FORMAL-MODELS-AND-PROOFS.md, never a finding, and a
 // clean scan is not evidence of absence: a text filter is evaded by
@@ -255,7 +255,7 @@ func (s *scanner) scanFile(absolute, relative, name string) {
 }
 
 type entry struct {
-	name string // as Node would report it: invalid UTF-8 replaced by U+FFFD
+	name string // as reported: invalid UTF-8 replaced by U+FFFD
 	typ  os.FileMode
 }
 

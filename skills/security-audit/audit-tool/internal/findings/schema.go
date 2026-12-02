@@ -420,6 +420,57 @@ func findDiscriminator(schema *value) *discriminator {
 	return nil
 }
 
+// narrowByEnum picks, among branches that share a discriminator value, the
+// ones whose single-value enum property equals the value's own. When none does,
+// the value names no branch and every candidate stays.
+func narrowByEnum(v *value, branches []*value, candidates []int) []int {
+	if len(candidates) < 2 {
+		return candidates
+	}
+	var narrowed []int
+	for _, i := range candidates {
+		props := branches[i].get("properties")
+		if !props.isObject() {
+			continue
+		}
+		for _, key := range props.keys {
+			enum := props.props[key].get("enum")
+			if enum.isArray() && len(enum.arr) == 1 && v.has(key) && deepEqual(v.props[key], enum.arr[0]) {
+				narrowed = append(narrowed, i)
+				break
+			}
+		}
+	}
+	if len(narrowed) > 0 {
+		return narrowed
+	}
+	return candidates
+}
+
+// commonErrors keeps the errors that every listed branch reports, in the
+// order of the first branch, for a value that does not say which branch it
+// means.
+func commonErrors(results []*errList, indexes []int) []string {
+	var common []string
+	for _, msg := range results[indexes[0]].msgs {
+		inAll := true
+		for _, i := range indexes[1:] {
+			found := false
+			for _, other := range results[i].msgs {
+				if other == msg {
+					found = true
+					break
+				}
+			}
+			inAll = inAll && found
+		}
+		if inAll {
+			common = append(common, msg)
+		}
+	}
+	return common
+}
+
 func collectUnchecked(v, schema *value, p string) *errList {
 	errs := &errList{}
 	validate(v, schema, p, errs)
@@ -449,8 +500,12 @@ func validate(v, schema *value, p string, errs *errList) {
 						matching = append(matching, i)
 					}
 				}
-				if len(matching) == 1 {
+				matching = narrowByEnum(v, branches, matching)
+				switch {
+				case len(matching) == 1:
 					errs.push(results[matching[0]].msgs...)
+				case len(matching) > 1:
+					errs.push(commonErrors(results, matching)...)
 				}
 			}
 		}

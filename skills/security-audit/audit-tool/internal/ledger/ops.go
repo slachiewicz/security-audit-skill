@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 )
 
 // The ledger command applies exactly one legal transition to one unit. It
@@ -21,16 +22,19 @@ const usageText = `Usage: audit-tool ledger <operation> -ledger <file> [flags]
 Operations:
   assign     -id <coverage_id> -agent <agent_id>     planned -> in_progress
   close      -id <coverage_id> -result <file>        in_progress -> covered|candidate|blocked
-  add-check  -id <coverage_id> -check <file> [-wave <n>]
-                                                     append a check to the live candidate unit, or with
-                                                     -wave to the archived candidate attempt of that wave
+  add-check  -id <coverage_id> -check <file> [-wave <n> | -fingerprint <fp>]
+                                                     append a verifier check to the live candidate unit; with
+                                                     -fingerprint, to a live covered, candidate, or blocked unit,
+                                                     which becomes candidate and carries the fingerprint; with
+                                                     -wave, to the archived candidate attempt of that wave
   reopen     -id <coverage_id> -reason <text>        archive a live attempt, wave+1, planned
   defer      -id <coverage_id> -reason <text>        planned -> deferred
   unassign   -id <coverage_id>                       in_progress -> planned, for a failed or malformed result
+  annotate   -id <coverage_id> -unresolved <text>    append a reason to the unresolved list of a live candidate
 `
 
 type opFlags struct {
-	ledger, id, agent, result, check, reason, wave string
+	ledger, id, agent, result, check, reason, wave, fingerprint, unresolved string
 }
 
 // refusal is a transition the ledger rules do not allow.
@@ -62,7 +66,11 @@ func runOperation(args []string, stdout, stderr io.Writer) int {
 	case "add-check":
 		fs.StringVar(&f.check, "check", "", "file holding one check object")
 		fs.StringVar(&f.wave, "wave", "", "wave of the archived candidate attempt to append to (default: the live unit)")
+		fs.StringVar(&f.fingerprint, "fingerprint", "", "fingerprint the check attaches to the live unit, which becomes candidate")
 		required = []string{"ledger", "id", "check"}
+	case "annotate":
+		fs.StringVar(&f.unresolved, "unresolved", "", "text appended to the unresolved list of the live candidate")
+		required = []string{"ledger", "id", "unresolved"}
 	case "unassign":
 		required = []string{"ledger", "id"}
 	case "reopen", "defer":
@@ -86,7 +94,11 @@ func runOperation(args []string, stdout, stderr io.Writer) int {
 			return 2
 		}
 	}
-	values := map[string]string{"ledger": f.ledger, "id": f.id, "agent": f.agent, "result": f.result, "check": f.check, "reason": f.reason}
+	if f.wave != "" && f.fingerprint != "" {
+		fmt.Fprintf(stderr, "audit-tool ledger %s: -fingerprint applies to the live unit and cannot be combined with -wave\n", op)
+		return 2
+	}
+	values := map[string]string{"ledger": f.ledger, "id": f.id, "agent": f.agent, "result": f.result, "check": f.check, "reason": f.reason, "unresolved": f.unresolved}
 	for _, name := range required {
 		if values[name] == "" {
 			fmt.Fprintf(stderr, "audit-tool ledger %s: -%s is required\n", op, name)
@@ -196,10 +208,19 @@ func transition(op string, f opFlags, unit *object) error {
 		if f.wave != "" {
 			return addCheckToAttempt(f, unit)
 		}
-		if err := need("candidate"); err != nil {
+		if f.fingerprint != "" {
+			if err := need("covered", "candidate", "blocked"); err != nil {
+				return err
+			}
+		} else if err := need("candidate"); err != nil {
 			return err
 		}
 		return addCheck(f, unit)
+	case "annotate":
+		if err := need("candidate"); err != nil {
+			return err
+		}
+		return annotateUnit(f, unit)
 	case "reopen":
 		if err := need("covered", "candidate", "blocked"); err != nil {
 			return err
@@ -298,8 +319,15 @@ func closeUnit(f opFlags, unit *object) error {
 	}
 	checks := make([]any, 0, len(arrays["checks"]))
 	for i, c := range arrays["checks"] {
-		n, err := normalizeCheck(c, "checks["+strconv.Itoa(i)+"]")
+		where := "checks[" + strconv.Itoa(i) + "]"
+		n, err := normalizeCheck(c, where)
 		if err != nil {
+			return err
+		}
+		if owner := unit.get("agent_id"); !isStr(n.get("agent_id"), toString(owner)) || toString(owner) == "" {
+			return refuse("%s: agent_id %s is not the assignment owner %s; verifier evidence arrives through add-check", where, q(n.get("agent_id")), q(owner))
+		}
+		if err := requireLocalArtifact(f.ledger, n, where); err != nil {
 			return err
 		}
 		checks = append(checks, n)
@@ -312,12 +340,78 @@ func closeUnit(f opFlags, unit *object) error {
 	return nil
 }
 
+func toString(v any) string {
+	s, _ := v.(string)
+	return s
+}
+
 func addCheck(f opFlags, unit *object) error {
 	check, err := readCheck(f)
 	if err != nil {
 		return err
 	}
-	return appendCheck(unit, check)
+	owner := toString(check.get("agent_id"))
+	if owner != "" && isStr(unit.get("agent_id"), owner) {
+		return refuse("check owner %s is the assignment owner of this unit; a verifier must be independent", q(owner))
+	}
+	if err := appendCheck(unit, check); err != nil {
+		return err
+	}
+	if f.fingerprint != "" {
+		prints, ok := asArray(unit.get("result_fingerprints"))
+		if !ok {
+			return refuse("unit result_fingerprints is not an array")
+		}
+		if !containsSame(prints, f.fingerprint) {
+			unit.set("result_fingerprints", append(append([]any{}, prints...), f.fingerprint))
+		}
+		unit.set("status", "candidate")
+	}
+	return requireLocalArtifact(f.ledger, check, "check")
+}
+
+// annotateUnit appends a reason to the unresolved list of a live candidate.
+func annotateUnit(f opFlags, unit *object) error {
+	unresolved, ok := asArray(unit.get("unresolved"))
+	if !ok {
+		return refuse("unit unresolved is not an array")
+	}
+	if !containsSame(unresolved, f.unresolved) {
+		unit.set("unresolved", append(append([]any{}, unresolved...), f.unresolved))
+	}
+	return nil
+}
+
+// requireLocalArtifact checks that a local check's artifact exists as a
+// regular file below the directory that holds the ledger, reached through no
+// symlink. A path the ledger validator rejects is left to it.
+func requireLocalArtifact(ledgerPath string, check *object, where string) error {
+	if !isStr(check.get("method"), "local") {
+		return nil
+	}
+	if !isOwnedArtifactPath(check.get("artifact"), check.get("agent_id")) {
+		return nil
+	}
+	artifact := check.get("artifact").(string)
+	cur := filepath.Dir(ledgerPath)
+	parts := strings.Split(artifact, "/")
+	for i, part := range parts {
+		cur = filepath.Join(cur, part)
+		info, err := os.Lstat(cur)
+		if err != nil {
+			return refuse("%s: local artifact %s does not exist beside the ledger", where, q(artifact))
+		}
+		if info.Mode()&os.ModeSymlink != 0 {
+			return refuse("%s: local artifact %s passes through a symlink at %s", where, q(artifact), q(strings.Join(parts[:i+1], "/")))
+		}
+		if i < len(parts)-1 && !info.IsDir() {
+			return refuse("%s: local artifact %s: %s is not a directory", where, q(artifact), q(strings.Join(parts[:i+1], "/")))
+		}
+		if i == len(parts)-1 && !info.Mode().IsRegular() {
+			return refuse("%s: local artifact %s is not a regular file", where, q(artifact))
+		}
+	}
+	return nil
 }
 
 func readCheck(f opFlags) (*object, error) {
@@ -339,6 +433,11 @@ func appendCheck(target, check *object) error {
 	if !ok {
 		return refuse("unit reviewed_paths is not an array")
 	}
+	for _, c := range checks {
+		if existing, ok := asObject(c); ok && sameCheck(existing, check) {
+			return refuse("check duplicates one already recorded by %s", q(check.get("agent_id")))
+		}
+	}
 	// The unit-level list is the union of the check paths: keep the order of
 	// the existing entries and append the new check's paths.
 	union := append([]any{}, paths...)
@@ -352,6 +451,28 @@ func appendCheck(target, check *object) error {
 	target.set("local_checks", append(append([]any{}, checks...), check))
 	target.set("reviewed_paths", union)
 	return nil
+}
+
+// sameCheck reports whether two checks agree on owner, invariant, method,
+// result, artifact, and the set of reviewed paths.
+func sameCheck(a, b *object) bool {
+	for _, k := range []string{"agent_id", "invariant", "method", "result", "artifact"} {
+		if string(marshalIndent(a.get(k))) != string(marshalIndent(b.get(k))) {
+			return false
+		}
+	}
+	pa, _ := orderedSet(stringsIn(a.get("reviewed_paths")))
+	pb, _ := orderedSet(stringsIn(b.get("reviewed_paths")))
+	if len(pa) != len(pb) {
+		return false
+	}
+	_, seen := orderedSet(pa)
+	for _, p := range pb {
+		if !seen[p] {
+			return false
+		}
+	}
+	return true
 }
 
 // addCheckToAttempt appends an independently owned verifier check to the
@@ -394,6 +515,9 @@ func addCheckToAttempt(f opFlags, unit *object) error {
 		if participates(o, owner) {
 			return refuse("check owner %s already takes part in another attempt or in the live state of this unit", q(owner))
 		}
+	}
+	if err := requireLocalArtifact(f.ledger, check, "check"); err != nil {
+		return err
 	}
 	return appendCheck(attempt, check)
 }
@@ -439,6 +563,50 @@ func reopenUnit(f opFlags, unit *object) error {
 	unit.set("result_fingerprints", []any{})
 	unit.set("unresolved", []any{})
 	return nil
+}
+
+func propertyLocation(loc, key string) string {
+	plain := key != ""
+	for i := 0; i < len(key); i++ {
+		c := key[i]
+		letter := c == '_' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z'
+		if !letter && (i == 0 || c < '0' || c > '9') {
+			plain = false
+		}
+	}
+	if plain {
+		return loc + "." + key
+	}
+	return loc + "[" + q(key) + "]"
+}
+
+// firstDuplicateKey returns the location of the first object, in document
+// order, that repeats a key, and the key.
+func firstDuplicateKey(root any) (location, key string, found bool) {
+	var walk func(v any, loc string) bool
+	walk = func(v any, loc string) bool {
+		switch t := v.(type) {
+		case []any:
+			for i, e := range t {
+				if walk(e, loc+"["+strconv.Itoa(i)+"]") {
+					return true
+				}
+			}
+		case *object:
+			if t.dup {
+				location, key = loc, t.dupKey
+				return true
+			}
+			for _, k := range t.keys {
+				if walk(t.vals[k], propertyLocation(loc, k)) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	found = walk(root, "$")
+	return
 }
 
 func hasDuplicateKeys(root any) bool {

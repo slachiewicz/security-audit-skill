@@ -32,9 +32,10 @@ type number struct {
 }
 
 type object struct {
-	keys []string
-	vals map[string]any
-	dup  bool // a key was repeated in the source text
+	keys   []string
+	vals   map[string]any
+	dup    bool   // a key was repeated in the source text
+	dupKey string // the first repeated key
 }
 
 func newObject() *object { return &object{vals: map[string]any{}} }
@@ -217,6 +218,9 @@ func (p *parser) object(depth int) (any, error) {
 		}
 		key := k.(string)
 		if o.has(key) {
+			if !o.dup {
+				o.dupKey = key
+			}
 			o.dup = true
 		}
 		o.set(key, v)

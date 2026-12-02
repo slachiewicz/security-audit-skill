@@ -214,8 +214,9 @@ func corpus() []fixture {
 	add(bad("huge number", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1e400`, 1)), "wave: expected a positive integer"))
 	add(ok("float wave", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1.0`, 1))))
 	add(ok("exponent wave", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1e0`, 1))))
-	add(ok("duplicate key last wins", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":0,"wave":1`, 1))))
-	add(bad("duplicate key last loses", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1,"wave":0`, 1)), "wave: expected a positive integer"))
+	add(bad("duplicate key last wins", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":0,"wave":1`, 1)), `$[0]: repeats object key "wave"`))
+	add(bad("duplicate key last loses", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1,"wave":0`, 1)), `$[0]: repeats object key "wave"`))
+	add(bad("duplicate key in a nested object", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"subsystem":"packages/api"`, `"subsystem":"packages/api","subsystem":"packages/api"`, 1)), `$[0].canonical_refs: repeats object key "subsystem"`))
 	add(ok("proto key", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1,"__proto__":{"status":"x"}`, 1))))
 	add(bad("integer keys in object", []byte(`[{"2":0,"1":0,"b":0}]`), "missing required field"))
 

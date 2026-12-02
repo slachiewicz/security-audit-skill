@@ -145,6 +145,8 @@ func collectFindingSemanticErrors(findings *value) *errList {
 			}
 			basis := finding.get("evidence_basis")
 			switch {
+			case finding.has("evidence_basis") && !basis.isStringEqual("local") && !basis.isStringEqual("source"):
+				errs.push(base + ".evidence_basis: invalid value " + safeQuote(basis) + ` (expected one of "local", "source")`)
 			case basis.isStringEqual("local"):
 				if !visibleString(finding.get("execution").get("observed_result")) || !finding.get("execution").isObject() {
 					errs.push(base + ": confirmed finding requires a visible execution observed_result")
@@ -203,3 +205,21 @@ func collectFindingSemanticErrors(findings *value) *errList {
 }
 
 func visibleString(v *value) bool { return v.isString() && hasVisibleProse(v.s) }
+
+// collectSourceOnlyErrors reports every confirmed record that rests on a
+// local reproduction, which a run that executed nothing cannot have.
+func collectSourceOnlyErrors(findings *value, limit int) []string {
+	var msgs []string
+	if !findings.isArray() {
+		return nil
+	}
+	for index, finding := range findings.arr {
+		if len(msgs) >= limit {
+			break
+		}
+		if finding.isObject() && finding.get("verdict").isStringEqual("confirmed") && finding.get("evidence_basis").isStringEqual("local") {
+			msgs = append(msgs, fmt.Sprintf(`$[%d].evidence_basis: a source-only run cannot confirm from a local reproduction`, index))
+		}
+	}
+	return msgs
+}

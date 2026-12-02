@@ -1,17 +1,20 @@
 // Package findings implements the validate-findings command: it checks a
 // findings.json file against the embedded report schema and the semantic
-// rules that are clearer in code than in the schema. It is a port of the
-// original Node validator and keeps its messages, limits and exit statuses.
+// rules that are clearer in code than in the schema. Messages, limits, and
+// exit statuses are stable: 0 for a valid file, 1 for a rejected or unreadable one.
 package findings
 
 import (
 	_ "embed"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"os"
 	"strings"
 	"unicode/utf8"
+
+	"audit-tool/internal/runmeta"
 )
 
 //go:embed report-schema.json
@@ -78,9 +81,34 @@ func readInput(name string) (string, error) {
 
 // Run executes the subcommand and returns its exit status.
 func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) (status int) {
-	if len(args) == 0 || args[0] == "" {
-		fmt.Fprintf(stderr, "Usage: audit-tool %s <path-to-findings.json>\n", name)
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	metadata := fs.String("run-metadata", "", "run-metadata.json whose execution_policy the findings must respect")
+	if err := fs.Parse(args); err != nil {
 		return 1
+	}
+	if fs.NArg() == 0 || fs.Arg(0) == "" {
+		fmt.Fprintf(stderr, "Usage: audit-tool %s [-run-metadata <run-metadata.json>] <path-to-findings.json>\n", name)
+		return 1
+	}
+	args = fs.Args()
+	sourceOnly := false
+	if *metadata != "" {
+		var err error
+		sourceOnly, err = runmeta.SourceOnly(*metadata, readInput)
+		if err != nil {
+			if errors.Is(err, runmeta.ErrMalformed) {
+				fmt.Fprintln(stderr, "Failed to parse run metadata: expected a JSON object")
+				return 1
+			}
+			reason := "input could not be opened or read safely"
+			var safe safeInputError
+			if errors.As(err, &safe) {
+				reason = safe.Error()
+			}
+			fmt.Fprintf(stderr, "Failed to read run metadata: %s\n", reason)
+			return 1
+		}
 	}
 
 	schema, err := loadSchema()
@@ -125,6 +153,11 @@ func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) 
 			}
 		}()
 		errs = validateDocument(findings, schema)
+		if sourceOnly {
+			if room := limitValidationErrors - len(errs); room > 0 {
+				errs = append(errs, collectSourceOnlyErrors(findings, room)...)
+			}
+		}
 	}()
 	if status == -1 {
 		fmt.Fprintln(stderr, "Failed to validate findings JSON: unexpected validation error")
