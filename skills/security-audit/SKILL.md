@@ -81,6 +81,24 @@ Before execution, the parent opens and retains trusted, non-inheritable director
 
 [HUNTING.md](HUNTING.md) and [VALIDATION-AND-REPORTING.md](VALIDATION-AND-REPORTING.md) carry this procedure as one identical fenced block for hunter and verifier prompts; it states the same rules in the same order as this list.
 
+`promote-artifact/` implements the procedure as a Go program with no dependencies beyond the standard library; it needs Go 1.24 or later, at its latest patch release. The parent builds it once per run into the output directory, never into an agent directory, with the build cache inside the output directory and no toolchain or module download:
+
+```sh
+GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOPROXY=off GOCACHE=<output-dir>/go-cache \
+  go -C <skill-dir>/promote-artifact build -o <output-dir>/promote-artifact .
+```
+
+Start it before the sandboxed check so that it opens and holds both directories, and write one line to its standard input only after the sandbox and all its processes have terminated:
+
+```sh
+<output-dir>/promote-artifact -hold \
+  -scratch <output-dir>/agents/<agent-id>/scratch \
+  -artifacts <output-dir>/agents/<agent-id>/artifacts \
+  -max-file-bytes <N> -max-total-bytes <N> <scratch-relative-path>...
+```
+
+The helper never leaves the two held directories, and it uses an entry only if it is the same real directory or regular file it inspected before opening it. That holds only once nothing can write to scratch any more: a process that is still running there can defeat the hard-link check, so the line on standard input is the parent's statement that the sandbox is gone. The scratch and artifacts directories must not be the same or nested. It prints `{"ready":true}` once both directories are held, then one JSON line listing each `promoted` path with its byte count and SHA-256 and each `rejected` path with the reason. Exit status 0 means every declared file was promoted, 1 that at least one was rejected, and 2 that it could not start. Use a rejected file as evidence under no circumstances; its reason is the promotion blocker. If Go is missing or older, promotion is unavailable: do not substitute a copy command.
+
 For a reproduced check, record the command, exact test input, sandbox limits, and only the allowlisted environment variable names plus safe non-secret values needed to reproduce it. Never capture or copy the ambient environment, inherited variables, credential values, authentication state, or unrelated host paths. Launch from an empty environment rather than trying to redact one after execution.
 
 Before delegation, the parent writes `run-metadata.json` with at least `run_id`, `repo`, `target`, `source_ref`, `profile`, `scope_paths`, `budget` (null if unset), `execution_policy: "sandboxed-source-and-local-only"`, selected companion files, prior-run paths, shared-file owners, and `run_status: "in_progress"`. Update metadata only when those facts change; candidate state belongs in the coverage ledger and `findings.json`.
