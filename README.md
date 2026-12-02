@@ -84,7 +84,7 @@ The skill activates automatically when the request matches its trigger (security
 ## Requirements
 
 - A coding agent with a model that supports tool use and parallel sub-agents
-- Go 1.24 or later to build `audit-tool`, the only tool the skill needs. It validates the run files, updates the coverage ledger, inventories formal artifacts, and copies evidence out of a sandboxed check.
+- Go 1.27 or later to build `audit-tool`, the only tool the skill needs. It validates the run files, updates the coverage ledger, inventories formal artifacts, and copies evidence out of a sandboxed check.
 - An OS-enforced sandbox for target-controlled builds, tests, processes, browsers, emulators, fuzzers, proof and model checks of target files, and fixtures. It must disable external networking, use a sanitized allowlisted environment, enforce resource limits, and allow writes only to assigned scratch paths. Without these controls, the workflow keeps the lead as `needs_validation` instead of executing target code.
 
 ## Formal model of the workflow
