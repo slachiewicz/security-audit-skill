@@ -62,6 +62,8 @@ func TestIsASCIIRef(t *testing.T) {
 	for _, s := range []string{
 		"", " a", "a ", "caf\u00e9", "\u212a", "a\x7f", "a\x00", "a\tb", "a\nb", "\u200b", "a\x80b",
 		"caf%e9", "caf%E9", "100%", "100%2", "a%2", "%", "%zz", "%GG", "a%c3%a9", "a%C3%a9", "a%00b", "a%1Fb", "a%7Fb", "a%E2%80%AE", "a%EF%BB%BF", "a%C3", "a%FF", "a%ED%A0%80",
+		// Separators, private use, noncharacters, and unassigned code points never decode into an identifier.
+		"a%E2%80%A8", "a%E2%80%A9", "a%EE%80%80", "a%EF%BF%BE", "a%EF%BF%BF", "a%F3%A0%80%81", "a%EF%B7%90",
 		// An ASCII character has one spelling: itself.
 		"%2E", "%2e", "a%2Fb", "%41", "x%20", "%20x", "a%20b", "%7E", "%7e", "a%5Cb", "a%3Ab", "%00", "%7F", "%1B", "%24", "a%25%2E",
 		strings.Repeat("a", 65),
