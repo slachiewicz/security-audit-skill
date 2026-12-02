@@ -464,6 +464,28 @@ func TestReopen(t *testing.T) {
 	})
 }
 
+func TestUnassign(t *testing.T) {
+	t.Run("legal transition", func(t *testing.T) {
+		e := newEnv(t, fixtureUnits())
+		got := e.ok("unassign", "-id", idOf("b-progress"))
+		want := fixtureUnits()
+		want[1]["status"], want[1]["agent_id"] = "planned", nil
+		e.expect(got, want, 1)
+	})
+	t.Run("wrong source state", func(t *testing.T) {
+		for _, name := range []string{"a-planned", "c-candidate", "d-covered", "e-blocked"} {
+			e := newEnv(t, fixtureUnits())
+			if msg := e.refused("unassign", "-id", idOf(name)); !strings.Contains(msg, "needs in_progress") {
+				t.Fatalf("%s: %q", name, msg)
+			}
+		}
+	})
+	t.Run("unknown unit", func(t *testing.T) {
+		e := newEnv(t, fixtureUnits())
+		e.refused("unassign", "-id", "no-such-unit")
+	})
+}
+
 func TestDefer(t *testing.T) {
 	t.Run("legal transition", func(t *testing.T) {
 		e := newEnv(t, fixtureUnits())

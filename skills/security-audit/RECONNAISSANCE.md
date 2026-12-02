@@ -163,6 +163,7 @@ After seeding, the parent changes unit state only through `audit-tool ledger <op
 - `add-check -id <coverage_id> -check <file> [-wave <n>]`: appends a check to a live `candidate` unit, or with `-wave` to the archived `candidate` attempt of that wave.
 - `reopen -id <coverage_id> -reason <text>`: archives a live `covered`, `candidate`, or `blocked` state in `attempts`, increments `wave`, and returns the unit to `planned`.
 - `defer -id <coverage_id> -reason <text>`: `planned` to `deferred` with that reason.
+- `unassign -id <coverage_id>`: `in_progress` back to `planned` with no owner, for a failed or malformed hunter result.
 
 Hand-edit only to seed new units and to set bookkeeping fields the tool does not manage, then run `validate-ledger`.
 

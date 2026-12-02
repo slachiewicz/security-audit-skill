@@ -26,6 +26,7 @@ Operations:
                                                      -wave to the archived candidate attempt of that wave
   reopen     -id <coverage_id> -reason <text>        archive a live attempt, wave+1, planned
   defer      -id <coverage_id> -reason <text>        planned -> deferred
+  unassign   -id <coverage_id>                       in_progress -> planned, for a failed or malformed result
 `
 
 type opFlags struct {
@@ -62,6 +63,8 @@ func runOperation(args []string, stdout, stderr io.Writer) int {
 		fs.StringVar(&f.check, "check", "", "file holding one check object")
 		fs.StringVar(&f.wave, "wave", "", "wave of the archived candidate attempt to append to (default: the live unit)")
 		required = []string{"ledger", "id", "check"}
+	case "unassign":
+		required = []string{"ledger", "id"}
 	case "reopen", "defer":
 		fs.StringVar(&f.reason, "reason", "", "reason recorded in the ledger")
 		required = []string{"ledger", "id", "reason"}
@@ -172,6 +175,12 @@ func transition(op string, f opFlags, unit *object) error {
 		}
 		unit.set("agent_id", f.agent)
 		unit.set("status", "in_progress")
+	case "unassign":
+		if err := need("in_progress"); err != nil {
+			return err
+		}
+		unit.set("agent_id", nil)
+		unit.set("status", "planned")
 	case "defer":
 		if err := need("planned"); err != nil {
 			return err
