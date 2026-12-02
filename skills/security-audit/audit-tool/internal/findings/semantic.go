@@ -143,8 +143,22 @@ func collectFindingSemanticErrors(findings *value) *errList {
 					errs.push(base + ": confirmed finding must not contain " + safeQuoteString(forbidden))
 				}
 			}
-			if !visibleString(finding.get("execution").get("observed_result")) || !finding.get("execution").isObject() {
-				errs.push(base + ": confirmed finding requires a visible execution observed_result")
+			basis := finding.get("evidence_basis")
+			switch {
+			case basis.isStringEqual("local"):
+				if !visibleString(finding.get("execution").get("observed_result")) || !finding.get("execution").isObject() {
+					errs.push(base + ": confirmed finding requires a visible execution observed_result")
+				}
+				if finding.has("source_proof") {
+					errs.push(base + ": confirmed finding with evidence_basis \"local\" must not contain \"source_proof\"")
+				}
+			case basis.isStringEqual("source"):
+				if !finding.get("source_proof").isObject() {
+					errs.push(base + ": confirmed finding with evidence_basis \"source\" requires \"source_proof\"")
+				}
+				if finding.has("execution") {
+					errs.push(base + ": confirmed finding with evidence_basis \"source\" must not contain \"execution\"")
+				}
 			}
 			if !visibleString(finding.get("remediation").get("strategy")) || !finding.get("remediation").isObject() {
 				errs.push(base + ": confirmed finding requires visible remediation")

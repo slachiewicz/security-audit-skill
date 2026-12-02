@@ -126,7 +126,7 @@ If no prior ledger exists, say so in the final coverage statement. Never imply t
 During full audit setup, pick a profile from the user's request or propose one from the target's size and stakes. Record it in `run-metadata.json` (`profile`, `scope_paths`) and state it in the report. The default is `standard`.
 
 - **`quick`** — a bounded pass for small targets, re-runs, or a fast first look. Coarsen ledger units to surface × boundary × attack class (subsystem uses the fixed canonical `profile/quick/all-in-scope-subsystems` identifier), run exactly one hunter wave followed by exactly one final coverage-critic pass, and use one fresh verifier per candidate for both candidate validation and final record verification. Do not launch a follow-up hunter wave: record the critic's accepted discoveries and reassignments as `deferred`.
-- **`standard`** — the workflow as written. The Phase 3 verifier also performs the Phase 5 record checks; only a `confirmed` record with severity `high` or `critical` gets a separate fresh Phase 5 verifier.
+- **`standard`** — the workflow as written. The Phase 3 verifier also performs the Phase 5 record checks; only a `confirmed` record with severity `high` or `critical`, or with `evidence_basis: "source"`, gets a separate fresh Phase 5 verifier.
 - **`deep`** — for high-stakes or large targets. Split ledger units per subsystem and lifecycle mode, run critic waves to a clean pass, keep candidate validation and final record verification as separate fresh agents for every record, and give `prior_covered_same_source` units an independent second pass.
 
 A **scoped run** audits a subset: named paths, one subsystem, one companion domain, or the diff between two source refs. Seed ledger units only for in-scope surfaces and record everything else as `out_of_scope` — never as `covered`. A scoped or `quick` run must present itself as partial coverage.
@@ -135,14 +135,14 @@ Profiles change breadth and redundancy, never the evidence bar. Do not scale awa
 
 #### Cost budget
 
-The ledger makes spend countable: one unit is roughly one hunter assignment, and one surviving candidate is one verifier assignment, plus a second for every record in `deep` and for each `confirmed` `high` or `critical` record in `standard`. When the user sets a budget — or the parent proposes one for a large target — record `budget` in `run-metadata.json` as a maximum number of agent invocations across all phases.
+The ledger makes spend countable: one unit is roughly one hunter assignment, and one surviving candidate is one verifier assignment, plus a second for every record in `deep` and for each `confirmed` record in `standard` that is `high`, `critical`, or source-basis. When the user sets a budget — or the parent proposes one for a large target — record `budget` in `run-metadata.json` as a maximum number of agent invocations across all phases.
 
 Apply the strict budget gate before launching any reconnaissance agent. Reserve the reconnaissance calls it will delegate (four by default, none when the parent does reconnaissance), one final post-wave critic for `quick` or one post-wave plus one distinct final-clean critic for `standard`/`deep`, and at least one verifier call. Add focused reconnaissance only after repeating this gate for each extra call. If the requested budget cannot fund that minimum, launch no agent: ask for a larger budget, narrower scope, or different profile. If the request remains unchanged, set `run_status: "incomplete"` with `incomplete_reason: "budget_cannot_fund_reconnaissance_and_reserves"` and report that no audit pass ran.
 
 Spend it in this order:
 
 1. Count every delegated reconnaissance call, every post-wave critic, and the separate final-clean critic as agent invocations.
-2. **Reserve critics and validation before hunting.** For `quick`, reserve its one post-wave final critic. Before every `standard` or `deep` hunter wave, reserve one immediate post-wave critic plus one distinct final-clean critic. Also reserve verifier cost from the profile (about 1 agent per expected candidate in `quick`, 2 in `deep`, and in `standard` 1 plus 1 per expected `confirmed` `high` or `critical` record; when in doubt reserve 30% of the balance after critic reservation). Never assign hunters into either reserve.
+2. **Reserve critics and validation before hunting.** For `quick`, reserve its one post-wave final critic. Before every `standard` or `deep` hunter wave, reserve one immediate post-wave critic plus one distinct final-clean critic. Also reserve verifier cost from the profile (about 1 agent per expected candidate in `quick`, 2 in `deep`, and in `standard` 1 plus 1 per expected `confirmed` record that is `high`, `critical`, or source-basis; when in doubt reserve 30% of the balance after critic reservation). Never assign hunters into either reserve.
 3. Assign hunters to units in priority order until the hunting allowance is spent. Spend the reserved post-wave critic immediately after that wave; keep the final-clean and validation reserves intact.
 4. Before a later wave, reserve its new post-wave critic again. If the remaining budget cannot cover the required critic calls and validation reserve, launch no hunters from that wave, mark its planned units `deferred` with reason `budget_cannot_reserve_critics_and_validation`, and use the retained final-clean critic to record the resulting gap.
 
@@ -160,13 +160,15 @@ For every candidate, name the lower-trust principal, accepted input or action, i
 
 Static analysis establishes the source path. Sandboxed local tests resolve behavior when all execution controls are available: a minimal function harness, existing unit test, small parser fixture, dummy-tenant integration test, locally rendered configuration, or bounded isolated-loopback client. Stop at a wrong return value, unauthorized dummy record, sanitizer finding, policy difference, or other minimum effect. A model check or a machine-checked proof is evidence about a model: it supports a verdict only together with the replay or conformance evidence that [FORMAL-MODELS-AND-PROOFS.md](FORMAL-MODELS-AND-PROOFS.md) requires. Do not extend the local check beyond the minimum boundary result or produce persistence, post-fault, or concealment material.
 
+A `confirmed` record states its evidence basis. `evidence_basis: "local"` rests on a bounded local reproduction (`execution`). `evidence_basis: "source"` rests on a `source_proof` and is allowed only when the boundary result follows from repository source with no runtime, configuration, deployment, or environment fact left open. Each such fact that could have prevented the result is listed in `runtime_facts_ruled_out` with the source location that rules it out. Any fact source does not rule out makes the record `needs_validation`. A model counterexample or an accepted proof is not a source proof by itself.
+
 ### Respect source visibility
 
 Deployment controls, proxy behavior, provider settings, browser headers, identity policy, broker ACLs, packaging, and topology are real controls. If they are required and absent from the repository, do not assume either presence or absence. Use `needs_validation` with the exact missing fact and a safe owner-observed or local plan.
 
 ### Separate priority from certainty
 
-Only `confirmed` records receive severity. Likelihood and impact must reflect the demonstrated conditions and result; overall severity cannot exceed demonstrated impact. `needs_validation` means a specific source-grounded boundary hypothesis is blocked, not a low-confidence confirmed vulnerability, and it has no severity.
+Only `confirmed` records receive severity, and each states whether it rests on local or source evidence. Likelihood and impact must reflect the demonstrated conditions and result; overall severity cannot exceed demonstrated impact. `needs_validation` means a specific source-grounded boundary hypothesis is blocked, not a low-confidence confirmed vulnerability, and it has no severity.
 
 Calibrate overall severity with these anchors:
 
@@ -208,3 +210,4 @@ Do not end the run before one of exactly two terminal states: (a) all Phase 6 ar
 9. Re-reporting carried same-source prior confirmed records or using them as exemplars that anchor the hunt.
 10. Assigning severity to `needs_validation` records.
 11. Writing the report before independent verification or letting prose and JSON disagree.
+12. Confirming from source while a configuration, deployment, input-dependent, or environment fact is still open.

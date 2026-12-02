@@ -54,6 +54,7 @@ func confirmed() obj {
 		"trace":             []any{source("entrypoint", "src/handler.c", 10), source("propagation", "src/model.c", 20), source("sink", "src/store.c", 30)},
 		"evidence":          []any{evidence("src/handler.c", 10)},
 		"conditions":        []any{},
+		"evidence_basis":    "local",
 		"execution": obj{
 			"attacker_perspective": "An unprivileged remote user with their own account.",
 			"payloads":             []any{"An object identifier owned by another user."},
@@ -68,6 +69,18 @@ func confirmed() obj {
 		},
 		"confidence": obj{"score": "high", "reason": "The source path and result were reproduced."},
 	}
+}
+
+// confirmedSource is a confirmed record proven from source alone.
+func confirmedSource() obj {
+	f := confirmed()
+	f["evidence_basis"] = "source"
+	delete(f, "execution")
+	f["source_proof"] = obj{
+		"argument":                "handle changes the object at src/store.c:30 on every path that starts at src/handler.c:10.",
+		"runtime_facts_ruled_out": []any{"No middleware wraps handle: the router at src/handler.c:5 registers it directly."},
+	}
+	return f
 }
 
 func needsValidation() obj {
@@ -148,6 +161,11 @@ func evidencePtr(o obj, i int) obj {
 	return list(o, "evidence")[i].(obj)
 }
 
+func withFingerprint(o obj, fp string) obj {
+	o["fingerprint"] = fp
+	return o
+}
+
 func init() {
 	accept("producer-shaped", producerShaped())
 	accept("empty", []any{})
@@ -158,6 +176,8 @@ func init() {
 	deploymentOnly := needsValidation()
 	delete(sub(deploymentOnly, "validation_plan"), "local")
 	accept("deployment-plan-only", []any{deploymentOnly})
+	accept("source-basis", []any{confirmedSource()})
+	accept("both-bases", []any{confirmed(), needsValidation(), rejected(), withFingerprint(confirmedSource(), "src-source-proven")})
 	oneLine := confirmed()
 	oneLine["trace"] = []any{source("entrypoint", "src/handler.c", 10)}
 	accept("one-line-trace", []any{oneLine})
@@ -173,6 +193,19 @@ func init() {
 	evidencePtr(unicode, 0)["file"] = "src/mañana/файл.ts"
 	sub(unicode, "remediation")["code_changes"] = []any{obj{"file_name": "src/修正/éxito.ts", "fixed_code": "replacement"}}
 	accept("legitimate-unicode", []any{unicode})
+
+	// Evidence basis and its paired fields.
+	reject("basis-missing", mutated(confirmed, func(f obj) { delete(f, "evidence_basis") }), "evidence_basis")
+	reject("basis-unknown", mutated(confirmed, func(f obj) { f["evidence_basis"] = "static" }), "evidence_basis")
+	reject("basis-not-a-string", mutated(confirmed, func(f obj) { f["evidence_basis"] = true }), "evidence_basis")
+	reject("basis-local-without-execution", mutated(confirmed, func(f obj) { delete(f, "execution") }), "requires a visible execution observed_result")
+	reject("basis-local-with-source-proof", mutated(confirmed, func(f obj) { f["source_proof"] = confirmedSource()["source_proof"] }), "evidence_basis \"local\" must not contain \"source_proof\"")
+	reject("basis-source-without-proof", mutated(confirmedSource, func(f obj) { delete(f, "source_proof") }), "evidence_basis \"source\" requires \"source_proof\"")
+	reject("basis-source-with-execution", mutated(confirmedSource, func(f obj) { f["execution"] = confirmed()["execution"] }), "evidence_basis \"source\" must not contain \"execution\"")
+	reject("source-proof-no-ruled-out", mutated(confirmedSource, func(f obj) { sub(f, "source_proof")["runtime_facts_ruled_out"] = []any{} }), "ERROR:")
+	reject("source-proof-blank-argument", mutated(confirmedSource, func(f obj) { sub(f, "source_proof")["argument"] = "  " }), "ERROR:")
+	reject("source-proof-extra-field", mutated(confirmedSource, func(f obj) { sub(f, "source_proof")["note"] = "x" }), "ERROR:")
+	reject("source-proof-on-needs-validation", mutated(needsValidation, func(f obj) { f["source_proof"] = confirmedSource()["source_proof"] }), "ERROR:")
 
 	// Empty required content.
 	emptyCases := []struct {

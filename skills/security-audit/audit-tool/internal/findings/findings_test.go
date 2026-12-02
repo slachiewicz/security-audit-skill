@@ -404,3 +404,52 @@ func TestParserKeyHandling(t *testing.T) {
 		}
 	}
 }
+
+func TestEvidenceBasisPairing(t *testing.T) {
+	proof := confirmedSource()["source_proof"]
+	exec := confirmed()["execution"]
+	cases := []struct {
+		name   string
+		doc    obj
+		wanted []string // substrings that must appear; nil means the record is valid
+	}{
+		{"local with execution", confirmed(), nil},
+		{"source with proof", confirmedSource(), nil},
+		{"local with proof and no execution", func() obj {
+			f := confirmed()
+			delete(f, "execution")
+			f["source_proof"] = proof
+			return f
+		}(), []string{"requires a visible execution observed_result", `evidence_basis "local" must not contain "source_proof"`}},
+		{"source with execution and no proof", func() obj {
+			f := confirmedSource()
+			delete(f, "source_proof")
+			f["execution"] = exec
+			return f
+		}(), []string{`evidence_basis "source" requires "source_proof"`, `evidence_basis "source" must not contain "execution"`}},
+		{"local with both", func() obj { f := confirmed(); f["source_proof"] = proof; return f }(),
+			[]string{`evidence_basis "local" must not contain "source_proof"`}},
+		{"source with both", func() obj { f := confirmedSource(); f["execution"] = exec; return f }(),
+			[]string{`evidence_basis "source" must not contain "execution"`}},
+		{"missing basis", func() obj { f := confirmed(); delete(f, "evidence_basis"); return f }(),
+			[]string{`missing required field "evidence_basis"`}},
+		{"invalid basis", func() obj { f := confirmed(); f["evidence_basis"] = "model"; return f }(),
+			[]string{"evidence_basis: invalid value"}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := errorsFor(t, []any{c.doc})
+			if c.wanted == nil {
+				if len(got) != 0 {
+					t.Fatalf("want valid, got %v", got)
+				}
+				return
+			}
+			for _, want := range c.wanted {
+				if !anyContains(got, want) {
+					t.Errorf("missing %q in %v", want, got)
+				}
+			}
+		})
+	}
+}

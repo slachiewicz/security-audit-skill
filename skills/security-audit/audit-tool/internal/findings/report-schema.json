@@ -116,6 +116,35 @@
               "additionalProperties": false
             }
           },
+          "evidence_basis": {
+            "type": "string",
+            "enum": ["local", "source"],
+            "description": "How the boundary result was established: local requires execution, a bounded local reproduction; source requires source_proof, an argument that the result follows from repository source alone."
+          },
+          "source_proof": {
+            "type": "object",
+            "description": "Present only when evidence_basis is source.",
+            "properties": {
+              "argument": {
+                "type": "string",
+                "minLength": 1,
+                "visibleContent": true,
+                "description": "Why the boundary result follows from the cited source alone."
+              },
+              "runtime_facts_ruled_out": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "visibleContent": true
+                },
+                "description": "Each configuration, deployment, input-dependent, or environment fact that could have prevented the result, and the source location that rules it out."
+              }
+            },
+            "required": ["argument", "runtime_facts_ruled_out"],
+            "additionalProperties": false
+          },
           "execution": {
             "type": "object",
             "description": "Target-neutral reproduction in the target's native interface.",
@@ -240,7 +269,7 @@
             "additionalProperties": false
           }
         },
-        "required": ["verdict", "fingerprint", "title", "description", "root_cause", "intended_behavior", "trace", "evidence", "conditions", "execution", "remediation", "severity", "confidence"],
+        "required": ["verdict", "fingerprint", "title", "description", "root_cause", "intended_behavior", "trace", "evidence", "conditions", "evidence_basis", "remediation", "severity", "confidence"],
         "additionalProperties": false
       },
       {

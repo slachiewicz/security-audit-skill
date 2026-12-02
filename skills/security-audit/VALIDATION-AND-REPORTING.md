@@ -33,6 +33,11 @@ rejected is not evidence.
    dummy principal/resource. Do not infer a stronger result or continue after it.
    A model counterexample or an accepted proof is not an observed result: require
    the replay on the implementation and the stated bounds, or do not confirm.
+   For a proposed confirmed candidate with evidence_basis "source", re-derive the
+   source_proof argument from the cited source alone, and re-read the source location
+   that rules out each runtime_facts_ruled_out entry. Any configuration, deployment,
+   input-dependent, or environment fact that source does not rule out makes the
+   candidate needs_validation, not confirmed.
 4. Verify that likelihood, impact, confidence, and the proposed source fix match only
    what the evidence establishes.
 5. For a proposed needs_validation candidate, decide whether the blocker is genuinely
@@ -47,7 +52,7 @@ where record exactly matches the decision's verdict branch of the schema include
 in this prompt. A corrected record replaces the hunter's wording.
 ```
 
-A verifier can promote `needs_validation` to `confirmed` only after independently establishing the complete path and bounded observed result. Demote proposed confirmation to `needs_validation` when a specific deployment or runtime fact remains unknown. Use `rejected` when source, local behavior, a visible control, missing meaningful impact, or an impossible prerequisite refutes the claim. `needs_validation` is never a parking place for a speculative idea.
+A verifier can promote `needs_validation` to `confirmed` only after independently establishing the complete path and either the bounded observed result (`evidence_basis: "local"`) or a source proof with no runtime fact left open (`"source"`). Demote proposed confirmation to `needs_validation` when a specific deployment or runtime fact remains unknown. Use `rejected` when source, local behavior, a visible control, missing meaningful impact, or an impossible prerequisite refutes the claim. `needs_validation` is never a parking place for a speculative idea.
 
 The parent checks that each verifier returned the same fingerprint unless it identified a genuinely different root cause. Merge corrections, record the decision in every linked coverage unit, and ensure there is one final record per fingerprint. Discard a malformed or prose-wrapped verifier result without repairing it; re-run that candidate with a fresh verifier when the budget permits, otherwise it remains an unvalidated ledger candidate under the incomplete-run rule.
 
@@ -59,13 +64,13 @@ If a strict total-agent budget cannot cover every candidate, set the run status 
 
 The parent writes all independently decided records to `<output-dir>/findings.json`, sorted by fingerprint. Include:
 
-- `confirmed`: source-grounded vulnerabilities with complete local execution evidence, conditions, specific remediation, likelihood/impact/overall severity, and confidence.
+- `confirmed`: source-grounded vulnerabilities with an `evidence_basis`, complete local execution evidence or a source proof, conditions, specific remediation, likelihood/impact/overall severity, and confidence.
 - `needs_validation`: source-grounded candidates with an exact unresolved blocker and at least one applicable local or owner-observed deployment plan.
 - `rejected`: source-grounded candidates disproved during validation, retained so future runs do not repeat the unsupported claim without changed evidence.
 
 Read `report-schema.json` immediately before writing. It uses `additionalProperties: false`; do not carry hunter wrapper fields into a record. Keep these verdict contracts distinct:
 
-- A `confirmed` record uses `root_cause`, `intended_behavior`, `conditions`, `execution`, `remediation`, `severity`, and `confidence`. It must not use `claimed_root_cause`, `blockers`, `validation_plan`, or `reason`. `execution` is target-neutral and uses the target's native interface: API/HTTP input, CLI call, library call, message, file fixture, browser action, rendered policy, or local harness as applicable. `observed_result` is nonempty and factual.
+- A `confirmed` record uses `root_cause`, `intended_behavior`, `conditions`, `evidence_basis`, `remediation`, `severity`, and `confidence`. It must not use `claimed_root_cause`, `blockers`, `validation_plan`, or `reason`. With `evidence_basis: "local"` it carries `execution` and no `source_proof`. `execution` is target-neutral and uses the target's native interface: API/HTTP input, CLI call, library call, message, file fixture, browser action, rendered policy, or local harness as applicable. `observed_result` is nonempty and factual. With `evidence_basis: "source"` it carries `source_proof` (`argument` and a nonempty `runtime_facts_ruled_out`, each entry naming the fact and the source location that rules it out) and no `execution`. A source-basis record exists only when no runtime, configuration, deployment, or environment fact is left open.
 - A `needs_validation` record uses `claimed_root_cause`, `trace`, `evidence`, `blockers`, and at least one nonempty `validation_plan.local` or `validation_plan.deployment` field. Include both only when both contexts can resolve distinct facts. It must not use severity, execution, remediation, reason, or confirmed root cause.
 - A `rejected` record uses `claimed_root_cause`, `trace`, `evidence`, and `reason`. It must not use severity, execution, remediation, blockers, validation plan, or confirmed root cause.
 
@@ -85,21 +90,22 @@ Fix every structural and semantic error before continuing. The findings validato
 Launch one fresh `research` verifier, in parallel, for each final record that the run profile sends to a separate pass:
 
 - `deep`: every `confirmed` and `needs_validation` record.
-- `standard`: every `confirmed` record with severity `high` or `critical`.
+- `standard`: every `confirmed` record with severity `high` or `critical`, and every `confirmed` record with `evidence_basis: "source"` at any severity.
 - `quick`: none.
 
 This verifier checks the structured record, not the hunter write-up, and remains inside source/local boundaries.
 
-For every other record, Phase 3 and Phase 5 merge: the Phase 3 verifier also performs these record checks and returns the final schema-shaped record, so the record gets one fresh independent reviewer instead of two. In `standard`, that is each record whose final verdict is `needs_validation`, `rejected`, or `confirmed` with severity `informational`, `low`, or `medium`; in `quick`, every record. Never skip independent review of a `confirmed` record in any profile.
+For every other record, Phase 3 and Phase 5 merge: the Phase 3 verifier also performs these record checks and returns the final schema-shaped record, so the record gets one fresh independent reviewer instead of two. In `standard`, that is each record whose final verdict is `needs_validation`, `rejected`, or `confirmed` with basis `local` and severity `informational`, `low`, or `medium`; in `quick`, every record, source-basis ones included. Every profile except `quick` gives a source-basis `confirmed` record the separate fresh verifier. Never skip independent review of a `confirmed` record in any profile.
 
 For `confirmed`, require it to check:
 
 1. Every repository-relative trace/evidence path, line, scope, and described operation.
-2. Real entry interface and exact local input shape.
-3. Every condition, parser/policy step, source-visible preventing layer, and observed local result.
+2. Real entry interface and, for basis `local`, exact local input shape.
+3. Every condition, parser/policy step, source-visible preventing layer, and, for basis `local`, the observed local result.
 4. Affected principal/resource and demonstrated impact.
 5. Severity separation: realistic likelihood, demonstrated impact, overall no greater than impact.
 6. Remediation strategy and any `code_changes`, including whether the fix enforces the invariant without merely moving trust.
+7. For basis `source`, re-derive `source_proof.argument` from source and re-read the location that rules out each `runtime_facts_ruled_out` entry. Replace the record with `needs_validation` when any such fact stays open.
 
 For `needs_validation`, require it to check:
 
@@ -127,8 +133,8 @@ Write:
 
 1. Run profile, scope, budget (if set) with agents spent versus planned, source ref, sandboxed source-and-local-only execution statement, prior-run use, and explicit deferred and out-of-scope coverage. Name carried same-source confirmations and changed-source revalidations. A `quick`, scoped, budget-limited, or incomplete run states plainly that it is a partial pass. If candidate validation exhausted a strict budget, state that the run is incomplete and list every unvalidated fingerprint and linked unit; do not describe those candidates as findings. If the budget prevented a mandatory critic, state which critic did not run and make no clean-coverage claim.
 2. One short security posture summary.
-3. A confirmed-findings table: severity, title, affected boundary, and one-line observed result.
-4. Each confirmed finding: repository source location, lower-trust principal, target-native bounded reproduction, conditions, actual result, impact, priority rationale, and smallest source fix.
+3. A confirmed-findings table: severity, title, evidence basis (`local` or `source`), affected boundary, and one-line observed result or source-proof summary.
+4. Each confirmed finding: its evidence basis, repository source location, lower-trust principal, target-native bounded reproduction (basis `local`) or the source proof and each runtime fact it rules out (basis `source`), conditions, actual result, impact, priority rationale, and smallest source fix.
 5. A separate `NEEDS VALIDATION` table. Give each lead's title, repository trace, exact blocker, bounded local next step, and safe owner-observed deployment check. Do not assign severity or call it a confirmed vulnerability.
 6. Separate hardening notes and positive source patterns.
 7. Coverage summary from the ledger: covered, candidate, blocked, and deferred counts, plus important exclusions and the final critic result.
@@ -141,8 +147,9 @@ For each confirmed `medium`, `high`, or `critical` record, copy the complete sou
 
 - ordered repository-relative trace and evidence;
 - dummy attacker/principal and affected dummy resource;
-- native input, invocation, or fixture and exact bounded instructions;
-- observed output and the security invariant it proves;
+- the evidence basis;
+- for basis `local`, native input, invocation, or fixture and exact bounded instructions, then the observed output and the security invariant it proves;
+- for basis `source`, the `source_proof` argument and each ruled-out runtime fact with its source location, and the security invariant the source proves;
 - conditions and containment;
 - source-level remediation and regression case.
 
