@@ -6,7 +6,7 @@ The parent initializes `run-metadata.json`, applies the strict pre-reconnaissanc
 
 Launch several `research` agents in parallel. They return structured facts to the parent and do not write files.
 
-When the target is small enough for the parent to read the relevant source itself (as a guide, under about 20,000 lines in scope, or a scoped run), the parent may answer the four prompts below itself in one pass instead of delegating. It still produces the same outputs: `architecture.md`, the seeded ledger, and the sandbox and promotion capability answers of Agent 1d items 6 and 7. Record `reconnaissance: "parent"` in `run-metadata.json` in that case, and `reconnaissance: "delegated"` otherwise.
+When the target is small enough for the parent to read the relevant source itself (as a guide, under about 20,000 lines in scope, or a scoped run), the parent may answer the four prompts below itself in one pass instead of delegating. It still produces the same outputs: `architecture.md`, the seeded ledger, and the sandbox and promotion capability answers of Agent 1d items 6 and 7, including `sandbox_controls`. Record `reconnaissance: "parent"` in `run-metadata.json` in that case, and `reconnaissance: "delegated"` otherwise.
 
 **Agent 1a: Product, stack, and local operation**
 
@@ -53,9 +53,11 @@ Read tests, build definitions, manifests, packaging, and maintained environment 
 3. Commands that would fetch dependencies, publish artifacts, contact paid/provider APIs, or affect shared state; mark them prohibited for this run. A proof or model check that resolves dependencies or downloads a build cache is one of them.
 4. Deployed controls and attachments that source cannot establish and therefore require needs_validation if decisive.
 5. The final active source path for each deployment mode only where the repository selects it deterministically.
-6. Whether the local platform can enforce an empty allowlisted environment, no external network, read-only target/toolchain mounts, scratch-only writes, and explicit CPU, memory, process, file-size, disk, and wall-clock limits. Missing controls block target-controlled execution.
+6. For each control, whether the local platform can enforce it: no external network (`no_external_network`), an empty allowlisted environment (`empty_allowlisted_environment`), read-only target and toolchain mounts (`read_only_target_and_toolchain`), scratch-only writes (`scratch_only_writes`), and explicit CPU, memory, process, file-size, disk, and wall-clock limits (`resource_limits`). Missing controls block target-controlled execution.
 7. Whether trusted parent-side code can promote predeclared scratch files with path-confined no-follow descriptor traversal, nonblocking regular-file checks, no-follow traversal of every destination parent, exclusive regular-file destination creation, and explicit per-file and cumulative size bounds. Missing promotion controls block use of scratch files as evidence. `audit-tool promote` provides the procedure where `go version` reports Go 1.24 or later.
 ```
+
+The parent copies the five answers of item 6 into `sandbox_controls` in `run-metadata.json` and sets `execution_policy` to `"sandboxed-source-and-local-only"` only when all five are true, otherwise to `"source-only"`. A `source-only` run executes no target-controlled code: it tells every hunter and verifier so, produces no `evidence_basis: "local"` record, may still confirm a finding proven from source alone, and leaves every other check that needs execution as `needs_validation` naming the missing control. Item 6 never loosens the rule that execution needs all five controls.
 
 Add focused reconnaissance agents for materially distinct deployment modes or subsystems that these four do not map. Do not silently omit them: if the budget gate in `SKILL.md` blocks a focused agent, launch nothing for it, seed the unmapped area as a `deferred` ledger unit with reason `budget_cannot_reserve_critics_and_validation`, and disclose the gap in the report.
 

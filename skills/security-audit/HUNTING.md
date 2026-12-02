@@ -20,7 +20,7 @@ Every hunter prompt contains these parts in this order:
 6. The core hunting method below.
 7. The core validation rules below.
 8. Carried same-source prior confirmed exclusions, each limited to fingerprint, title, and root cause, plus peer-owned current coverage IDs that this hunter must not duplicate.
-9. The unique scratch/artifact paths, safe agent ID, per-file and cumulative promotion byte limits, and the structured-result contract, including the Structured hunter result block below and the `confirmed` and `needs_validation` branches of `report-schema.json` copied verbatim.
+9. The run's `execution_policy` and, for `source-only`, each missing sandbox control, with the instruction to execute nothing in that case. The unique scratch/artifact paths, safe agent ID, per-file and cumulative promotion byte limits, and the structured-result contract, including the Structured hunter result block below and the `confirmed` and `needs_validation` branches of `report-schema.json` copied verbatim.
 
 A prompt may select several companion blocks when the same path crosses several domains. Keep their constraints together. Scope is the hunter's coverage obligation, not permission to duplicate excluded work. If an unexpected different boundary appears, return it under `uncovered` so the parent creates a stable ledger unit and assigns it in the next wave.
 
@@ -72,7 +72,7 @@ USE THE NARROWEST LOCAL CHECK THAT SETTLES THE CLAIM. Run target-controlled buil
 tests, processes, browsers, emulators, fuzzers, proof and model checks of target files,
 and fixture processing only inside the parent-approved OS-enforced sandbox, with
 loopback only for a local fixture; if the sandbox or any of its controls is unavailable,
-do not execute: return needs_validation with that exact blocker. Prefer an existing
+do not execute: return needs_validation with that exact blocker, unless the result follows from source alone and the candidate gate allows a source proof. Prefer an existing
 unit test, minimal function harness, dummy-tenant service call, small malformed
 fixture, deterministic race schedule, or locally rendered policy.
 A model counterexample is a hypothesis until you replay it on the implementation.
