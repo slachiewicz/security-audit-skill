@@ -1,4 +1,4 @@
-// Command promote-artifact copies allowlisted files from an agent's scratch
+// Package promote copies allowlisted files from an agent's scratch
 // directory into its retained artifacts directory.
 //
 // Scratch is target-controlled after a sandboxed check, so nothing in it is
@@ -12,7 +12,7 @@
 //
 // The guarantees assume that no process can still write to scratch. A process
 // that keeps swapping entries can defeat the link-count check.
-package main
+package promote
 
 import (
 	"bufio"
@@ -59,12 +59,13 @@ type limits struct {
 	total   int64
 }
 
-func main() {
-	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+// Run executes the promote subcommand and returns its exit status.
+func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	return run(args, stdin, stdout, stderr)
 }
 
 func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
-	flags := flag.NewFlagSet("promote-artifact", flag.ContinueOnError)
+	flags := flag.NewFlagSet("audit-tool promote", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	scratch := flags.String("scratch", "", "agent scratch directory (source)")
 	artifacts := flags.String("artifacts", "", "agent artifacts directory (destination)")
@@ -72,7 +73,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	total := flags.Int64("max-total-bytes", 0, "largest cumulative size of this promotion")
 	hold := flags.Bool("hold", false, "open both directories now, then wait for a line on stdin before promoting")
 	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: promote-artifact -scratch DIR -artifacts DIR -max-file-bytes N -max-total-bytes N [-hold] RELATIVE-PATH...")
+		fmt.Fprintln(stderr, "Usage: audit-tool promote -scratch DIR -artifacts DIR -max-file-bytes N -max-total-bytes N [-hold] RELATIVE-PATH...")
 		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil {

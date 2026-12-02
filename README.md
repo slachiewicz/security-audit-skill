@@ -46,7 +46,7 @@ Multiple runs against the same repo are additive. The skill uses prior ledgers a
 | `validate-findings.test.cjs` | Findings-validator tests and producer-compatible fixture checks |
 | `validate-coverage-ledger.cjs` | Zero-dependency validator for `coverage-ledger.json` in Phases 1–5 |
 | `validate-coverage-ledger.test.cjs` | Coverage-ledger validator tests |
-| `promote-artifact/` | Go program that promotes allowlisted scratch files into retained artifacts: it never leaves the two held directories and rejects links, special files, changed files, and files over the byte limits. Includes its tests. |
+| `audit-tool/` | Go program whose `promote` command promotes allowlisted scratch files into retained artifacts: it never leaves the two held directories and rejects links, special files, changed files, and files over the byte limits. Includes its tests. |
 | `scan-formal-artifacts.cjs` | Zero-dependency, read-only inventory of Lean, TLA+, and TLC files and the constructs that widen trust, prune the search, or run code at build time |
 | `scan-formal-artifacts.test.cjs` | Formal-artifact scanner tests |
 
@@ -91,7 +91,7 @@ The skill activates automatically when the request matches its trigger (security
 
 - A coding agent with a model that supports tool use and parallel sub-agents
 - Node.js for the zero-dependency findings and coverage-ledger validators
-- Go 1.24 or later to build `promote-artifact`, the helper that copies evidence out of a sandboxed check. Without it, local evidence cannot be retained and those leads stay `needs_validation`.
+- Go 1.24 or later to build `audit-tool`, whose `promote` command copies evidence out of a sandboxed check. Without it, local evidence cannot be retained and those leads stay `needs_validation`.
 - An OS-enforced sandbox for target-controlled builds, tests, processes, browsers, emulators, fuzzers, proof and model checks of target files, and fixtures. It must disable external networking, use a sanitized allowlisted environment, enforce resource limits, and allow writes only to assigned scratch paths. Without these controls, the workflow keeps the lead as `needs_validation` instead of executing target code.
 
 ## Formal model of the workflow

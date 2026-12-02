@@ -81,17 +81,17 @@ Before execution, the parent opens and retains trusted, non-inheritable director
 
 [HUNTING.md](HUNTING.md) and [VALIDATION-AND-REPORTING.md](VALIDATION-AND-REPORTING.md) carry this procedure as one identical fenced block for hunter and verifier prompts; it states the same rules in the same order as this list.
 
-`promote-artifact/` implements the procedure as a Go program with no dependencies beyond the standard library; it needs Go 1.24 or later, at its latest patch release. The parent builds it once per run into the output directory, never into an agent directory, with the build cache inside the output directory and no toolchain or module download:
+`audit-tool/` implements the procedure, as its `promote` command, in a Go program with no dependencies beyond the standard library; it needs Go 1.24 or later, at its latest patch release. The parent builds it once per run into the output directory, never into an agent directory, with the build cache inside the output directory and no toolchain or module download:
 
 ```sh
 GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOPROXY=off GOCACHE=<output-dir>/go-cache \
-  go -C <skill-dir>/promote-artifact build -o <output-dir>/promote-artifact .
+  go -C <skill-dir>/audit-tool build -o <output-dir>/audit-tool .
 ```
 
 Start it before the sandboxed check so that it opens and holds both directories, and write one line to its standard input only after the sandbox and all its processes have terminated:
 
 ```sh
-<output-dir>/promote-artifact -hold \
+<output-dir>/audit-tool promote -hold \
   -scratch <output-dir>/agents/<agent-id>/scratch \
   -artifacts <output-dir>/agents/<agent-id>/artifacts \
   -max-file-bytes <N> -max-total-bytes <N> <scratch-relative-path>...
