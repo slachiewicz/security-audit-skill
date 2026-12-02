@@ -76,9 +76,9 @@ do not execute: return needs_validation with that exact blocker. Prefer an exist
 unit test, minimal function harness, dummy-tenant service call, small malformed
 fixture, deterministic race schedule, or locally rendered policy.
 A model counterexample is a hypothesis until you replay it on the implementation.
-Do not install or fetch tools. Toolchain caches (compiler, package, and build caches)
-are shared and read-only: never create your own copy of one in scratch. If a build
-must write to a cache, record the check as blocked so the parent can warm the cache.
+Do not install or fetch tools. Toolchain and dependency caches are shared, read-only, and populated by the parent:
+never copy one into scratch, and write your own build outputs to scratch. If a tool
+cannot keep its outputs apart from the shared cache, record the check as blocked.
 
 Record the exact input, command, limits, and minimum result. For the environment,
 record only allowlisted variable names and safe non-secret values needed to reproduce
