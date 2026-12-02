@@ -25,14 +25,20 @@ import (
 	"audit-tool/internal/core"
 )
 
+// The walk itself is unbounded: every directory entry is visited, so a large
+// repository is scanned in full. The remaining limits bound memory, matching
+// time, and the size of the output, which ends up in a model's context.
 const (
-	limitVisitedEntries = 50000
-	limitScannedFiles   = 5000
-	limitFileBytes      = 2 * 1024 * 1024
-	limitDepth          = 32
-	limitHits           = 1000
-	limitTextLength     = 160
-	limitLineLength     = 4096
+	limitFileBytes  = 2 * 1024 * 1024
+	limitHits       = 1000
+	limitTextLength = 160
+	limitLineLength = 4096
+)
+
+// Variables so that tests can exercise the limits on small trees.
+var (
+	limitScannedFiles = 100000
+	limitDepth        = 256
 )
 
 var skippedDirectories = map[string]bool{".git": true, ".lake": true, "node_modules": true}
@@ -69,6 +75,8 @@ type result struct {
 	} `json:"skipped"`
 	// Truncated is set when a limit stopped the scan or dropped a hit.
 	Truncated bool `json:"truncated"`
+	// reasons says which limits cut the scan short; reported on stderr only.
+	reasons []string
 }
 
 // readBounded returns the text of a regular file of at most limitFileBytes, or
@@ -102,14 +110,21 @@ func clip(line string) string {
 
 type scanner struct {
 	result  result
-	visited int
 	scanned int
+}
+
+// truncate records that a limit cut the scan short, and why.
+func (s *scanner) truncate(format string, args ...any) {
+	s.result.Truncated = true
+	if reason := fmt.Sprintf(format, args...); !slices.Contains(s.result.reasons, reason) {
+		s.result.reasons = append(s.result.reasons, reason)
+	}
 }
 
 func (s *scanner) addHit(relative string, line int, rule, text string) {
 	s.result.Counts[rule]++
 	if len(s.result.Hits) >= limitHits {
-		s.result.Truncated = true
+		s.truncate("more than %d hits; counts stay exact", limitHits)
 		return
 	}
 	s.result.Hits = append(s.result.Hits, hit{relative, line, rule, clip(text)})
@@ -168,7 +183,7 @@ func (s *scanner) scanFile(absolute, relative, name string) {
 		return
 	}
 	if s.scanned >= limitScannedFiles {
-		s.result.Truncated = true
+		s.truncate("more than %d formal files", limitScannedFiles)
 		return
 	}
 	s.scanned++
@@ -215,7 +230,7 @@ func (s *scanner) scanFile(absolute, relative, name string) {
 // valid UTF-8 as reported: each run of invalid bytes becomes one U+FFFD.
 func (s *scanner) walk(directory, relativeDirectory string, depth int) {
 	if depth > limitDepth {
-		s.result.Truncated = true
+		s.truncate("directories nested deeper than %d", limitDepth)
 		return
 	}
 	dirEntries, err := os.ReadDir(directory)
@@ -237,11 +252,6 @@ func (s *scanner) walk(directory, relativeDirectory string, depth int) {
 		return e.typ.IsRegular() && strings.HasSuffix(strings.ToLower(e.name), ".tla")
 	})
 	for _, e := range entries {
-		s.visited++
-		if s.visited > limitVisitedEntries {
-			s.result.Truncated = true
-			return
-		}
 		relative := e.name
 		if relativeDirectory != "" {
 			relative = relativeDirectory + "/" + e.name
@@ -312,6 +322,9 @@ func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) 
 		return 1
 	}
 	fmt.Fprintln(stdout, serialize(out))
+	for _, reason := range out.reasons {
+		fmt.Fprintf(stderr, "WARNING: scan truncated: %s\n", reason)
+	}
 	return 0
 }
 

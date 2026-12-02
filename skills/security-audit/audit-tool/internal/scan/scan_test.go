@@ -3,6 +3,7 @@ package scan
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -432,5 +433,61 @@ func TestScannedFileLimit(t *testing.T) {
 		if !r.Truncated || r.Files.Lean != limitScannedFiles || r.Files.OtherFormal != 1 {
 			t.Errorf("files %+v truncated %v", r.Files, r.Truncated)
 		}
+	}
+}
+
+// The limit tests and their golden trees run with small limits; the
+// production values are the defaults in scan.go.
+func init() {
+	limitScannedFiles = 5000
+	limitDepth = 32
+}
+
+func TestTruncationIsReportedOnStderr(t *testing.T) {
+	root := t.TempDir()
+	lines := strings.Repeat("example : True := by sorry\n", limitHits+1)
+	if err := os.WriteFile(filepath.Join(root, "Many.lean"), []byte(lines), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	if status := Run("scan-formal", []string{root}, strings.NewReader(""), &stdout, &stderr); status != 0 {
+		t.Fatalf("exit %d", status)
+	}
+	if want := "WARNING: scan truncated: more than 1000 hits; counts stay exact\n"; stderr.String() != want {
+		t.Fatalf("stderr %q, want %q", stderr.String(), want)
+	}
+	stdout.Reset()
+	stderr.Reset()
+	clean := t.TempDir()
+	os.WriteFile(filepath.Join(clean, "A.lean"), []byte("theorem a : True := trivial\n"), 0o600)
+	if Run("scan-formal", []string{clean}, strings.NewReader(""), &stdout, &stderr); stderr.Len() != 0 {
+		t.Fatalf("clean scan wrote to stderr: %q", stderr.String())
+	}
+}
+
+// A tree far wider than the old 50,000-entry cap is scanned in full.
+func TestWalkHasNoEntryLimit(t *testing.T) {
+	root := t.TempDir()
+	const directories, perDirectory = 60, 1000
+	for d := 0; d < directories; d++ {
+		dir := filepath.Join(root, fmt.Sprintf("d%02d", d))
+		if err := os.Mkdir(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		for f := 0; f < perDirectory; f++ {
+			if err := os.WriteFile(filepath.Join(dir, fmt.Sprintf("f%04d.txt", f)), nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if err := os.WriteFile(filepath.Join(root, "zz-last.lean"), []byte("theorem t : True := by sorry\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	r, err := scanTarget(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Truncated || r.Files.Lean != 1 || r.Counts["lean-sorry"] != 1 {
+		t.Fatalf("truncated %v, lean %d, counts %v", r.Truncated, r.Files.Lean, r.Counts)
 	}
 }
