@@ -13,7 +13,7 @@ Pick relevant classes from Phase 1 and split large targets by parser, allocator/
 - A panic, sanitizer finding, or crash proves a defect only when a realistic untrusted input reaches it. Do not infer memory corruption, code execution, or shared availability impact from a label alone.
 - Validate in a local harness with sanitizers, deterministic concurrency tests, existing fuzz targets, and debugger-assisted fault classification. Stop after proving the violated invariant and observable impact; do not develop post-corruption techniques.
 - Assembly, JIT code, custom allocators, intra-object accesses, and foreign libraries can escape sanitizer coverage. Identify which relevant instructions are instrumented.
-- Classify as `confirmed` only after source evidence and bounded local validation establish the defect and effect. Use `needs_validation` when ABI, allocator, architecture, feature, deployment, or reachability facts remain unknown.
+- Classify as `confirmed` only when the complete source path plus either a bounded local result or a source proof that rules out every runtime, configuration, and deployment fact establishes the defect and effect. Corruption, crash, allocator, and sanitizer effects are runtime facts: a result that depends on them needs the local basis. Use `needs_validation` when ABI, allocator, architecture, feature, deployment, or reachability facts remain unknown.
 ```
 
 ## Bounds, integer, and representation attack classes (subagent_type: `general`)
@@ -98,4 +98,4 @@ A device node, admin socket, helper, or management API validates shape but not t
 2. Classify the observable effect: invalid read, invalid write, stale alias, wrong object, uninitialized output, unauthorized image load, deadlock, or safe process termination. Do not claim a stronger effect than observed.
 3. Run the narrowest local harness, existing test, sanitizer, or fuzzer needed to reproduce the effect. Verify sanitizer coverage of the faulting operation and record architecture/build conditions.
 4. For concurrency, use a deterministic schedule or sanitizer trace. For binary loading, prove the checked identity differs from the mapped identity and name the lower-trust writer.
-5. Return `confirmed` findings only with exact input, source trace, and observed result. Return `needs_validation` for a specific unresolved reachability, ABI, build, deployment, or runtime fact and state the bounded check needed.
+5. Return `confirmed` findings only with the source trace and either the exact input and observed result or a source proof; an effect that depends on runtime behavior needs the observed result. Return `needs_validation` for a specific unresolved reachability, ABI, build, deployment, or runtime fact and state the bounded check needed.

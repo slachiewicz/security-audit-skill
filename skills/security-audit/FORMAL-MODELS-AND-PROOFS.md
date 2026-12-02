@@ -29,7 +29,7 @@ Tool facts in this file were checked against Lean 4.36.0 and TLC 2.19 (tla2tools
 - Derive a model from the target's own code, tests, and issue history, and cite a repository location for every action and every guard. A model written from the textbook protocol checks the textbook. The places where an implementation deliberately deviates are where the textbook model is wrong.
 - Building, elaborating, or checking a target's formal artifact is target-controlled execution. A Lake configuration is a program, elaboration runs arbitrary code, and TLC runs operating-system commands and Java overrides when the specification's modules or the class path supply them. Apply the same sandbox as for any target build, and never let the tool resolve dependencies over the network.
 - Every property you rely on needs a non-vacuity result: one reachable state that exercises it, and one seeded defect that it detects.
-- Use `confirmed` only when a source-complete path and a bounded local replay on the implementation show the boundary result. Use `needs_validation` when the decisive fact is a deployment configuration, a proof you cannot re-check under the sandbox, or a replay you cannot run.
+- Use `confirmed` only when a source-complete path and a bounded local replay on the implementation show the boundary result. A model counterexample or an accepted proof is not a source proof; the source basis applies only when the result follows from the implementation's own source. Use `needs_validation` when the decisive fact is a deployment configuration, a proof you cannot re-check under the sandbox, or a replay you cannot run.
 ```
 
 ## Assurance-claim attack classes (subagent_type: `general`)

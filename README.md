@@ -15,7 +15,7 @@ The skill runs a structured audit in six phases:
 5. **Independent record verification** -- fresh agents verify final source claims. Material replacements receive another independent verifier.
 6. **Target-neutral reporting** -- derive `REPORT.md`, `FINDINGS-DETAIL.md`, and `NEEDS-VALIDATION.md` from the verified records and coverage ledger.
 
-The parent runs `audit-tool validate-ledger` after seeding the ledger and after every hand edit, and changes unit state afterward only through `audit-tool ledger`. It runs `audit-tool validate-findings` in Phase 4 and again after every Phase 5 replacement.
+The parent runs `audit-tool validate-ledger` after seeding the ledger and after every hand edit, and changes unit state afterward only through the `ledger` operations of `audit-tool`. It runs `audit-tool validate-findings` in Phase 4 and again after every Phase 5 replacement.
 
 The verdicts are distinct: `confirmed` has a complete source trace and either a bounded observed result or a source proof that leaves no runtime fact open, `needs_validation` has an exact unresolved fact and no severity, and `rejected` records a disproved candidate.
 
@@ -42,7 +42,7 @@ Multiple runs against the same repo are additive. The skill uses prior ledgers a
 | `FORMAL-MODELS-AND-PROOFS.md` | Hunting classes for security claims that rest on TLA+ models or Lean proofs, for jobs that build or check them, and rules for using a model or proof as bounded local evidence |
 | `VALIDATION-AND-REPORTING.md` | Phases 3–6 candidate validation, structured output, record verification, and reporting |
 | `report-schema.json` | JSON schema for all three `findings.json` verdicts |
-| `audit-tool/` | Go program, standard library only, with five commands and its tests. `validate-findings` checks `findings.json` against `report-schema.json`. `validate-ledger` checks `coverage-ledger.json`. `ledger` applies one legal transition (`assign`, `close`, `add-check`, `reopen`, `defer`) to a ledger unit. `scan-formal` is a read-only inventory of Lean, TLA+, and TLC files and the constructs that widen trust, prune the search, or run code at build time. `promote` copies allowlisted scratch files into retained artifacts: it never leaves the two held directories and rejects links, special files, changed files, and files over the byte limits. |
+| `audit-tool/` | Go program, standard library only, with five commands and its tests. `validate-findings` checks `findings.json` against `report-schema.json`. `validate-ledger` checks `coverage-ledger.json`. `ledger` applies one legal transition (`assign`, `close`, `add-check`, `reopen`, `defer`, `unassign`, `annotate`) to a ledger unit. `validate-findings` and `validate-ledger` take `-run-metadata <run-metadata.json>`, and in a `source-only` run reject local-basis evidence. `scan-formal` is a read-only inventory of Lean, TLA+, and TLC files and the constructs that widen trust, prune the search, or run code at build time. `promote` copies allowlisted scratch files into retained artifacts: it never leaves the two held directories and rejects links, special files, changed files, and files over the byte limits. |
 
 ## Installation
 

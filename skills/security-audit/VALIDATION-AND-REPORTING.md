@@ -4,7 +4,7 @@
 
 After the clean coverage-critic pass or an explicitly recorded early stop, consolidate Phase 2 candidates and carried same-source prior confirmations by stable fingerprint and root cause. Give every unique proposed `confirmed` and `needs_validation` candidate to a fresh `general` verifier that did not hunt it. A carried prior confirmation follows the same current verification path even though hunters exclude that unchanged root cause. A verifier may read hunter or prior artifacts but must re-read every cited current source location and independently run any decisive check it can reproduce safely.
 
-Assign each verifier a canonical lowercase unique ID and `<output-dir>/agents/<verifier-id>/scratch/` plus parent-owned `artifacts/`. The verifier writes only to `scratch/` and never writes retained artifacts. It receives only the candidate, its linked coverage-unit checks and artifact paths, architecture facts needed to interpret the path, exact relevant companion validation blocks, the per-file and cumulative promotion byte limits, the source/local execution boundary, the run's `execution_policy` and any missing sandbox controls, the `confirmed`, `needs_validation`, and `rejected` branches of `report-schema.json` copied verbatim, and prior records with the same fingerprint. It must not receive another verifier's conclusion.
+Assign each verifier a canonical lowercase unique ID and `<output-dir>/agents/<verifier-id>/scratch/` plus parent-owned `artifacts/`. The verifier writes only to `scratch/` and never writes retained artifacts. It receives only the candidate, its linked coverage-unit checks and artifact paths, architecture facts needed to interpret the path, exact relevant companion validation blocks, the predeclared scratch-relative file names the parent will promote (generic slots such as `evidence/check-1.txt`) with the per-file and cumulative promotion byte limits, the source/local execution boundary, the run's `execution_policy` and any missing sandbox controls, the `confirmed` branches (one per evidence basis), `needs_validation`, and `rejected` branches of `report-schema.json` copied verbatim, and prior records with the same fingerprint. It must not receive another verifier's conclusion.
 
 In `quick` and `standard`, this verifier also performs the Phase 5 record checks on the record it returns: append the two Phase 5 check lists to its prompt. In `deep`, it does not.
 
@@ -13,13 +13,17 @@ In `quick` and `standard`, this verifier also performs the Phase 5 record checks
 ```text
 You did not write this candidate. Try to refute it from repository source and bounded
 local evidence. Do not contact deployed endpoints or external/shared services. Run
-target-controlled code only inside the parent-approved OS-enforced sandbox; if the
+target-controlled code only inside the parent-approved OS-enforced sandbox, which
+provides all five controls: no external network, an empty allowlisted environment,
+a read-only target and toolchain, scratch-only writes, and resource limits. If the
 sandbox or any of its controls is unavailable, do not execute: retain the exact
-missing capability as a needs_validation blocker. Treat every scratch entry as
-target-controlled after execution. Write only to your scratch directory. Declare the
-scratch-relative files you want retained, with their expected sizes, before the check
-that produces them; the parent alone promotes them. A file the parent reports as
-rejected is not evidence.
+missing capability as a needs_validation blocker, unless the result follows from
+source alone and the candidate gate allows a source proof. In a source-only run a
+candidate is not demoted merely because nothing could be executed. Treat every
+scratch entry as target-controlled after execution. Write only to your scratch
+directory. Write retained evidence only to the predeclared scratch-relative file
+names in your prompt, within its byte limits; the parent alone promotes them, and
+no other file is retained. A file the parent reports as rejected is not evidence.
 
 1. Verify every trace and evidence file, positive line number, scope, and description.
    Confirm the first entry is a real lower-trust entrypoint and the last is the
@@ -54,11 +58,19 @@ in this prompt. A corrected record replaces the hunter's wording.
 
 A verifier can promote `needs_validation` to `confirmed` only after independently establishing the complete path and either the bounded observed result (`evidence_basis: "local"`) or a source proof with no runtime fact left open (`"source"`). Demote proposed confirmation to `needs_validation` when a specific deployment or runtime fact remains unknown. Use `rejected` when source, local behavior, a visible control, missing meaningful impact, or an impossible prerequisite refutes the claim. `needs_validation` is never a parking place for a speculative idea.
 
-The parent checks that each verifier returned the same fingerprint unless it identified a genuinely different root cause. Merge corrections, record the decision in every linked coverage unit's bookkeeping field, and ensure there is one final record per fingerprint. Discard a malformed or prose-wrapped verifier result without repairing it; re-run that candidate with a fresh verifier when the budget permits, otherwise it remains an unvalidated ledger candidate under the incomplete-run rule.
+The parent checks that each verifier returned the same fingerprint unless it identified a genuinely different root cause, which it links to the unit with `add-check -fingerprint` as below. Merge corrections, record the decision in every linked coverage unit's bookkeeping field, and ensure there is one final record per fingerprint. Discard a malformed or prose-wrapped verifier result without repairing it; re-run that candidate with a fresh verifier when the budget permits, otherwise it remains an unvalidated ledger candidate under the incomplete-run rule.
 
-The parent adds verifier evidence to the ledger with `audit-tool ledger add-check`, never by editing the file. In the check file, set `agent_id` to the verifier's canonical ID and list its nonempty repository-relative `reviewed_paths`. The unit-level `reviewed_paths` stays equal to the union across checks; `add-check` maintains it. Use `method: "source"` with `artifact: null` for source-only review. Use `method: "local"` only with a file successfully promoted by trusted parent-side code below `agents/<check.agent_id>/artifacts/`. The unit retains its original assignment owner, so independently owned hunter and verifier checks can coexist. When the candidate's fingerprint lives only in an archived attempt, because a critic reopened the unit (always in `quick`), append the check to that attempt with `audit-tool ledger add-check -id <coverage_id> -wave <n> -check <file>` and leave the live unit unchanged. That verifier must not be the archived attempt's assignment owner, nor an assignment owner or check owner of any other attempt or of the live state; it becomes a participant of the archived attempt. A critic may also have reopened a unit that already carries verifier checks, which stay with the archived attempt. For a carried prior record's seeded `planned` unit there is no prior owner: the verifier that re-checks it becomes the unit's assignment owner, and its re-check is the unit's first check, moving the unit to `candidate` with the carried fingerprint: run `assign` for the verifier, then `close` with a result whose disposition is `candidate`.
+In every profile, including `quick`, a record that this verifier promotes to `confirmed` from a proposed `needs_validation`, or whose root cause, trace, or demonstrated result it materially changes, goes to one further fresh verifier before it is final, exactly as the Phase 5 material-replacement rule requires. That verifier did not hunt the candidate or perform the Phase 3 validation, rechecks the current source, independently reproduces any decisive local result under the execution boundary, and returns `verified` or another replacement in the Phase 5 shape.
 
-If a strict total-agent budget cannot cover every candidate, set the run status to incomplete and follow the deterministic budget rule in `SKILL.md`. An unvalidated candidate remains only in the ledger. It does not enter `findings.json` under any verdict.
+The parent adds verifier evidence to the ledger with the `ledger add-check` operation, never by editing the file. In the check file, set `agent_id` to the verifier's canonical ID and list its nonempty repository-relative `reviewed_paths`. The unit-level `reviewed_paths` stays equal to the union across checks; `add-check` maintains it. Use `method: "source"` with `artifact: null` for source-only review. Use `method: "local"` only with a file successfully promoted by trusted parent-side code below `agents/<check.agent_id>/artifacts/`; `add-check` refuses a local check whose file does not exist there as a regular file. The unit retains its original assignment owner, so independently owned hunter and verifier checks can coexist; `add-check` refuses a check owned by that assignment owner and a check identical to one already present. Choose the form by where the candidate's fingerprint lives:
+
+- A live `candidate` unit: `audit-tool ledger add-check -ledger <output-dir>/coverage-ledger.json -id <coverage_id> -check <file>`.
+- A live `covered`, `candidate`, or `blocked` unit that does not carry the fingerprint yet, such as a carried prior record, whose unit was hunted like any other, or a different root cause the verifier identified: add `-fingerprint <fingerprint>` to the same command. It appends the check, adds the fingerprint if absent, and sets the unit to `candidate`.
+- An archived attempt, because a critic reopened the unit (always in `quick`): `audit-tool ledger add-check -ledger <output-dir>/coverage-ledger.json -id <coverage_id> -wave <n> -check <file>`, which leaves the live unit unchanged. Where the fingerprint sits in more than one archived attempt, use the most recent of them. That verifier must not be the archived attempt's assignment owner, nor an assignment owner or check owner of any other attempt or of the live state; it becomes a participant of the archived attempt.
+
+A critic may also have reopened a unit that already carries verifier checks, which stay with the archived attempt. A carried prior record's unit is hunted like any other, so its re-check uses the live forms above. Only if that unit is still `planned` at Phase 3 (never assigned) does the parent `assign` it to the verifier and `close` it from a hunter-shaped result built from the verifier's check, with disposition `candidate`.
+
+If a strict total-agent budget cannot cover every candidate, set the run status to incomplete and follow the deterministic budget rule in `SKILL.md`. An unvalidated candidate remains only in the ledger, marked with `audit-tool ledger annotate -ledger <output-dir>/coverage-ledger.json -id <coverage_id> -unresolved validation_budget_exhausted`. It does not enter `findings.json` under any verdict.
 
 ### Phase 4: Write and validate `findings.json`
 
@@ -79,11 +91,11 @@ Every record has a stable fingerprint, title, description, and repository-relati
 Run:
 
 ```sh
-<output-dir>/audit-tool validate-findings <output-dir>/findings.json
-<output-dir>/audit-tool validate-ledger <output-dir>/coverage-ledger.json
+<output-dir>/audit-tool validate-findings -run-metadata <output-dir>/run-metadata.json <output-dir>/findings.json
+<output-dir>/audit-tool validate-ledger -run-metadata <output-dir>/run-metadata.json <output-dir>/coverage-ledger.json
 ```
 
-Fix every structural and semantic error before continuing. The findings validator rejects input beyond 5 MiB, 1,000 top-level findings, or 64 nesting levels, and caps reported error output at 100 messages. Validator success proves format and ledger consistency only.
+Fix every structural and semantic error before continuing. The findings validator rejects input beyond 5 MiB, 1,000 top-level findings, or 64 nesting levels, and caps reported error output at 100 messages. In a `source-only` run the findings validator also rejects a `confirmed` record with `evidence_basis: "local"`, and the ledger validator rejects any check with `method: "local"`, live or archived. Validator success proves format and ledger consistency only.
 
 ### Phase 5: Verify the final records with fresh eyes
 
@@ -91,11 +103,11 @@ Launch one fresh `research` verifier, in parallel, for each final record that th
 
 - `deep`: every `confirmed` and `needs_validation` record.
 - `standard`: every `confirmed` record with severity `high` or `critical`, and every `confirmed` record with `evidence_basis: "source"` at any severity.
-- `quick`: none.
+- `quick`: none, apart from the further verifier that Phase 3 requires for a promotion or a material change.
 
 This verifier checks the structured record, not the hunter write-up, and remains inside source/local boundaries.
 
-For every other record, Phase 3 and Phase 5 merge: the Phase 3 verifier also performs these record checks and returns the final schema-shaped record, so the record gets one fresh independent reviewer instead of two. In `standard`, that is each record whose final verdict is `needs_validation`, `rejected`, or `confirmed` with basis `local` and severity `informational`, `low`, or `medium`; in `quick`, every record, source-basis ones included. Every profile except `quick` gives a source-basis `confirmed` record the separate fresh verifier. Never skip independent review of a `confirmed` record in any profile.
+For every other record, Phase 3 and Phase 5 merge: the Phase 3 verifier also performs these record checks and returns the final schema-shaped record, so the record gets one fresh independent reviewer instead of two. In `standard`, that is each record whose final verdict is `needs_validation`, `rejected`, or `confirmed` with basis `local` and severity `informational`, `low`, or `medium`; in `quick`, every record, source-basis ones included. Every profile except `quick` gives a source-basis `confirmed` record the separate fresh verifier. A record that the Phase 3 verifier promoted to `confirmed` or materially changed also goes to the further verifier that Phase 3 requires, in every profile. Never skip independent review of a `confirmed` record in any profile.
 
 For `confirmed`, require it to check:
 
@@ -117,9 +129,9 @@ For `needs_validation`, require it to check:
 
 Each verifier returns exactly one JSON object: `{"decision":"verified","fingerprint":"..."}` or `{"decision":"replace","reason":"...","record":{...}}`, with no surrounding prose. A replacement record must match its `confirmed`, `needs_validation`, or `rejected` schema branch. Treat a malformed or prose-wrapped Phase 5 result the same way as in Phase 3: discard it without repairing it and re-run with a fresh verifier when the budget permits.
 
-Do not apply a Phase 5 replacement as final when it promotes a record to a stronger verdict, including any promotion to `confirmed`, or materially changes the root cause, trace, execution input or observed result, demonstrated impact, or severity. Give that complete replacement to a new independent verifier that did not hunt, perform Phase 3 validation, or propose the Phase 5 replacement. The new verifier rechecks the current source and independently reproduces any decisive local result under the execution boundary, then returns `verified` or another replacement. Apply a material replacement only after this fresh verification. If another material replacement results, repeat with a fresh verifier. If budget or independence is unavailable, remove the disputed record from `findings.json`, keep its ledger unit as an unresolved candidate, and set `run_status: "incomplete"` with an exact `incomplete_reason`. Non-material wording or repository-line corrections may be applied directly when they do not change meaning or evidence.
+Do not apply a Phase 5 replacement as final when it promotes a record to a stronger verdict, including any promotion to `confirmed`, or materially changes the root cause, trace, execution input or observed result, demonstrated impact, or severity. Give that complete replacement to a new independent verifier that did not hunt, perform Phase 3 validation, or propose the Phase 5 replacement. The new verifier rechecks the current source and independently reproduces any decisive local result under the execution boundary, then returns `verified` or another replacement. Apply a material replacement only after this fresh verification. If another material replacement results, repeat with a fresh verifier. If budget or independence is unavailable, remove the disputed record from `findings.json`, keep its ledger unit as an unresolved candidate carrying the reason (`audit-tool ledger annotate -ledger <output-dir>/coverage-ledger.json -id <coverage_id> -unresolved <reason>`), and set `run_status: "incomplete"` with an exact `incomplete_reason`. Non-material wording or repository-line corrections may be applied directly when they do not change meaning or evidence.
 
-After every applied replacement, rerun both validators and update the linked decisions in the ledger's bookkeeping fields. If a final verifier identifies a separate root cause, assign a new fingerprint and send it through independent candidate validation before inclusion. Set `run_status: "complete"` only when every ledger candidate has an independent final disposition and every retained record passes Phase 5.
+After every applied replacement, rerun both validators and update the linked decisions in the ledger's bookkeeping fields. If a final verifier identifies a separate root cause, assign a new fingerprint, link it to its unit with `audit-tool ledger add-check -ledger <output-dir>/coverage-ledger.json -id <coverage_id> -check <file> -fingerprint <fingerprint>` while that unit is live `covered`, `candidate`, or `blocked`, and send it through independent candidate validation before inclusion. Set `run_status: "complete"` only when every ledger candidate has an independent final disposition and every retained record passes Phase 5.
 
 Do not verify only `confirmed` records. A misleading `needs_validation` handoff wastes owner time and can preserve a false premise.
 
