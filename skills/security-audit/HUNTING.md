@@ -17,10 +17,10 @@ Every hunter prompt contains these parts in this order:
 3. Assigned coverage IDs, subsystem, boundary, repository-relative starting paths, and each unit's assignment block map from `coverage-ledger.json`.
 4. The exact selected blocks, copied verbatim: each selected ordinary attack-class block from `ATTACK-CLASSES.md`, and from each selected companion its `Core discipline`, each chosen attack-class subsection, `Universal moves`, and `Validation rules`. Ordinary blocks are self-contained and carry no companion-style `Core discipline`, `Universal moves`, or `Validation rules` sections. Do not send block or companion names alone.
 5. Explicit excluded ordinary and companion blocks with a reason for each exclusion.
-6. The core hunting method below, followed by the promotion procedure block.
+6. The core hunting method below.
 7. The core validation rules below.
 8. Carried same-source prior confirmed exclusions, each limited to fingerprint, title, and root cause, plus peer-owned current coverage IDs that this hunter must not duplicate.
-9. The unique scratch/artifact paths, safe agent ID, predeclared promotion allowlist and byte limits, and the structured-result contract, including the Structured hunter result block below and the `confirmed` and `needs_validation` branches of `report-schema.json` copied verbatim.
+9. The unique scratch/artifact paths, safe agent ID, per-file and cumulative promotion byte limits, and the structured-result contract, including the Structured hunter result block below and the `confirmed` and `needs_validation` branches of `report-schema.json` copied verbatim.
 
 A prompt may select several companion blocks when the same path crosses several domains. Keep their constraints together. Scope is the hunter's coverage obligation, not permission to duplicate excluded work. If an unexpected different boundary appears, return it under `uncovered` so the parent creates a stable ledger unit and assigns it in the next wave.
 
@@ -68,73 +68,32 @@ Consolidate the same root cause, but establish each variant's conditions and imp
 independently. Do not investigate peer-owned units. Return a variant with no current
 coverage unit as `uncovered`.
 
-USE THE NARROWEST LOCAL CHECK THAT SETTLES THE CLAIM. Target-controlled builds,
+USE THE NARROWEST LOCAL CHECK THAT SETTLES THE CLAIM. Run target-controlled builds,
 tests, processes, browsers, emulators, fuzzers, proof and model checks of target files,
-and fixture processing may run only
-inside the parent-approved OS-enforced sandbox. It must disable external networking,
-start from an empty allowlisted environment, expose target and tools read-only, permit
-writes only to your scratch directory, and apply low CPU, memory, process, file-size,
-disk, and wall-clock limits. Isolated loopback is allowed only for a local fixture.
-If any control is unavailable, do not execute: return needs_validation with that exact
-blocker. Prefer an existing unit test, minimal function harness, dummy-tenant service
-call, small malformed fixture, deterministic race schedule, or locally rendered policy.
+and fixture processing only inside the parent-approved OS-enforced sandbox, with
+loopback only for a local fixture; if the sandbox or any of its controls is unavailable,
+do not execute: return needs_validation with that exact blocker. Prefer an existing
+unit test, minimal function harness, dummy-tenant service call, small malformed
+fixture, deterministic race schedule, or locally rendered policy.
 A model counterexample is a hypothesis until you replay it on the implementation.
-Do not install or fetch tools.
+Do not install or fetch tools. Toolchain caches (compiler, package, and build caches)
+are shared and read-only: never create your own copy of one in scratch. If a build
+must write to a cache, record the check as blocked so the parent can warm the cache.
 
 Record the exact input, command, limits, and minimum result. For the environment,
 record only allowlisted variable names and safe non-secret values needed to reproduce
 the check. Never capture the ambient environment, inherited variables, credentials,
-authentication state, or unrelated host paths. The target-controlled process writes
-only in scratch. After the sandbox and all its processes terminate, only trusted
-parent-side code may promote predeclared scratch-relative files, following the
-promotion procedure block included verbatim in this prompt. You and target code never
-write retained artifacts. If promotion is unavailable or fails for decisive evidence,
-return needs_validation with the exact promotion blocker.
+authentication state, or unrelated host paths. Write only to your scratch directory.
+Declare the scratch-relative files you want retained, with their expected sizes,
+before the check that produces them; the parent alone promotes them. A file the
+parent reports as rejected is not evidence: if it is decisive, return
+needs_validation with the exact promotion blocker.
 Never stress availability, invoke a live target, use a real credential, publish an
 artifact, or continue past the minimum observed effect.
 
 A deployment, browser, provider, broker, OS, proxy, package, secret, or identity fact
-outside source is not proof either way. If one such fact is decisive, return a
-needs_validation record with the exact missing observation and safe owner-observed check.
-```
-
-#### Promotion procedure — copy this promotion procedure verbatim into every hunter prompt
-
-```text
-Artifact promotion procedure (trusted parent-side code only):
-Reference only for you: the parent performs these steps; you never perform them.
-
-Before execution, the parent opens and retains trusted, non-inheritable directory
-descriptors for the agent's scratch/ and artifacts/ roots, and records an allowlist
-of expected scratch-relative artifact files plus explicit per-file and cumulative
-byte limits. Never pass those descriptors to the agent or sandbox. After the sandbox
-and all its processes terminate, trusted parent-side code promotes each allowlisted
-file separately:
-
-1. Validate the declared relative path: reject absolute, empty, `.`, `..`, or
-   symlinked components.
-2. Walk each parent component from the retained scratch-root descriptor with
-   no-follow directory-relative operations; never reopen by path.
-3. Open the leaf no-follow and nonblocking.
-4. Verify with `fstat` that it is a regular file with link count exactly one and
-   within the recorded per-file and cumulative byte limits.
-5. Enforce those limits again while reading from that descriptor.
-6. Copy exactly the verified size, repeat `fstat`, and reject a changed identity,
-   type, link count, or size.
-7. For the destination, walk every parent component from the retained
-   artifacts-root descriptor with no-follow directory-relative operations; require
-   each existing component to be a real directory, and create any missing directory
-   exclusively before reopening and verifying it no-follow.
-8. Create the leaf exclusively without following links, verify that the opened
-   destination is a regular file with link count exactly one, and copy from the
-   verified source descriptor without reopening either path.
-9. Use equivalent race-safe APIs on non-POSIX systems.
-10. Never recursively copy or glob scratch, extract an archive into artifacts, or
-    open or promote a symlink, FIFO, socket, device, directory, hard-linked file,
-    changing file, or file that exceeds its bound.
-11. If any check is unavailable, cannot be enforced, or fails, discard the scratch
-    entry; if it is decisive evidence, retain `needs_validation` with the exact
-    promotion blocker.
+outside source is not proof either way. If one such fact is decisive, the
+needs_validation record names the safe owner-observed check.
 ```
 
 #### Core validation rules — include in every hunter prompt
@@ -165,7 +124,7 @@ Local execution is for confirmation, not impact expansion:
 - **Allowed only in the required OS sandbox:** offline builds with present dependencies; isolated-loopback processes using dummy state; unit and integration tests; small fixture processing; sanitizers; bounded fuzz/regression tests; deterministic concurrency checks; model checks and proof checks with an installed tool, under the validation rules of `FORMAL-MODELS-AND-PROOFS.md`; local browser/emulator tests with dummy accounts; rendered manifests and policy evaluation with dummy identities; mocked external or paid calls.
 - **Disallowed:** live or deployed traffic; requests to services not started for this isolated check; network dependency installation; real accounts or credentials; production data; shared queues, cloud resources, runners, registries, signing or release services; publishing; stress, saturation, or cost generation; any work after the minimum dummy-data boundary result.
 
-The sandbox starts with an empty environment, gives target code no external network or host writable path, and enforces explicit low resource and time limits for every check, not only checks expected to be expensive. Scratch output remains target-controlled after exit. Promote it only with the no-follow, path-confined, regular-file, bounded-size host procedure in `SKILL.md`. Missing any sandbox or promotion capability does not erase a source-grounded candidate; represent the exact blocker in `needs_validation`.
+The sandbox starts with an empty environment, gives target code no external network or host writable path, and enforces explicit low resource and time limits for every check, not only checks expected to be expensive. Scratch output remains target-controlled after exit. Promote it only with `audit-tool promote`, as `SKILL.md` describes. Missing any sandbox or promotion capability does not erase a source-grounded candidate; represent the exact blocker in `needs_validation`.
 
 ## Structured hunter result
 

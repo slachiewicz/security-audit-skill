@@ -6,6 +6,8 @@ The parent initializes `run-metadata.json`, applies the strict pre-reconnaissanc
 
 Launch several `research` agents in parallel. They return structured facts to the parent and do not write files.
 
+When the target is small enough for the parent to read the relevant source itself (as a guide, under about 20,000 lines in scope, or a scoped run), the parent may answer the four prompts below itself in one pass instead of delegating. It still produces the same outputs: `architecture.md`, the seeded ledger, and the sandbox and promotion capability answers of Agent 1d items 6 and 7. Record `reconnaissance: "parent"` in `run-metadata.json` in that case, and `reconnaissance: "delegated"` otherwise.
+
 **Agent 1a: Product, stack, and local operation**
 
 ```text
