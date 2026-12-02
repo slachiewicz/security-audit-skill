@@ -1,0 +1,527 @@
+package ledger
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+)
+
+// fixture is one input for the validator CLI. exit is the expected status;
+// stderr must contain every string in want and none in avoid.
+type fixture struct {
+	name  string
+	data  []byte
+	exit  int
+	want  []string
+	avoid []string
+}
+
+func ok(name string, data []byte) fixture { return fixture{name: name, data: data} }
+
+func bad(name string, data []byte, want ...string) fixture {
+	return fixture{name: name, data: data, exit: 1, want: want}
+}
+
+const controlPayload = "\u001b\u0007\u0085\u202e"
+
+func covered(over M) M {
+	base := M{"status": "covered", "agent_id": "hunter-1", "reviewed_paths": A{"src/router.ts"}, "local_checks": A{sourceCheck("hunter-1")}}
+	for k, v := range over {
+		base[k] = v
+	}
+	return unit(base)
+}
+
+func nested(depth int, leaf string) []byte {
+	return []byte(strings.Repeat("[", depth) + leaf + strings.Repeat("]", depth))
+}
+
+// corpus ports the fixtures of validate-coverage-ledger.test.cjs. The
+// differential test feeds the same files to the Node validator.
+func corpus() []fixture {
+	var fs []fixture
+	add := func(f ...fixture) { fs = append(fs, f...) }
+
+	add(ok("empty ledger", []byte("[]")))
+	add(ok("planned unit", ledgerOf(unit(nil))))
+	add(bad("missing attempts", ledgerOf(unit(M{"attempts": deleted})), `missing required field "attempts"`))
+	add(ok("covered unit", ledgerOf(covered(nil))))
+	add(ok("pretty printed", append(marshalIndent(mustParse(ledgerOf(unit(nil)))), '\n')))
+
+	add(ok("structural characters in strings", ledgerOf(unit(M{
+		"surface": "Route \\ slash [list] {object}, colon: quoted \"value\"",
+		"excluded_blocks": A{M{
+			"block":  "COMPANION.md#Literal [brackets] {braces}",
+			"reason": "The text contains a backslash \\ before an escaped \"quote\".",
+		}},
+	}))))
+
+	// Preflight limits.
+	add(bad("depth 64 reaches validation", nested(64, "0"), "$[0]: expected object"))
+	add(bad("depth 65", nested(65, "0"), "exceeds nesting depth limit 64"))
+	add(bad("20000 nested", nested(20000, "0"), "exceeds nesting depth limit 64"))
+	add(bad("2M open", []byte(strings.Repeat("[", 2000000)), "exceeds nesting depth limit 64"))
+	add(bad("2M nested", nested(2000000, "0"), "exceeds nesting depth limit 64"))
+	add(bad("too many units", []byte("["+strings.Repeat("null,", 10000)+"null]"), "exceeds 10000 top-level unit limit"))
+	add(bad("too many items", []byte("[["+strings.Repeat("null,", 1000)+"null]]"), "exceeds 1000 item array limit"))
+	var fields []string
+	for i := 0; i <= 1000; i++ {
+		fields = append(fields, fmt.Sprintf(`"field%d":null`, i))
+	}
+	add(bad("too many fields", []byte("[{"+strings.Join(fields, ",")+"}]"), "exceeds 1000 field object limit"))
+	full := "[" + strings.Repeat("null,", 999) + "null]"
+	arrays := make([]string, 500000/1001+1)
+	for i := range arrays {
+		arrays[i] = full
+	}
+	add(bad("too many values", []byte("["+strings.Join(arrays, ",")+"]"), "exceeds 500000 total value limit"))
+	add(bad("truncated", []byte("["), "truncated JSON structure"))
+	add(bad("unterminated string", []byte(`["unterminated`), "unterminated JSON string"))
+	add(bad("mismatched containers", []byte(`[{"field":1]`), "mismatched JSON containers"))
+	add(bad("no value", []byte("   "), "has no JSON value"))
+	add(bad("two roots", []byte("[] []"), "malformed JSON structure"))
+	add(bad("missing colon", []byte(`[{"a" 1}]`), "malformed JSON object structure"))
+	add(bad("comma at start", []byte(`[,1]`), "malformed JSON collection structure"))
+	add(bad("syntax error after preflight", []byte(`[tru]`), "invalid JSON syntax"))
+	add(bad("leading zero", []byte(`[01]`), "invalid JSON syntax"))
+	add(bad("trailing comma", []byte(`[null,]`), "malformed JSON array structure"))
+	add(bad("bom", append([]byte("\xef\xbb\xbf"), []byte("[]")...), "malformed JSON structure"))
+	add(bad("control characters", append(append([]byte("["), controlPayload...), ']'), "Failed to parse coverage ledger: invalid JSON syntax\n"))
+	add(bad("not an array", []byte(`{"units": []}`), "$: expected a top-level array"))
+	add(bad("10000 nulls capped", []byte("["+strings.Repeat("null,", 9999)+"null]"), "output capped at 100", "$[0]: expected object"))
+
+	// Identity.
+	add(bad("noncanonical id", ledgerOf(unit(M{"coverage_id": "display-label-slug"})), "expected canonical ID"))
+	add(bad("duplicate id", ledgerOf(unit(nil), unit(nil)), "duplicate coverage ID"))
+	add(bad("identity collision", ledgerOf(unit(nil), unit(M{"surface": "Delete-user route"})), "canonical identity collision"))
+	add(bad("canonical_refs missing fields", ledgerOf(unit(M{"canonical_refs": M{}})), "missing required field"))
+	aliasRefs := defaultRefs()
+	aliasRefs["surface"] = "src/alias.ts#updateUser"
+	first, alias := unit(nil), unit(M{"canonical_refs": aliasRefs})
+	if first["coverage_id"].(string) > alias["coverage_id"].(string) {
+		first, alias = alias, first
+	}
+	add(bad("alias for one tuple", ledgerOf(first, alias), "semantic tuple already uses coverage ID"))
+	zzz := defaultRefs()
+	zzz["surface"] = "zzz"
+	add(bad("unsorted", ledgerOf(unit(M{"canonical_refs": zzz}), unit(nil)), "sorted lexicographically"))
+	add(bad("unsorted astral vs bmp", ledgerOf(
+		unit(M{"coverage_id": "\uFF5E", "canonical_refs": M{}}),
+		unit(M{"coverage_id": "\U0001F600", "canonical_refs": M{}}),
+	), "sorted lexicographically"))
+	nfd := defaultRefs()
+	nfd["surface"] = "e\u0301"
+	add(bad("non NFC ref", ledgerOf(unit(M{"canonical_refs": nfd})), "invalid canonical reference"))
+	for _, ref := range []string{"bad\u0000ref", "hidden\u200bref", " padded", "ok\u00e9", "\u1100\u1161\u11a8", "\uac01", "\u212b", "a\u0323\u0307", "a\u0307\u0323", "\u0344"} {
+		r := defaultRefs()
+		r["surface"] = ref
+		add(fixture{name: "ref " + ref, data: ledgerOf(unit(M{"canonical_refs": r})), exit: -1})
+	}
+	lifecycle := defaultRefs()
+	lifecycle["lifecycle"] = "retry"
+	add(fixture{name: "lifecycle mismatch", data: ledgerOf(unit(M{"canonical_refs": lifecycle})), exit: 1, want: []string{"lifecycle and canonical_refs.lifecycle must appear together"}})
+	extra := defaultRefs()
+	extra["extra"] = "x"
+	add(bad("unexpected ref field", ledgerOf(unit(M{"canonical_refs": extra})), "contains unexpected fields"))
+
+	// Block maps.
+	add(bad("block selected and excluded", ledgerOf(unit(M{
+		"selected_companion_blocks": A{"AI-AND-LLM.md#Tool calls"},
+		"excluded_blocks":           A{M{"block": "AI-AND-LLM.md#Tool calls", "reason": "Claimed irrelevant."}},
+	})), "also selected"))
+	add(bad("excluded without reason", ledgerOf(unit(M{"excluded_blocks": A{M{"block": "AI-AND-LLM.md#Tool calls", "reason": ""}}})), "reason"))
+	add(bad("null selected and excluded", ledgerOf(unit(M{
+		"selected_companion_blocks": A{nil},
+		"excluded_blocks":           A{M{"block": nil, "reason": "x"}},
+	})), "also selected"))
+
+	// Owned artifacts and checks.
+	add(ok("local check", ledgerOf(covered(M{"local_checks": A{localCheck("hunter-1")}}))))
+	add(ok("independent verifier", ledgerOf(covered(M{
+		"reviewed_paths": A{"src/router.ts", "src/authz.ts"},
+		"local_checks":   A{sourceCheck("hunter-1"), localCheck("verifier-1", M{"reviewed_paths": A{"src/authz.ts"}})},
+	}))))
+	add(bad("path without check owner", ledgerOf(covered(M{"reviewed_paths": A{"src/router.ts", "src/authz.ts"}})), "has no check owner"))
+	add(bad("owned path absent from aggregate", ledgerOf(covered(M{"local_checks": A{sourceCheck("hunter-1", M{"reviewed_paths": A{"src/router.ts", "src/authz.ts"}})}})), "is absent from aggregate reviewed_paths"))
+	for i, c := range []struct {
+		agent    any
+		artifact any
+	}{
+		{nil, "agents/hunter-1/artifacts/result.txt"},
+		{"hunter-1", nil},
+		{"hunter-1", "result.txt"},
+		{"hunter-1", "agents/hunter-2/artifacts/result.txt"},
+		{"../hunter", "agents/../hunter/artifacts/result.txt"},
+		{"hunter-1", "agents/hunter-1/artifacts/"},
+	} {
+		check := localCheck("hunter-1", M{"agent_id": c.agent, "artifact": c.artifact})
+		add(fixture{name: fmt.Sprintf("bad local check %d", i), data: ledgerOf(covered(M{"local_checks": A{check}})), exit: 1})
+	}
+	add(bad("blocked without owner", ledgerOf(unit(M{
+		"status": "blocked", "reviewed_paths": A{"src/router.ts"}, "local_checks": A{sourceCheck("hunter-1")},
+		"unresolved": A{"The boundary behavior is not source-visible."},
+	})), `unit with status "blocked" requires a canonical lowercase agent ID`))
+	add(bad("source check with artifact", ledgerOf(covered(M{"local_checks": A{sourceCheck("hunter-1", M{"artifact": "agents/hunter-1/artifacts/source.txt"})}})), "source-only check must use null"))
+	add(bad("bad method", ledgerOf(covered(M{"local_checks": A{sourceCheck("hunter-1", M{"method": "remote", "artifact": "a b/.."})}})), `.method: expected "source" or "local"`, "expected null or a safe output-relative path"))
+	add(bad("check not object", ledgerOf(covered(M{"local_checks": A{"x"}})), "expected object"))
+	add(bad("check missing fields", ledgerOf(covered(M{"local_checks": A{M{}}})), `missing required field "invariant"`))
+
+	// Agent IDs.
+	add(bad("uppercase owner", ledgerOf(unit(M{"status": "in_progress", "agent_id": "Hunter-1"})), "canonical lowercase agent ID"))
+	for _, id := range []string{"con", "com1", "lpt9", "a.b", "hunter-1."} {
+		add(bad("agent "+id, ledgerOf(unit(M{"status": "in_progress", "agent_id": id})), "safe agent ID"))
+	}
+
+	// State evidence.
+	add(bad("in_progress without owner", ledgerOf(unit(M{"status": "in_progress"})), `unit with status "in_progress" requires`))
+	add(bad("blocked unresolved", ledgerOf(unit(M{"status": "blocked"})), "unresolved"))
+	add(bad("candidate paths", ledgerOf(unit(M{"status": "candidate"})), "reviewed_paths"))
+	add(ok("in_progress owner", ledgerOf(unit(M{"status": "in_progress", "agent_id": "hunter-1"}))))
+	add(bad("in_progress with evidence", ledgerOf(unit(M{
+		"status": "in_progress", "agent_id": "hunter-1", "reviewed_paths": A{"src/router.ts"}, "local_checks": A{sourceCheck("hunter-1")},
+	})), "must keep this array empty"))
+	add(bad("assigned planned", ledgerOf(unit(M{"agent_id": "hunter-1", "reviewed_paths": A{"src/router.ts"}, "local_checks": A{sourceCheck("hunter-1")}})), "planned unit must be unassigned"))
+	candidate := covered(M{
+		"status":              "candidate",
+		"local_checks":        A{sourceCheck("hunter-1", M{"invariant": "Ownership is required.", "result": "No check exists."})},
+		"result_fingerprints": A{"src-router-missing-owner-check"},
+		"unresolved":          A{"validation_budget_exhausted"},
+	})
+	add(ok("candidate", ledgerOf(candidate)))
+	add(bad("candidate bad fingerprint", ledgerOf(covered(M{"status": "candidate", "result_fingerprints": A{"not stable"}})), "invalid fingerprint"))
+	add(bad("candidate duplicate fingerprint", ledgerOf(covered(M{"status": "candidate", "result_fingerprints": A{"a", "a"}})), "duplicate entry"))
+	blocked := covered(M{"status": "blocked", "unresolved": A{"The deployed policy is unavailable."}})
+	add(ok("blocked", ledgerOf(blocked)))
+	add(bad("blocked fingerprint", ledgerOf(covered(M{"status": "blocked", "unresolved": A{"x"}, "result_fingerprints": A{"forbidden-fingerprint"}})), "result_fingerprints"))
+	for _, s := range []string{"not_applicable", "out_of_scope", "deferred"} {
+		add(ok(s, ledgerOf(unit(M{"status": s, "unresolved": A{"Reason recorded."}}))))
+		add(bad(s+" invalid", ledgerOf(unit(M{
+			"status": s, "agent_id": "hunter-1", "reviewed_paths": A{"src/router.ts"}, "local_checks": A{sourceCheck("hunter-1")},
+			"result_fingerprints": A{"forbidden-fingerprint"}, "unresolved": A{"Reason recorded."},
+		})), "must be unassigned", "reviewed_paths", "result_fingerprints"))
+	}
+	add(bad("covered fingerprint", ledgerOf(covered(M{"result_fingerprints": A{"forbidden-fingerprint"}})), "result_fingerprints"))
+	add(bad("covered unresolved", ledgerOf(covered(M{"unresolved": A{"Unexpected unresolved claim."}})), "unresolved"))
+	add(bad("bad status", ledgerOf(unit(M{"status": "invalid-" + controlPayload, "result_fingerprints": A{"force-state-error"}})), `$[0].status`, `\u001b`, `\u0007`, `\u0085`, `\u202e`))
+	add(bad("status types", ledgerOf(unit(M{"status": 12345678901234567890.0, "prior_status": true, "wave": 1e21, "agent_id": 1.5})), "invalid value 12345678901234567000", "invalid value true", "safe agent ID"))
+	add(bad("status object", ledgerOf(unit(M{"status": M{}, "prior_status": A{}, "wave": 0.5})), `"<object>"`, `"<array>"`, "wave: expected a positive integer"))
+	add(bad("status missing", ledgerOf(unit(M{"status": deleted, "wave": deleted})), `"<undefined>"`))
+	add(bad("huge number", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1e400`, 1)), "wave: expected a positive integer"))
+	add(ok("float wave", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1.0`, 1))))
+	add(ok("exponent wave", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1e0`, 1))))
+	add(ok("duplicate key last wins", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":0,"wave":1`, 1))))
+	add(bad("duplicate key last loses", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1,"wave":0`, 1)), "wave: expected a positive integer"))
+	add(ok("proto key", []byte(strings.Replace(string(ledgerOf(unit(nil))), `"wave":1`, `"wave":1,"__proto__":{"status":"x"}`, 1))))
+	add(bad("integer keys in object", []byte(`[{"2":0,"1":0,"b":0}]`), "missing required field"))
+
+	// Reassignment.
+	add(ok("reassigned", ledgerOf(unit(M{"attempts": A{archivedAttempt()}, "wave": 2, "status": "in_progress", "agent_id": "hunter-2"}))))
+	add(ok("reassigned final closure", ledgerOf(unit(M{
+		"attempts": A{archivedAttempt()}, "wave": 2, "status": "covered", "agent_id": "hunter-2",
+		"reviewed_paths": A{"src/authz.ts"}, "local_checks": A{sourceCheck("hunter-2", M{"reviewed_paths": A{"src/authz.ts"}})},
+	}))))
+	add(ok("candidate provenance deferred", ledgerOf(unit(M{
+		"attempts": A{archivedAttempt(M{"status": "candidate", "result_fingerprints": A{"src-router-missing-owner-check"}, "unresolved": A{"validation_budget_exhausted"}})},
+		"wave":     2, "status": "deferred", "unresolved": A{"quick_profile_final_critic"},
+	}))))
+	add(bad("owner reuse", ledgerOf(unit(M{"attempts": A{archivedAttempt()}, "wave": 2, "status": "in_progress", "agent_id": "hunter-1"})), "current assignment owner must be fresh"))
+	add(bad("evidence mixing", ledgerOf(unit(M{
+		"attempts": A{archivedAttempt(M{"local_checks": A{localCheck("hunter-1")}})}, "wave": 2, "status": "covered", "agent_id": "hunter-2",
+		"reviewed_paths": A{"src/router.ts"}, "local_checks": A{localCheck("hunter-1")},
+	})), "prior assignment owner evidence must remain", "artifact from an archived attempt cannot be reused"))
+	add(bad("history mixing", ledgerOf(unit(M{
+		"attempts": A{
+			archivedAttempt(M{"local_checks": A{localCheck("hunter-1")}}),
+			archivedAttempt(M{"wave": 2, "agent_id": "hunter-2", "local_checks": A{localCheck("hunter-1")}}),
+		},
+		"wave": 3, "status": "in_progress", "agent_id": "hunter-3",
+	})), "prior assignment owner evidence must remain in its earlier attempt", "artifact from an earlier attempt cannot be reused"))
+	add(bad("unordered attempts", ledgerOf(unit(M{
+		"attempts": A{archivedAttempt(), archivedAttempt(M{"wave": 1, "agent_id": "hunter-2", "local_checks": A{sourceCheck("hunter-2")}})},
+		"wave":     3, "status": "in_progress", "agent_id": "hunter-3",
+	})), "strictly increasing"))
+	add(bad("attempt wave not before current", ledgerOf(unit(M{"attempts": A{archivedAttempt(M{"wave": 5})}, "wave": 2, "status": "in_progress", "agent_id": "hunter-2"})), "must precede current wave 2"))
+	add(bad("attempt shapes", ledgerOf(unit(M{"attempts": A{"x", M{}, archivedAttempt(M{"status": "planned", "agent_id": "Bad", "reassignment_reason": ""})}, "wave": 9})), "expected object", "missing required field", "archived attempt requires a canonical lowercase agent ID", "reassignment_reason: invalid text", `.status: expected "covered"`))
+	verified := archivedAttempt(M{
+		"status": "candidate", "local_checks": A{sourceCheck("hunter-1"), sourceCheck("verifier-1")},
+		"result_fingerprints": A{"src-router-missing-owner-check"}, "unresolved": A{},
+	})
+	add(bad("verifier returns as owner", ledgerOf(unit(M{"attempts": A{verified}, "wave": 2, "status": "in_progress", "agent_id": "verifier-1"})), "check owner from an archived attempt cannot own the current assignment"))
+	add(bad("verifier returns in live checks", ledgerOf(unit(M{
+		"attempts": A{verified}, "wave": 2, "status": "covered", "agent_id": "hunter-2",
+		"reviewed_paths": A{"src/router.ts"}, "local_checks": A{sourceCheck("hunter-2"), sourceCheck("verifier-1")},
+	})), "check owner from an archived attempt cannot add evidence to the live state"))
+	add(bad("verifier returns in history", ledgerOf(unit(M{
+		"attempts": A{
+			verified,
+			archivedAttempt(M{"wave": 2, "agent_id": "verifier-1", "local_checks": A{sourceCheck("hunter-2")}}),
+			archivedAttempt(M{"wave": 3, "agent_id": "hunter-3", "local_checks": A{sourceCheck("hunter-3"), sourceCheck("hunter-2")}}),
+		},
+		"wave": 4, "status": "in_progress", "agent_id": "hunter-4",
+	})), "check owner from an earlier attempt cannot own a later attempt", "check owner from an earlier attempt cannot add evidence to a later attempt"))
+
+	// Paths and prose.
+	paths := []string{
+		"/etc/passwd", "../src/file.js", "src/../file.js", "src/con.txt", "src/PRN", "src/AUX.c", "src/NUL",
+		"src/CLOCK$.txt", "src/conin$.txt", "src/conout$", "src/COM1.log", "src/lpt9", "src/COM\u00b9.log",
+		"src/lpt\u00b3", "src/file.js.", "C:/src/file.js", "src/file\n.js", "src/file\u0085.js",
+		"src/file\u2028.js", "src/file\u200b.js", "src/file\u034f.js", "src/file\ufe0f.js", "src/cloc\u212A$",
+		"src/ConIn$", "~/x", "src//x", "src/./x", "a\\b", "src/x ", " src/x",
+	}
+	for _, p := range paths {
+		add(bad("unsafe path "+p, ledgerOf(unit(M{"starting_paths": A{p}})), "repository-relative path"))
+	}
+	for _, p := range []string{"src/handler.js", "src/caf\u00e9/handler.js", "src/com0.txt", "src/com0", "src/com10", "src/comx", "src/cons", "src/İ", "src/conİn$", "src/\u017Fconin$"} {
+		add(ok("safe path "+p, ledgerOf(unit(M{"starting_paths": A{p}}))))
+	}
+	add(bad("empty starting paths", ledgerOf(unit(M{"starting_paths": A{}})), "must not be empty"))
+	add(bad("duplicate path", ledgerOf(unit(M{"starting_paths": A{"a", "a"}})), "duplicate entry"))
+	for i, invisible := range []string{"\u200b", "\u034f", "\ufe0f", "SURR", " ", "\u00a0", "\u0085", "\ufeff", "\u3164"} {
+		surface := ledgerOf(unit(M{"surface": invisible}))
+		reason := ledgerOf(unit(M{"excluded_blocks": A{M{"block": "ATTACK-CLASSES.md#Access control", "reason": invisible}}}))
+		if invisible == "SURR" {
+			surface = bytes.ReplaceAll(surface, []byte(`"SURR"`), []byte(`"\ud800"`))
+			reason = bytes.ReplaceAll(reason, []byte(`"SURR"`), []byte(`"\ud800"`))
+		}
+		add(bad(fmt.Sprintf("invisible surface %d", i), surface, "surface"))
+		add(bad(fmt.Sprintf("invisible reason %d", i), reason, "reason"))
+	}
+	add(ok("pair surrogate", bytes.ReplaceAll(ledgerOf(unit(M{"surface": "SURR"})), []byte(`"SURR"`), []byte(`"\ud83d\ude00"`))))
+	add(bad("lone high then text", bytes.ReplaceAll(ledgerOf(unit(M{"surface": "SURR"})), []byte(`"SURR"`), []byte(`"\ud83dx"`)), "surface"))
+	add(bad("lone low", bytes.ReplaceAll(ledgerOf(unit(M{"status": "SURR"})), []byte(`"SURR"`), []byte(`"a\ude00b"`)), `invalid value "a\ude00b"`))
+	add(bad("lone surrogates in path quote", bytes.ReplaceAll(ledgerOf(unit(M{"status": "in_progress", "agent_id": "a", "reviewed_paths": A{"SURR"}})), []byte(`"SURR"`), []byte(`"src/\ud800.js"`)), "reviewed_paths"))
+	add(bad("long status clipped", ledgerOf(unit(M{"status": strings.Repeat("x", 300)})), "invalid value"))
+	add(bad("long astral status clipped", ledgerOf(unit(M{"status": strings.Repeat("\U0001F600", 200)})), "invalid value"))
+	add(bad("odd clip", ledgerOf(unit(M{"status": "\U0001F600" + strings.Repeat("y", 254) + "\U0001F600"})), "invalid value"))
+	add(bad("quotes and tabs in status", ledgerOf(unit(M{"status": "a\"b\\c\td\ne\x7f\u2028\U000E0001\u00ad"})), "invalid value"))
+	add(bad("noncanonical ordinary block", ledgerOf(unit(M{"ordinary_attack_class_block": ""})), "expected null or non-empty text"))
+	add(bad("bad lifecycle", ledgerOf(unit(M{"lifecycle": ""})), ".lifecycle: invalid text"))
+	add(bad("non-object unit", []byte(`[1]`), "$[0]: expected object"))
+	add(bad("oversized collection", ledgerOf(unit(M{"extra": make(A, 1001)})), "exceeds 1000 item array limit"))
+	add(bad("attempts too many", ledgerOf(unit(M{"attempts": make(A, 1001)})), "exceeds 1000 item array limit"))
+	add(bad("long text", ledgerOf(unit(M{"surface": strings.Repeat("x", 4097)})), "surface: invalid text"))
+	add(ok("max text", ledgerOf(unit(M{"surface": strings.Repeat("x", 4096)}))))
+	add(ok("astral max text", ledgerOf(unit(M{"surface": strings.Repeat("\U0001F600", 2048)}))))
+	add(bad("astral too long", ledgerOf(unit(M{"surface": strings.Repeat("\U0001F600", 2049)})), "surface: invalid text"))
+
+	multibyte := M{
+		"surface":      strings.Repeat("\u6f22", 1024),
+		"boundary":     strings.Repeat("\u00e9", 1024),
+		"subsystem":    "packages/api",
+		"attack_class": strings.Repeat("\u6f22", 1023) + "\u00e9",
+	}
+	add(ok("multibyte canonical id", ledgerOf(unit(M{"canonical_refs": multibyte}))))
+	tooLong := M{"surface": strings.Repeat("a", 1025), "boundary": "b", "subsystem": "c", "attack_class": "d"}
+	add(bad("ref too long", ledgerOf(unit(M{"canonical_refs": tooLong})), "invalid canonical reference"))
+
+	var many []M
+	for i := 0; i < 120; i++ {
+		many = append(many, unit(M{"status": "bogus"}))
+	}
+	add(bad("error cap", ledgerOf(many...), "output capped at 100"))
+	return fs
+}
+
+func mustParse(b []byte) any {
+	v, err := parseJSON(string(b))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
+func TestPortedCases(t *testing.T) {
+	for _, f := range corpus() {
+		t.Run(f.name, func(t *testing.T) {
+			code, stdout, stderr := runValidateBytes(t, f.data)
+			if f.exit >= 0 && code != f.exit {
+				t.Fatalf("exit %d, want %d\nstdout: %s\nstderr: %.2000s", code, f.exit, stdout, stderr)
+			}
+			if code == 0 && !strings.HasPrefix(stdout, "PASS: ") {
+				t.Fatalf("stdout %q", stdout)
+			}
+			if code == 0 && stderr != "" {
+				t.Fatalf("stderr on success: %q", stderr)
+			}
+			for _, w := range f.want {
+				if !strings.Contains(stderr, w) {
+					t.Errorf("stderr lacks %q:\n%.2000s", w, stderr)
+				}
+			}
+			for _, b := range []string{"\x1b", "\x07", "\u0085", "\u202e"} {
+				if strings.Contains(stderr, b) {
+					t.Errorf("stderr holds raw control %q", b)
+				}
+			}
+		})
+	}
+}
+
+func TestCleanRunOutput(t *testing.T) {
+	code, stdout, stderr := runValidateBytes(t, ledgerOf(unit(nil)))
+	if code != 0 || stdout != "PASS: 1 coverage units valid\n" || stderr != "" {
+		t.Fatalf("got %d %q %q", code, stdout, stderr)
+	}
+	code, _, stderr = runValidateBytes(t, []byte(`[`+string(controlPayload)+`]`))
+	if code != 1 || stderr != "Failed to parse coverage ledger: invalid JSON syntax\n" {
+		t.Fatalf("got %d %q", code, stderr)
+	}
+}
+
+func TestUsage(t *testing.T) {
+	var out, errb bytes.Buffer
+	if code := Run("validate-ledger", nil, nil, &out, &errb); code != 1 || !strings.Contains(errb.String(), "Usage:") {
+		t.Fatalf("got %d %q", code, errb.String())
+	}
+	if code := Run("bogus", nil, nil, &out, &errb); code != 2 {
+		t.Fatalf("got %d", code)
+	}
+}
+
+func TestInputHandling(t *testing.T) {
+	dir := t.TempDir()
+	t.Run("missing file reflects no path", func(t *testing.T) {
+		code, _, stderr := runValidateFile(filepath.Join(dir, "missing-"+controlPayload+".json"))
+		if code != 1 || stderr != "Failed to read coverage ledger: input could not be opened or read safely\n" {
+			t.Fatalf("got %d %q", code, stderr)
+		}
+	})
+	t.Run("directory", func(t *testing.T) {
+		code, _, stderr := runValidateFile(dir)
+		if code != 1 || !strings.Contains(stderr, "input must be a regular file") {
+			t.Fatalf("got %d %q", code, stderr)
+		}
+	})
+	t.Run("invalid UTF-8", func(t *testing.T) {
+		data := bytes.Replace(ledgerOf(unit(nil)), []byte("Update-user route"), []byte("Update\x80"), 1)
+		code, _, stderr := runValidateBytes(t, data)
+		if code != 1 || !strings.Contains(stderr, "input is not valid UTF-8") {
+			t.Fatalf("got %d %q", code, stderr)
+		}
+	})
+	t.Run("oversized", func(t *testing.T) {
+		data := append([]byte("["), bytes.Repeat([]byte(" "), maxInputBytes)...)
+		code, _, stderr := runValidateBytes(t, data)
+		if code != 1 || !strings.Contains(stderr, "input exceeds 5242880 byte limit") {
+			t.Fatalf("got %d %.200q", code, stderr)
+		}
+	})
+	t.Run("exactly at the limit", func(t *testing.T) {
+		data := append([]byte("[]"), bytes.Repeat([]byte(" "), maxInputBytes-2)...)
+		code, stdout, _ := runValidateBytes(t, data)
+		if code != 0 || !strings.HasPrefix(stdout, "PASS") {
+			t.Fatalf("got %d %q", code, stdout)
+		}
+	})
+	if runtime.GOOS == "windows" {
+		return
+	}
+	t.Run("symlink", func(t *testing.T) {
+		target := filepath.Join(dir, "target.json")
+		link := filepath.Join(dir, "link.json")
+		if err := os.WriteFile(target, ledgerOf(unit(nil)), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(target, link); err != nil {
+			t.Fatal(err)
+		}
+		code, _, stderr := runValidateFile(link)
+		if code != 1 || !strings.Contains(stderr, "input must not be a symlink") {
+			t.Fatalf("got %d %q", code, stderr)
+		}
+	})
+}
+
+func TestDirectDocumentCases(t *testing.T) {
+	deep := any([]any{})
+	for i := 0; i < 20000; i++ {
+		deep = []any{deep}
+	}
+	if errs := validateDocument(deep); !anyContains(errs, "exceeds nesting depth limit 64") {
+		t.Fatalf("deep: %v", errs)
+	}
+	nulls := make([]any, maxUnits)
+	if errs := validateDocument(nulls); len(errs) != maxValidationErr {
+		t.Fatalf("got %d errors", len(errs))
+	}
+	if errs := validateDocument(make([]any, maxUnits+1)); len(errs) != 1 || errs[0] != "$: exceeds 10000 coverage units" {
+		t.Fatalf("got %v", errs)
+	}
+	if errs := validateDocument(mustParse([]byte(`{"units": []}`))); len(errs) != 1 || errs[0] != "$: expected a top-level array" {
+		t.Fatalf("got %v", errs)
+	}
+	if errs := validateDocument(mustParse(ledgerOf(unit(M{"extra": make(A, 1001)})))); !anyContains(errs, ": exceeds 1000 entries") {
+		t.Fatalf("got %v", errs)
+	}
+}
+
+func TestHelpers(t *testing.T) {
+	for _, id := range []string{"hunter-1", "verifier_2", "a0"} {
+		if !isSafeAgentID(id) {
+			t.Errorf("%q rejected", id)
+		}
+	}
+	for _, id := range []string{"Hunter-1", "hunter.1", "hunter-1.", "hunter ", "con", "prn", "aux", "nul", "com1", "lpt9", "../hunter", "", "-a", strings.Repeat("a", 65)} {
+		if isSafeAgentID(id) {
+			t.Errorf("%q accepted", id)
+		}
+	}
+	if !isSafeAgentID(strings.Repeat("a", 64)) || isSafeAgentID(nil) || isSafeAgentID(1.0) {
+		t.Error("length or type handling")
+	}
+	if got := encodeCanonicalRef("route:POST /users"); got != "route%3APOST%20%2Fusers" {
+		t.Errorf("got %s", got)
+	}
+	if encodeCanonicalRef("route name") == encodeCanonicalRef("route-name") {
+		t.Error("collision")
+	}
+	if id, ok := canonicalCoverageID(mustParse([]byte(`{"surface":"a","boundary":"b","subsystem":"c","attack_class":"d","lifecycle":"retry"}`)).(*object)); !ok || id != "a::b::c::d::retry" {
+		t.Errorf("got %q %v", id, ok)
+	}
+	for _, ref := range []string{"e\u0301", "bad\u0000ref", "hidden\u200bref"} {
+		if isCanonicalRef(ref) {
+			t.Errorf("%q accepted", ref)
+		}
+	}
+	for ref, want := range map[string]bool{
+		"\u00e9": true, "e\u0301": false, "\uac01": true, "\u1100\u1161\u11a8": false, "\u212b": false, "\u00c5": true,
+		"a\u0323\u0307": false, "\u1ea1\u0307": true, "a\u0307\u0323": false, "\u0344": false, "\u1e0b\u0323": false, "\u1e0d\u0307": true,
+		"\u0958": false, "\ufb1d": false, "\U0001D15E": false, "abc": true, "\u0300": true,
+	} {
+		if got := isNFC(ref); got != want {
+			t.Errorf("isNFC(%q) = %v, want %v", ref, got, want)
+		}
+	}
+	for f, want := range map[float64]string{
+		0: "0", 1: "1", -1: "-1", 1.5: "1.5", 1e21: "1e+21", 1e20: "100000000000000000000", 123456789012345680000: "123456789012345680000",
+		0.000001: "0.000001", 1e-7: "1e-7", 1.2345e25: "1.2345e+25", 5e-324: "5e-324",
+	} {
+		if got := jsNumberString(f); got != want {
+			t.Errorf("jsNumberString(%v) = %s, want %s", f, got, want)
+		}
+	}
+	if got := safeQuote("a\x7f\u2028b"); got != `"a\u007f\u2028b"` {
+		t.Errorf("got %s", got)
+	}
+	if got := safeQuote("\U000E0001"); got != `"\u{e0001}"` {
+		t.Errorf("got %s", got)
+	}
+}
+
+func TestPreflightLimits(t *testing.T) {
+	if err := preflightJSONText(string(nested(64, "0"))); err != nil {
+		t.Errorf("depth 64: %v", err)
+	}
+	if err := preflightJSONText(string(nested(65, "0"))); err == nil || !strings.Contains(err.Error(), "exceeds nesting depth limit 64") {
+		t.Errorf("depth 65: %v", err)
+	}
+	for _, text := range []string{"", "]", "[1 2]", `{"a":1,}`, `{"a"}`, `[1,,2]`} {
+		if err := preflightJSONText(text); err == nil && text != "[1 2]" {
+			t.Errorf("%q accepted", text)
+		}
+	}
+}
