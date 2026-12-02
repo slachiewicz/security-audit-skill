@@ -13,8 +13,8 @@ Abstracted away: paths, artifacts, fingerprints, statuses other than their effec
 | Piece | Establishes | Bound |
 |---|---|---|
 | `tla/LedgerIndependence.tla` with `Upstream.cfg` | The rule at upstream commit `c1c8a8c`, which bars only earlier assignment owners, lets a verifier of an archived attempt own the next attempt. TLC reports a six-state counterexample. | 6 agents, 3 waves |
-| Same module with `Fixed.cfg` | Barring every earlier participant keeps the invariant over all reachable states. | 6 agents, 3 waves |
-| Same module with `Witness.cfg` | The search reaches a third attempt that has a verifier check: the model is not vacuous. | 6 agents, 3 waves |
+| Same module with `Fixed.cfg` | Barring every earlier participant keeps the invariant over all reachable states (61,730 distinct states), including the `unassign`, `add-check -fingerprint`, and `add-check -wave` transitions of `audit-tool ledger`. | 6 agents, 3 waves |
+| Same module with `Witness.cfg` | The search reaches a third attempt that has a verifier check while an archived attempt gained one too: the model is not vacuous. | 6 agents, 3 waves |
 | `lean/Solution.lean` | `accept history = true ↔ Independent history` for the corrected rule, and a concrete history the upstream rule accepts although it is not independent. | none |
 | Two Go tests in `skills/security-audit/audit-tool/internal/ledger`: the `verifier returns as owner` case of `TestPortedCases`, and `TestReassignmentHistories` | The validator rejects the counterexample, and accepts exactly the independent histories among those enumerated: every choice of owner and check owners, with archived attempts `covered` and the live state `planned`, `in_progress`, or `covered`. | 3 agents, 2 archived attempts plus the live state |
 
