@@ -25,6 +25,8 @@ Use `confirmed` only when source evidence and bounded validation establish the f
 > **Data-isolation and lifecycle targets** (multi-tenant stores, caches/search, object links, analytics, export/backup, migration, deletion, retention, or restore): use [DATA-ISOLATION-AND-LIFECYCLE.md](DATA-ISOLATION-AND-LIFECYCLE.md).
 >
 > **Desktop, mobile, and local-IPC targets** (native apps, deep links, webview bridges, exported components, privileged helpers, local daemons, Unix sockets/XPC/Binder/D-Bus): use [DESKTOP-MOBILE-AND-LOCAL-IPC.md](DESKTOP-MOBILE-AND-LOCAL-IPC.md).
+>
+> **Formal-model and proof targets** (TLA+ or PlusCal specifications, TLC or Apalache configurations, TLAPS or Lean proofs, a security claim that rests on one, a job that builds or checks them, or intake of third-party proofs): use [FORMAL-MODELS-AND-PROOFS.md](FORMAL-MODELS-AND-PROOFS.md). Its model-backed check blocks may also accompany any class whose invariant depends on interleavings or a state table.
 
 **Injection** (subagent_type: `general`)
 Trace untrusted input from entry point to dangerous sink. What counts as a "dangerous sink" depends on the application:

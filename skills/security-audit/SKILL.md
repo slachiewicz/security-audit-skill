@@ -30,7 +30,7 @@ Use equivalent platform capabilities while preserving role, write-isolation, pro
 
 ## Universal execution safety
 
-These rules apply in both operating modes. Source inspection is read-only. Run target-controlled builds, tests, processes, browsers, emulators, fuzzers, and fixture processing only inside an OS-enforced sandbox that provides all of these controls:
+These rules apply in both operating modes. Source inspection is read-only. Run target-controlled builds, tests, processes, browsers, emulators, fuzzers, proof and model checks of target files, and fixture processing only inside an OS-enforced sandbox that provides all of these controls:
 
 - no external network; use only an isolated loopback namespace when the check needs local client/server traffic;
 - an empty environment populated from an explicit allowlist with safe values, with scratch-local `HOME`, temporary directories, and caches;
@@ -141,7 +141,7 @@ For every candidate, name the lower-trust principal, accepted input or action, i
 
 ### Use bounded local evidence
 
-Static analysis establishes the source path. Sandboxed local tests resolve behavior when all execution controls are available: a minimal function harness, existing unit test, small parser fixture, dummy-tenant integration test, locally rendered configuration, or bounded isolated-loopback client. Stop at a wrong return value, unauthorized dummy record, sanitizer finding, policy difference, or other minimum effect. Do not extend the local check beyond the minimum boundary result or produce persistence, post-fault, or concealment material.
+Static analysis establishes the source path. Sandboxed local tests resolve behavior when all execution controls are available: a minimal function harness, existing unit test, small parser fixture, dummy-tenant integration test, locally rendered configuration, or bounded isolated-loopback client. Stop at a wrong return value, unauthorized dummy record, sanitizer finding, policy difference, or other minimum effect. A model check or a machine-checked proof is evidence about a model: it supports a verdict only together with the replay or conformance evidence that [FORMAL-MODELS-AND-PROOFS.md](FORMAL-MODELS-AND-PROOFS.md) requires. Do not extend the local check beyond the minimum boundary result or produce persistence, post-fault, or concealment material.
 
 ### Respect source visibility
 
@@ -185,8 +185,9 @@ Do not end the run before one of exactly two terminal states: (a) all Phase 6 ar
 3. Live or shared-environment testing where bounded local evidence is insufficient.
 4. Guessing provider, proxy, browser, identity, or deployment behavior not present in source.
 5. Treating intended same-principal authority or self-impact as a cross-boundary result.
-6. Reporting a parser or runtime effect stronger than the observed effect.
-7. Emitting prose-only hunter results that cannot be deduplicated or verified.
-8. Re-reporting carried same-source prior confirmed records or using them as exemplars that anchor the hunt.
-9. Assigning severity to `needs_validation` records.
-10. Writing the report before independent verification or letting prose and JSON disagree.
+6. Reporting a model counterexample that was never replayed on the implementation, or closing a unit on a clean model check or an accepted proof alone.
+7. Reporting a parser or runtime effect stronger than the observed effect.
+8. Emitting prose-only hunter results that cannot be deduplicated or verified.
+9. Re-reporting carried same-source prior confirmed records or using them as exemplars that anchor the hunt.
+10. Assigning severity to `needs_validation` records.
+11. Writing the report before independent verification or letting prose and JSON disagree.

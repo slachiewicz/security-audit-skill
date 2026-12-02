@@ -16,6 +16,7 @@ Read the target at <target>. Do not use network access. Return:
 4. Exact build and test commands that could run offline with local dependencies, their expected write locations, and the target-controlled inputs they process. Do not run them during reconnaissance.
 5. Comparable software or protocol visible from local documentation and dependencies. If no useful comparison is source-grounded, say so.
 6. Missing local toolchains or runtime facts that limit bounded execution.
+7. Formal artifacts: specifications, model-checker configurations, proofs, and proof-project files, the security or correctness claim each is cited for, and the command and job that checks each. Do not build or check them during reconnaissance. The parent may add the output of the read-only `node <skill-dir>/scan-formal-artifacts.cjs <target>` as leads.
 Return only source facts with repository-relative file:line references.
 ```
 
@@ -47,7 +48,7 @@ Return repository-relative paths and line numbers. Be complete, but do not execu
 Read tests, build definitions, manifests, packaging, and maintained environment overlays. Return:
 1. Small offline tests or existing fixtures that could validate trust boundaries with dummy data inside the required OS-enforced sandbox.
 2. Processes that could use an isolated loopback network namespace without external or shared dependencies.
-3. Commands that would fetch dependencies, publish artifacts, contact paid/provider APIs, or affect shared state; mark them prohibited for this run.
+3. Commands that would fetch dependencies, publish artifacts, contact paid/provider APIs, or affect shared state; mark them prohibited for this run. A proof or model check that resolves dependencies or downloads a build cache is one of them.
 4. Deployed controls and attachments that source cannot establish and therefore require needs_validation if decisive.
 5. The final active source path for each deployment mode only where the repository selects it deterministically.
 6. Whether the local platform can enforce an empty allowlisted environment, no external network, read-only target/toolchain mounts, scratch-only writes, and explicit CPU, memory, process, file-size, disk, and wall-clock limits. Missing controls block target-controlled execution.

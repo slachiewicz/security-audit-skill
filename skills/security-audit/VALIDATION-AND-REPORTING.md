@@ -31,6 +31,8 @@ unavailable or fails, do not use that file as evidence.
 3. For a proposed confirmed candidate, independently reproduce the minimum observed
    result when possible. Verify inputs, interface shape, conditions, and affected
    dummy principal/resource. Do not infer a stronger result or continue after it.
+   A model counterexample or an accepted proof is not an observed result: require
+   the replay on the implementation and the stated bounds, or do not confirm.
 4. Verify that likelihood, impact, confidence, and the proposed source fix match only
    what the evidence establishes.
 5. For a proposed needs_validation candidate, decide whether the blocker is genuinely
