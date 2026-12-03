@@ -147,7 +147,7 @@ func TestSkipsSymlinksDependencyDirectoriesAndOversizedFiles(t *testing.T) {
 	if !equalStrings(got, want) {
 		t.Errorf("hits %v, want %v", got, want)
 	}
-	if r.Skipped.Symlinks != 3 || r.Skipped.Directories != 4 || r.Skipped.Unreadable != 1 {
+	if !r.Truncated || r.Skipped.Symlinks != 3 || r.Skipped.Directories != 4 || r.Skipped.Unreadable != 1 {
 		t.Errorf("skipped %+v", r.Skipped)
 	}
 	if _, err := scanTarget(filepath.Join(root, "linked") + string(filepath.Separator)); err == nil || !strings.Contains(err.Error(), "must be a directory") {
@@ -523,6 +523,50 @@ func TestUnreadableOrOversizedFormalEntriesMakeTheResultPartial(t *testing.T) {
 				big := strings.Repeat("x", limitFileBytes+1)
 				if err := os.WriteFile(filepath.Join(root, "big.txt"), []byte(big), 0o600); err != nil {
 					t.Fatal(err)
+				}
+			},
+			wantHits: []string{},
+		},
+		{
+			name: "symlinked formal file",
+			build: func(t *testing.T, root string) {
+				must(t, os.WriteFile(filepath.Join(root, "real.txt"), []byte("sorry\n"), 0o600))
+				must(t, os.Symlink(filepath.Join(root, "real.txt"), filepath.Join(root, "Alias.lean")))
+			},
+			wantHits:      []string{},
+			wantTruncated: true,
+		},
+		{
+			name: "symlinked Lake file",
+			build: func(t *testing.T, root string) {
+				must(t, os.Symlink(filepath.Join(root, "nowhere"), filepath.Join(root, "lakefile.toml")))
+			},
+			wantHits:      []string{},
+			wantTruncated: true,
+		},
+		{
+			name: "symlink that is not a formal file",
+			build: func(t *testing.T, root string) {
+				must(t, os.Symlink(filepath.Join(root, "nowhere"), filepath.Join(root, "notes.txt")))
+			},
+			wantHits: []string{},
+		},
+		{
+			name: "FIFO with a formal name",
+			build: func(t *testing.T, root string) {
+				if err := makeFIFO(filepath.Join(root, "pipe.tla")); err != nil {
+					t.Skipf("no FIFO: %v", err)
+				}
+			},
+			wantHits:       []string{},
+			wantUnreadable: 1,
+			wantTruncated:  true,
+		},
+		{
+			name: "FIFO that is not a formal file",
+			build: func(t *testing.T, root string) {
+				if err := makeFIFO(filepath.Join(root, "pipe.txt")); err != nil {
+					t.Skipf("no FIFO: %v", err)
 				}
 			},
 			wantHits: []string{},

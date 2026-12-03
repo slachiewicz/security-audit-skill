@@ -100,7 +100,8 @@ func readBounded(name string) (string, bool) {
 }
 
 // clipPath cuts a reported path to limitPathLength runes. White space is kept
-// as is, so distinct paths stay distinct.
+// as is, so paths that differ within the first limitPathLength runes stay
+// distinct; two paths that share that prefix clip to the same reported path.
 func clipPath(path string) string {
 	clipped, cut := core.ClipRunes(path, limitPathLength)
 	if cut {
@@ -189,10 +190,24 @@ func extension(name string) string {
 	return strings.ToLower(name[dot:])
 }
 
+// isLakeName reports whether name is one of the Lake project files.
+func isLakeName(name string) bool {
+	return name == "lakefile.lean" || name == "lakefile.toml" || name == "lake-manifest.json" || name == "lean-toolchain"
+}
+
+// isFormalName reports whether a base name looks like a formal artifact.
+func isFormalName(name string) bool {
+	switch extension(name) {
+	case ".lean", ".tla", ".cfg":
+		return true
+	}
+	return isLakeName(name) || otherFormalExtensions[extension(name)]
+}
+
 func (s *scanner) scanFile(absolute, relative, name string) {
 	ext := extension(name)
 	isLean := ext == ".lean"
-	isLake := name == "lakefile.lean" || name == "lakefile.toml" || name == "lake-manifest.json" || name == "lean-toolchain"
+	isLake := isLakeName(name)
 	isTla := ext == ".tla"
 	isCfg := ext == ".cfg"
 	if otherFormalExtensions[ext] {
@@ -282,6 +297,9 @@ func (s *scanner) walk(directory, relativeDirectory string, depth int) {
 		switch {
 		case e.typ&os.ModeSymlink != 0:
 			s.result.Skipped.Symlinks++
+			if isFormalName(e.name) {
+				s.truncate("symlinked formal files, which are not followed")
+			}
 		case e.typ.IsDir():
 			if e.name == ".lake" {
 				s.addHit(relative, 1, "lake-build-directory", e.name)
@@ -297,6 +315,10 @@ func (s *scanner) walk(directory, relativeDirectory string, depth int) {
 				s.addHit(relative, 1, "tlc-java-override", e.name)
 			}
 			s.scanFile(absolute, relative, e.name)
+		case !e.typ.IsDir() && isFormalName(e.name):
+			// A FIFO, device or socket is never opened: opening a FIFO blocks.
+			s.result.Skipped.Unreadable++
+			s.truncate("special files with a formal name, which are not opened")
 		}
 	}
 }
