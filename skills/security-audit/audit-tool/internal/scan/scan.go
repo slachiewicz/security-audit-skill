@@ -121,6 +121,14 @@ func (s *scanner) truncate(format string, args ...any) {
 	}
 }
 
+// skipUnreadable counts a formal file or directory that could not be read, or
+// is over the size cap, and marks the result partial so the truncation warning
+// fires: a target must not hide leads behind an unreadable entry.
+func (s *scanner) skipUnreadable() {
+	s.result.Skipped.Unreadable++
+	s.truncate("unreadable or oversized formal files or directories")
+}
+
 func (s *scanner) addHit(relative string, line int, rule, text string) {
 	s.result.Counts[rule]++
 	if len(s.result.Hits) >= limitHits {
@@ -189,7 +197,7 @@ func (s *scanner) scanFile(absolute, relative, name string) {
 	s.scanned++
 	text, ok := readBounded(absolute)
 	if !ok {
-		s.result.Skipped.Unreadable++
+		s.skipUnreadable()
 		return
 	}
 	if isLake {
@@ -235,16 +243,19 @@ func (s *scanner) walk(directory, relativeDirectory string, depth int) {
 	}
 	dirEntries, err := os.ReadDir(directory)
 	if err != nil {
-		s.result.Skipped.Unreadable++
+		s.skipUnreadable()
 		return
 	}
+	// name is the reported spelling; disk is the original on-disk name, which
+	// is the only one that can be opened.
 	type entry struct {
 		name string
+		disk string
 		typ  os.FileMode
 	}
 	entries := make([]entry, len(dirEntries))
 	for i, e := range dirEntries {
-		entries[i] = entry{strings.ToValidUTF8(e.Name(), "�"), e.Type()}
+		entries[i] = entry{strings.ToValidUTF8(e.Name(), "�"), e.Name(), e.Type()}
 	}
 	slices.SortStableFunc(entries, func(a, b entry) int { return strings.Compare(a.name, b.name) })
 
@@ -256,7 +267,7 @@ func (s *scanner) walk(directory, relativeDirectory string, depth int) {
 		if relativeDirectory != "" {
 			relative = relativeDirectory + "/" + e.name
 		}
-		absolute := filepath.Join(directory, e.name)
+		absolute := filepath.Join(directory, e.disk)
 		switch {
 		case e.typ&os.ModeSymlink != 0:
 			s.result.Skipped.Symlinks++

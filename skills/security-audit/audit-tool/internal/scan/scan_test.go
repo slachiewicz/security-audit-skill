@@ -491,3 +491,88 @@ func TestWalkHasNoEntryLimit(t *testing.T) {
 		t.Fatalf("truncated %v, lean %d, counts %v", r.Truncated, r.Files.Lean, r.Counts)
 	}
 }
+
+func TestUnreadableOrOversizedFormalEntriesMakeTheResultPartial(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("names")
+	}
+	invalidFile := "bad\xff.lean"
+	invalidDir := "dir\xfe"
+	tests := []struct {
+		name           string
+		build          func(t *testing.T, root string)
+		wantHits       []string
+		wantUnreadable int
+		wantTruncated  bool
+	}{
+		{
+			name: "oversized formal file",
+			build: func(t *testing.T, root string) {
+				big := strings.Repeat("-- padding\n", limitFileBytes/10) + "theorem a : True := sorry\n"
+				if err := os.WriteFile(filepath.Join(root, "Big.lean"), []byte(big), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			},
+			wantHits:       []string{},
+			wantUnreadable: 1,
+			wantTruncated:  true,
+		},
+		{
+			name: "oversized file that is not a formal file",
+			build: func(t *testing.T, root string) {
+				big := strings.Repeat("x", limitFileBytes+1)
+				if err := os.WriteFile(filepath.Join(root, "big.txt"), []byte(big), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			},
+			wantHits: []string{},
+		},
+		{
+			name: "invalid UTF-8 file name is opened by its on-disk name",
+			build: func(t *testing.T, root string) {
+				if err := os.WriteFile(filepath.Join(root, invalidFile), []byte("theorem a : True := sorry\n"), 0o600); err != nil {
+					t.Skipf("file system rejects invalid UTF-8 names: %v", err)
+				}
+			},
+			wantHits: []string{"bad�.lean:lean-sorry"},
+		},
+		{
+			name: "invalid UTF-8 directory name is opened by its on-disk name",
+			build: func(t *testing.T, root string) {
+				dir := filepath.Join(root, invalidDir)
+				if err := os.Mkdir(dir, 0o700); err != nil {
+					t.Skipf("file system rejects invalid UTF-8 names: %v", err)
+				}
+				if err := os.WriteFile(filepath.Join(dir, "A.lean"), []byte("theorem a : True := sorry\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			},
+			wantHits: []string{"dir�/A.lean:lean-sorry"},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			tc.build(t, root)
+			r, err := scanTarget(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := []string{}
+			for _, h := range r.Hits {
+				got = append(got, h.Path+":"+h.Rule)
+			}
+			if !equalStrings(got, tc.wantHits) {
+				t.Errorf("hits %v, want %v", got, tc.wantHits)
+			}
+			if r.Skipped.Unreadable != tc.wantUnreadable || r.Truncated != tc.wantTruncated {
+				t.Errorf("unreadable %d truncated %v, want %d %v", r.Skipped.Unreadable, r.Truncated, tc.wantUnreadable, tc.wantTruncated)
+			}
+			var stdout, stderr bytes.Buffer
+			Run("scan-formal", []string{root}, strings.NewReader(""), &stdout, &stderr)
+			if warned := strings.Contains(stderr.String(), "WARNING: scan truncated"); warned != tc.wantTruncated {
+				t.Errorf("stderr %q, want warning %v", stderr.String(), tc.wantTruncated)
+			}
+		})
+	}
+}
