@@ -576,3 +576,33 @@ func TestUnreadableOrOversizedFormalEntriesMakeTheResultPartial(t *testing.T) {
 		})
 	}
 }
+
+func TestClipsLongReportedPaths(t *testing.T) {
+	tests := []struct {
+		name      string
+		runes     int
+		wantClips bool
+	}{
+		{"short path", 10, false},
+		{"path at the limit", limitPathLength, false},
+		{"path over the limit", limitPathLength + 200, true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			s := &scanner{result: result{Hits: []hit{}, Counts: map[string]int{}}}
+			path := strings.Repeat("é", tc.runes)
+			s.addHit(path, 1, "lean-sorry", "sorry")
+			got := s.result.Hits[0].Path
+			if tc.wantClips {
+				if want := strings.Repeat("é", limitPathLength) + "..."; got != want {
+					t.Errorf("path %d runes, want clipped to %d plus ellipsis", utf8.RuneCountInString(got), limitPathLength)
+				}
+			} else if got != path {
+				t.Errorf("path changed: %d runes", utf8.RuneCountInString(got))
+			}
+			if again := clipPath(path); again != got {
+				t.Error("clipping is not deterministic")
+			}
+		})
+	}
+}

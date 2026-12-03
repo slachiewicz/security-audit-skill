@@ -32,6 +32,7 @@ const (
 	limitFileBytes  = 2 * 1024 * 1024
 	limitHits       = 1000
 	limitTextLength = 160
+	limitPathLength = 512
 	limitLineLength = 4096
 )
 
@@ -98,6 +99,16 @@ func readBounded(name string) (string, bool) {
 	return strings.TrimPrefix(strings.ToValidUTF8(string(data), "\uFFFD"), "\uFEFF"), true
 }
 
+// clipPath cuts a reported path to limitPathLength runes. White space is kept
+// as is, so distinct paths stay distinct.
+func clipPath(path string) string {
+	clipped, cut := core.ClipRunes(path, limitPathLength)
+	if cut {
+		return clipped + "..."
+	}
+	return clipped
+}
+
 // clip collapses whitespace runs in a line and cuts it to limitTextLength
 // runes.
 func clip(line string) string {
@@ -135,7 +146,7 @@ func (s *scanner) addHit(relative string, line int, rule, text string) {
 		s.truncate("more than %d hits; counts stay exact", limitHits)
 		return
 	}
-	s.result.Hits = append(s.result.Hits, hit{relative, line, rule, clip(text)})
+	s.result.Hits = append(s.result.Hits, hit{clipPath(relative), line, rule, clip(text)})
 }
 
 // ruleLines splits text on "\n" only and cuts each line to limitLineLength runes,
