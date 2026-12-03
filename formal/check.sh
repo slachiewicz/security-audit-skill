@@ -1,19 +1,22 @@
 #!/bin/sh
-# Checks the TLA+ model with an already installed TLC. Downloads nothing.
-#   TLA2TOOLS=/path/to/tla2tools.jar formal/check.sh
+# Checks the TLA+ model with an already installed everystate. Downloads nothing.
+#   EVERYSTATE=/path/to/everystate formal/check.sh   (default: everystate on PATH)
 set -eu
 
-: "${TLA2TOOLS:?set TLA2TOOLS to the path of tla2tools.jar}"
+EVERYSTATE=${EVERYSTATE:-everystate}
+if ! command -v "$EVERYSTATE" > /dev/null 2>&1; then
+  echo "everystate not found: install it or set EVERYSTATE to its path" >&2
+  exit 2
+fi
 cd "$(dirname "$0")/tla"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# TLC exits 0 when no error is found and 12 when an invariant is violated.
+# Like TLC, everystate exits 0 when no error is found and 12 when an invariant is violated.
 run() {
   name=$1 expected=$2 marker=$3
   status=0
-  java -XX:+UseParallelGC -cp "$TLA2TOOLS" tlc2.TLC -workers 1 -metadir "$work/$name" \
-    -config "$name.cfg" LedgerIndependence.tla > "$work/$name.out" 2>&1 || status=$?
+  "$EVERYSTATE" -workers 1 -config "$name.cfg" LedgerIndependence.tla > "$work/$name.out" 2>&1 || status=$?
   if [ "$status" -ne "$expected" ] || ! grep -q "$marker" "$work/$name.out"; then
     echo "FAIL: $name.cfg exited $status, expected $expected with '$marker'"
     cat "$work/$name.out"

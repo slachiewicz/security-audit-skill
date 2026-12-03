@@ -4,7 +4,7 @@ This directory applies the method in [`FORMAL-MODELS-AND-PROOFS.md`](../skills/s
 
 ## Claim
 
-For one coverage-ledger unit, with any number of agents and any number of critic reassignments, `audit-tool validate-ledger` accepts a reassignment history only if no agent takes part in two different attempts, where an attempt's participants are its assignment owner and the owners of its checks. The claim covers the `attempts` archive and the live state. It trusts the abstraction below, the TLC model checker for the bounded result, and the Lean kernel plus the three standard axioms for the unbounded one.
+For one coverage-ledger unit, with any number of agents and any number of critic reassignments, `audit-tool validate-ledger` accepts a reassignment history only if no agent takes part in two different attempts, where an attempt's participants are its assignment owner and the owners of its checks. The claim covers the `attempts` archive and the live state. It trusts the abstraction below, a TLA+ model checker for the bounded result, and the Lean kernel plus the three standard axioms for the unbounded one.
 
 Abstracted away: paths, artifacts, fingerprints, statuses other than their effect on who may add evidence, and every unit but one. A check is identified by its owner.
 
@@ -22,10 +22,10 @@ The model and the proof are about a model. Only the tests are about the validato
 
 ## Reproduce
 
-TLC, with an installed `tla2tools.jar` (checked with TLC 2.19, tla2tools 1.7.4):
+The state counts above were produced with TLC 2.19 (tla2tools 1.7.4). `formal/check.sh` now runs [everystate](https://github.com/mattzcarey/everystate) 0.4.6, a TLC-compatible checker, from `PATH` or from `EVERYSTATE`, and expects the same exit codes (0 and 12) and messages. It has not been confirmed that everystate reproduces the counts, including after the `Undefer` action was added:
 
 ```sh
-TLA2TOOLS=/path/to/tla2tools.jar formal/check.sh
+EVERYSTATE=/path/to/everystate formal/check.sh
 ```
 
 Lean 4.36.0, from `formal/lean`. `Challenge.lean` holds the statements with `sorry`, `Model.lean` the definitions they mention, and `comparator.json` the permitted axioms; read those three before trusting the result. `lake check` and `lake comparator` need `bwrap`, so they run on Linux only. Both exit 0 here, and `--paranoid` adds the four independent checkers bundled with Lean. `lake check` exits 1 on a project with a `sorry`, a declared axiom, or `native_decide`:

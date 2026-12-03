@@ -113,12 +113,18 @@ Defer == /\ status = "planned"
          /\ status' = "deferred"
          /\ UNCHANGED <<owner, checks, attempts>>
 
+\* audit-tool ledger undefer returns a deferred unit to planned.
+Undefer == /\ status = "deferred"
+           /\ status' = "planned"
+           /\ UNCHANGED <<owner, checks, attempts>>
+
 Next == \/ \E a \in Agents : Assign(a) \/ Verify(a)
         \/ \E a \in Agents, i \in DOMAIN attempts : VerifyArchived(i, a)
         \/ \E s \in Terminal : Close(s)
         \/ Unassign
         \/ Reopen
         \/ Defer
+        \/ Undefer
 
 Spec == Init /\ [][Next]_vars
 
