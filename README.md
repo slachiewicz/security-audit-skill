@@ -44,6 +44,7 @@ Multiple runs against the same repo are additive. The skill uses prior ledgers a
 | `report-schema.json` | JSON schema for all three `findings.json` verdicts |
 | `audit-tool/` | Go program, standard library only, with its commands and tests. `validate-findings` checks `findings.json` against `report-schema.json`. `validate-ledger` checks `coverage-ledger.json`. `ledger` applies one legal transition (`assign`, `close`, `add-check`, `reopen`, `defer`, `undefer`, `unassign`, `annotate`) to a ledger unit. `validate-findings` and `validate-ledger` require `-run-metadata <run-metadata.json>` in a full audit, and in a `source-only` run reject local-basis evidence. `scan-formal` is a read-only inventory of Lean, TLA+, and TLC files and the constructs that widen trust, prune the search, or run code at build time. `promote` copies allowlisted scratch files into retained artifacts: it never leaves the two held directories and rejects links, special files, changed files, and files over the byte limits. |
 | `install.sh` | Builds `bin/audit-tool` for the current machine and checks its source digest |
+| `sandbox/linux-bwrap.sh` | Linux execution sandbox (bubblewrap, systemd user scope, `prlimit`, size-capped scratch image) with a `selftest` that prints the five `sandbox_controls` |
 
 ## Installation
 
@@ -94,7 +95,7 @@ The skill activates automatically when the request matches its trigger (security
 
 - A coding agent with a model that supports tool use and parallel sub-agents
 - `audit-tool`, the only tool the skill needs, as a prebuilt binary in `skills/security-audit/bin/`. It validates the run files, updates the coverage ledger, inventories formal artifacts, and copies evidence out of a sandboxed check. Go 1.27 or later is needed only to build it, once per machine, with `install.sh`; a run of the skill needs no Go.
-- An OS-enforced sandbox for target-controlled builds, tests, processes, browsers, emulators, fuzzers, proof and model checks of target files, and fixtures. It must disable external networking, use a sanitized allowlisted environment, enforce resource limits, and allow writes only to assigned scratch paths. Without these controls, the workflow keeps the lead as `needs_validation` instead of executing target code.
+- An OS-enforced sandbox for target-controlled builds, tests, processes, browsers, emulators, fuzzers, proof and model checks of target files, and fixtures. It must disable external networking, use a sanitized allowlisted environment, enforce resource limits, and allow writes only to assigned scratch paths. Without these controls, the workflow keeps the lead as `needs_validation` instead of executing target code. On Linux, `sandbox/linux-bwrap.sh` provides them with bubblewrap, a systemd user manager with cgroup delegation, and `sudo` for mounting scratch images; macOS runs are `source-only`.
 
 ## Formal model of the workflow
 
