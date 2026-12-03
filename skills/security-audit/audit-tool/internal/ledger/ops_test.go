@@ -550,6 +550,50 @@ func TestDefer(t *testing.T) {
 	})
 }
 
+func TestUndefer(t *testing.T) {
+	deferred := func() []M {
+		units := fixtureUnits()
+		units[0]["status"], units[0]["unresolved"] = "deferred", A{"budget_cannot_reserve_critics_and_validation"}
+		units[5]["status"], units[5]["unresolved"] = "deferred", A{"quick_profile_final_critic"}
+		return units
+	}
+	t.Run("legal transition", func(t *testing.T) {
+		e := newEnv(t, deferred())
+		got := e.ok("undefer", "-id", idOf("a-planned"))
+		want := deferred()
+		want[0]["status"], want[0]["unresolved"] = "planned", A{}
+		e.expect(got, want, 0, 5)
+	})
+	t.Run("keeps the wave and the attempts", func(t *testing.T) {
+		e := newEnv(t, deferred())
+		got := e.ok("undefer", "-id", idOf("f-reopened"))
+		want := deferred()
+		want[5]["status"], want[5]["unresolved"] = "planned", A{}
+		e.expect(got, want, 0, 5)
+	})
+	t.Run("defer then undefer round-trips", func(t *testing.T) {
+		e := newEnv(t, fixtureUnits())
+		e.ok("defer", "-id", idOf("a-planned"), "-reason", "why")
+		got := e.ok("undefer", "-id", idOf("a-planned"))
+		e.expect(got, fixtureUnits(), 0)
+	})
+	t.Run("wrong source state", func(t *testing.T) {
+		e := newEnv(t, fixtureUnits())
+		for _, name := range []string{"a-planned", "b-progress", "c-candidate", "d-covered", "e-blocked"} {
+			if msg := e.refused("undefer", "-id", idOf(name)); !strings.Contains(msg, "needs deferred") {
+				t.Errorf("%s: %s", name, msg)
+			}
+		}
+	})
+	t.Run("rejects a reason", func(t *testing.T) {
+		e := newEnv(t, deferred())
+		code, _, stderr := e.run("undefer", "-ledger", e.path, "-id", idOf("a-planned"), "-reason", "x")
+		if code != 2 || stderr == "" {
+			t.Errorf("got %d %q", code, stderr)
+		}
+	})
+}
+
 func TestLifecycle(t *testing.T) {
 	e := newEnv(t, fixtureUnits()[:1])
 	id := idOf("a-planned")
@@ -636,20 +680,21 @@ func TestUsageErrors(t *testing.T) {
 	e := newEnv(t, fixtureUnits())
 	id := idOf("a-planned")
 	for name, args := range map[string][]string{
-		"no operation":      {},
-		"unknown operation": {"merge", "-ledger", e.path},
-		"missing ledger":    {"assign", "-id", id, "-agent", "a"},
-		"missing id":        {"assign", "-ledger", e.path, "-agent", "a"},
-		"missing agent":     {"assign", "-ledger", e.path, "-id", id},
-		"missing result":    {"close", "-ledger", e.path, "-id", id},
-		"missing check":     {"add-check", "-ledger", e.path, "-id", id},
-		"missing reason":    {"reopen", "-ledger", e.path, "-id", id},
-		"missing defer":     {"defer", "-ledger", e.path, "-id", id},
-		"unknown flag":      {"assign", "-ledger", e.path, "-id", id, "-agent", "a", "-force"},
-		"flag of other op":  {"assign", "-ledger", e.path, "-id", id, "-reason", "x"},
-		"positional":        {"assign", "-ledger", e.path, "-id", id, "-agent", "a", "extra"},
-		"empty value":       {"assign", "-ledger", e.path, "-id", id, "-agent", ""},
-		"help":              {"assign", "-h"},
+		"no operation":       {},
+		"unknown operation":  {"merge", "-ledger", e.path},
+		"missing ledger":     {"assign", "-id", id, "-agent", "a"},
+		"missing id":         {"assign", "-ledger", e.path, "-agent", "a"},
+		"missing agent":      {"assign", "-ledger", e.path, "-id", id},
+		"missing result":     {"close", "-ledger", e.path, "-id", id},
+		"missing check":      {"add-check", "-ledger", e.path, "-id", id},
+		"missing reason":     {"reopen", "-ledger", e.path, "-id", id},
+		"missing defer":      {"defer", "-ledger", e.path, "-id", id},
+		"missing undefer id": {"undefer", "-ledger", e.path},
+		"unknown flag":       {"assign", "-ledger", e.path, "-id", id, "-agent", "a", "-force"},
+		"flag of other op":   {"assign", "-ledger", e.path, "-id", id, "-reason", "x"},
+		"positional":         {"assign", "-ledger", e.path, "-id", id, "-agent", "a", "extra"},
+		"empty value":        {"assign", "-ledger", e.path, "-id", id, "-agent", ""},
+		"help":               {"assign", "-h"},
 	} {
 		before := e.read()
 		var out, errb bytes.Buffer

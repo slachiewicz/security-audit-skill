@@ -31,6 +31,7 @@ Operations:
                                                      -wave, to the archived candidate attempt of that wave
   reopen     -id <coverage_id> -reason <text>        archive a live attempt, wave+1, planned
   defer      -id <coverage_id> -reason <text>        planned -> deferred
+  undefer    -id <coverage_id>                       deferred -> planned, clearing unresolved
   unassign   -id <coverage_id>                       in_progress -> planned, for a failed or malformed result
   annotate   -id <coverage_id> -unresolved <text>    append a reason to the unresolved list of a live candidate
 `
@@ -72,7 +73,7 @@ func runOperation(args []string, stdout, stderr io.Writer) int {
 	case "annotate":
 		fs.StringVar(&f.unresolved, "unresolved", "", "text appended to the unresolved list of the live candidate")
 		required = []string{"ledger", "id", "unresolved"}
-	case "unassign":
+	case "unassign", "undefer":
 		required = []string{"ledger", "id"}
 	case "reopen", "defer":
 		fs.StringVar(&f.reason, "reason", "", "reason recorded in the ledger")
@@ -221,6 +222,12 @@ func transition(op string, f opFlags, unit *core.Object) error {
 		}
 		unit.Set("status", "deferred")
 		unit.Set("unresolved", []any{f.reason})
+	case "undefer":
+		if err := need("deferred"); err != nil {
+			return err
+		}
+		unit.Set("status", "planned")
+		unit.Set("unresolved", []any{})
 	case "close":
 		if err := need("in_progress"); err != nil {
 			return err
