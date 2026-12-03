@@ -145,6 +145,12 @@ func corpus() []fixture {
 	add(ok("path of 4096 bytes", ledgerOf(unit(M{"starting_paths": A{strings.Repeat("a/", 2047) + "a"}}))))
 	add(bad("escaped ASCII in artifact", ledgerOf(unit(M{"status": "covered", "agent_id": "hunter-1", "reviewed_paths": A{"src/router.ts"},
 		"local_checks": A{localCheck("hunter-1", M{"artifact": "agents/hunter-1/artifacts/a%41.txt"})}})), "local check requires an artifact owned by agent"))
+	for _, name := range []string{"result.json", "result-2.json"} {
+		add(bad("result file as artifact "+name, ledgerOf(unit(M{"status": "covered", "agent_id": "hunter-1", "reviewed_paths": A{"src/router.ts"},
+			"local_checks": A{localCheck("hunter-1", M{"artifact": "agents/hunter-1/artifacts/" + name})}})), "a promoted result file is the agent's statement, not evidence"))
+	}
+	add(ok("nested result name is an ordinary artifact", ledgerOf(unit(M{"status": "covered", "agent_id": "hunter-1", "reviewed_paths": A{"src/router.ts"},
+		"local_checks": A{localCheck("hunter-1", M{"artifact": "agents/hunter-1/artifacts/evidence/result.json"})}}))))
 	// Prose: invisible, separator, private-use, noncharacter, and unassigned
 	// characters, and a joiner that does not stand between letters.
 	for _, text := range []string{"update\u2028user", "update\u2029user", "update\ue000user", "update\ufffeuser", "update\u0378user", "\u200dupdate", "update\u200d", "update \u200d1", "\U0001F468\u200d\U0001F469", "\u2764\ufe0f"} {

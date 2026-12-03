@@ -286,6 +286,16 @@ func TestClose(t *testing.T) {
 		want[1]["status"], want[1]["reviewed_paths"], want[1]["local_checks"] = "covered", A{"src/router.ts"}, A{sourceCheck("hunter-1")}
 		e.expect(got, want, 1)
 	})
+	t.Run("refuses a result file as artifact", func(t *testing.T) {
+		e := newEnv(t, fixtureUnits())
+		e.artifact("agents/hunter-1/artifacts/result.json")
+		res := e.write("result.json", hunterResult(resultUnit(id, "covered", M{
+			"checks": A{localCheck("hunter-1", M{"artifact": "agents/hunter-1/artifacts/result.json"})},
+		})))
+		if msg := e.refused("close", "-id", id, "-result", res); !strings.Contains(msg, "not evidence") {
+			t.Error(msg)
+		}
+	})
 	t.Run("legal candidate and blocked", func(t *testing.T) {
 		e := newEnv(t, fixtureUnits())
 		e.artifact("agents/hunter-1/artifacts/result.txt")
@@ -378,6 +388,14 @@ func TestAddCheck(t *testing.T) {
 		want[2]["local_checks"] = A{sourceCheck("hunter-1"), verifier}
 		want[2]["reviewed_paths"] = A{"src/router.ts", "src/authz.ts"}
 		e.expect(got, want, 2)
+	})
+	t.Run("refuses a result file as artifact", func(t *testing.T) {
+		e := newEnv(t, fixtureUnits())
+		e.artifact("agents/verifier-1/artifacts/result-2.json")
+		check := localCheck("verifier-1", M{"reviewed_paths": A{"src/authz.ts", "src/router.ts"}, "artifact": "agents/verifier-1/artifacts/result-2.json"})
+		if msg := e.refused("add-check", "-id", id, "-check", e.write("check.json", check)); !strings.Contains(msg, "not evidence") {
+			t.Error(msg)
+		}
 	})
 	t.Run("wrong source state", func(t *testing.T) {
 		e := newEnv(t, fixtureUnits())

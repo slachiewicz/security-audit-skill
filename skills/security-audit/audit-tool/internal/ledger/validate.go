@@ -100,6 +100,21 @@ func isOwnedArtifactPath(v any, agentID any) bool {
 	return strings.HasPrefix(s, prefix) && len(s) > len(prefix)
 }
 
+// resultFiles are the result-channel names of HUNTING.md. Promoted into an
+// agent's artifacts, they hold the agent's statement, never evidence.
+var resultFiles = []string{"result.json", "result-2.json"}
+
+// isResultFile reports whether an owned artifact path is a promoted result file.
+func isResultFile(v any, agentID any) bool {
+	prefix := "agents/" + agentID.(string) + "/artifacts/"
+	for _, name := range resultFiles {
+		if v.(string) == prefix+name {
+			return true
+		}
+	}
+	return false
+}
+
 func validateStringArray(value any, location string, errs *core.ErrList, opts stringArrayOptions) {
 	arr, ok := asArray(value)
 	if !ok {
@@ -197,6 +212,8 @@ func validateChecks(value any, location string, errs *core.ErrList) {
 					who = agent.(string)
 				}
 				errs.Push(base + ".artifact: local check requires an artifact owned by agent " + q(who))
+			} else if isResultFile(artifact, agent) {
+				errs.Push(base + ".artifact: a promoted result file is the agent's statement, not evidence")
 			}
 		case !isSource && !isLocal && artifact != nil && !core.IsSafeRelativePath(artifact):
 			errs.Push(base + ".artifact: expected null or a safe output-relative path; " + core.RefHint)

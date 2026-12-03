@@ -486,6 +486,24 @@
   "stderr": "ERROR: $[0].local_checks[0].artifact: local check requires an artifact owned by agent \"hunter-1\"\nFAIL: 1 validation error(s)\n"
  },
  {
+  "name": "result file as artifact result.json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].artifact: a promoted result file is the agent's statement, not evidence\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "result file as artifact result-2.json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].artifact: a promoted result file is the agent's statement, not evidence\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "nested result name is an ordinary artifact",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
   "name": "prose \"update\\u2028user\"",
   "exit": 1,
   "stdout": "",

@@ -1,9 +1,11 @@
-// Package runmeta reads the one field of run-metadata.json that the
-// validators consult: execution_policy.
+// Package runmeta reads the fields of run-metadata.json that the validators
+// consult: execution_policy, and the shape of process_deviations and
+// verifier_batches.
 package runmeta
 
 import (
 	"errors"
+	"strconv"
 
 	"audit-tool/internal/core"
 )
@@ -22,7 +24,8 @@ func (e FormatError) Error() string { return string(e) }
 var parseLimits = core.Limits{Depth: 64, Items: 1000, Fields: 1000, Values: 500000}
 
 // SourceOnly reports whether the run-metadata file at path declares
-// execution_policy "source-only". "pending", "sandboxed-source-and-local-only",
+// execution_policy "source-only". It also checks process_deviations and
+// verifier_batches, whose bad shape is a FormatError. "pending", "sandboxed-source-and-local-only",
 // or no execution_policy is false; any other string is a FormatError, so a
 // misspelling fails closed. A failure to read the file is the error of
 // core.ReadFile; text that is not a JSON object, or exceeds the limits, is
@@ -41,6 +44,9 @@ func SourceOnly(path string) (bool, error) {
 	if loc, key, dup := core.FirstDuplicate(root); dup {
 		return false, FormatError(core.DuplicateMessage(loc, key))
 	}
+	if err := checkProcessRecords(root); err != nil {
+		return false, err
+	}
 	policy := root.Get("execution_policy")
 	if policy == core.Undefined {
 		return false, nil
@@ -56,6 +62,108 @@ func SourceOnly(path string) (bool, error) {
 		return false, nil
 	}
 	return false, FormatError("$.execution_policy: expected \"pending\", \"source-only\", or \"sandboxed-source-and-local-only\"")
+}
+
+// maxBatch is the largest number of records one verifier may take.
+const maxBatch = 10
+
+// checkProcessRecords checks process_deviations and verifier_batches when
+// present: each a list of objects with exactly the documented fields, phase 3
+// or 5, 1 to 10 distinct fingerprints per batch, and no fingerprint in both a
+// Phase 3 and a Phase 5 batch of one agent.
+func checkProcessRecords(root *core.Object) error {
+	if v := root.Get("process_deviations"); v != core.Undefined {
+		list, ok := v.([]any)
+		if !ok {
+			return FormatError("$.process_deviations: expected an array")
+		}
+		for i, e := range list {
+			at := "$.process_deviations[" + strconv.Itoa(i) + "]"
+			o, err := exactObject(e, at, "agent_id", "kind", "reason")
+			if err != nil {
+				return err
+			}
+			if !core.IsSafeAgentID(o.Get("agent_id")) {
+				return FormatError(at + ".agent_id: expected a canonical lowercase agent ID")
+			}
+			if o.Get("kind") != "redelivery" {
+				return FormatError(at + ".kind: expected \"redelivery\"")
+			}
+			if !core.IsVisibleText(o.Get("reason"), 4096) {
+				return FormatError(at + ".reason: expected nonempty visible text")
+			}
+		}
+	}
+	v := root.Get("verifier_batches")
+	if v == core.Undefined {
+		return nil
+	}
+	list, ok := v.([]any)
+	if !ok {
+		return FormatError("$.verifier_batches: expected an array")
+	}
+	// phases[agent][fingerprint] is the set of phases that list it.
+	phases := map[string]map[string]string{}
+	for i, e := range list {
+		at := "$.verifier_batches[" + strconv.Itoa(i) + "]"
+		o, err := exactObject(e, at, "agent_id", "phase", "fingerprints")
+		if err != nil {
+			return err
+		}
+		agent, ok := o.Get("agent_id").(string)
+		if !ok || !core.IsSafeAgentID(agent) {
+			return FormatError(at + ".agent_id: expected a canonical lowercase agent ID")
+		}
+		n, isNum := o.Get("phase").(core.Number)
+		if !core.IsInteger(o.Get("phase")) || !isNum || (n.Raw != "3" && n.Raw != "5") {
+			return FormatError(at + ".phase: expected 3 or 5")
+		}
+		fps, ok := o.Get("fingerprints").([]any)
+		if !ok || len(fps) == 0 || len(fps) > maxBatch {
+			return FormatError(at + ".fingerprints: expected an array of 1 to " + strconv.Itoa(maxBatch) + " fingerprints")
+		}
+		seen := map[string]bool{}
+		for j, f := range fps {
+			fp, ok := f.(string)
+			if !ok || !core.IsFingerprint(fp) || seen[fp] {
+				return FormatError(at + ".fingerprints[" + strconv.Itoa(j) + "]: expected a distinct fingerprint")
+			}
+			seen[fp] = true
+			if phases[agent] == nil {
+				phases[agent] = map[string]string{}
+			}
+			if prior, ok := phases[agent][fp]; ok && prior != n.Raw {
+				return FormatError(at + ": agent " + strconv.Quote(agent) + " verifies fingerprint " + strconv.Quote(fp) + " in both Phase 3 and Phase 5")
+			}
+			phases[agent][fp] = n.Raw
+		}
+	}
+	return nil
+}
+
+// exactObject returns v as an object that has exactly the given keys.
+func exactObject(v any, at string, keys ...string) (*core.Object, error) {
+	o, ok := v.(*core.Object)
+	if !ok {
+		return nil, FormatError(at + ": expected an object")
+	}
+	for _, k := range keys {
+		if !o.Has(k) {
+			return nil, FormatError(at + ": missing field " + strconv.Quote(k))
+		}
+	}
+	if len(o.Keys) != len(keys) {
+		for _, k := range o.Keys {
+			known := false
+			for _, want := range keys {
+				known = known || k == want
+			}
+			if !known {
+				return nil, FormatError(at + ": unexpected field " + strconv.Quote(k))
+			}
+		}
+	}
+	return o, nil
 }
 
 // Describe is the one-line message for an error of SourceOnly.
