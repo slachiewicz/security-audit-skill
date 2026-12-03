@@ -38,7 +38,8 @@ func loadSchema() (*core.Object, error) {
 func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) (status int) {
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	metadata := fs.String("run-metadata", "", "run-metadata.json whose execution_policy the findings must respect")
-	usage := fmt.Sprintf("Usage: audit-tool %s [-run-metadata <run-metadata.json>] <path-to-findings.json>\n", name)
+	usage := fmt.Sprintf("Usage: audit-tool %s -run-metadata <run-metadata.json> <path-to-findings.json>\n", name) +
+		"Full audits pass -run-metadata; it may be omitted only for a standalone check, and must not be empty.\n"
 	if err := core.ParseFlags(fs, args, stderr, usage); err != nil {
 		return 1
 	}
@@ -47,7 +48,13 @@ func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) 
 		return 1
 	}
 	sourceOnly := false
-	if *metadata != "" {
+	given := false
+	fs.Visit(func(f *flag.Flag) { given = given || f.Name == "run-metadata" })
+	if given && *metadata == "" {
+		fmt.Fprint(stderr, usage)
+		return 1
+	}
+	if given {
 		var err error
 		sourceOnly, err = runmeta.SourceOnly(*metadata)
 		if err != nil {

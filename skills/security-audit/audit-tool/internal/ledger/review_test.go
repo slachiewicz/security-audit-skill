@@ -336,3 +336,34 @@ func TestValidateRunMetadata(t *testing.T) {
 		}
 	})
 }
+
+func TestValidateRunMetadataFlagMustNotBeEmpty(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "coverage-ledger.json")
+	if err := os.WriteFile(path, ledgerOf(covered(nil)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	meta := filepath.Join(dir, "run-metadata.json")
+	if err := os.WriteFile(meta, []byte(`{"execution_policy":"source-only"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		name string
+		args []string
+		exit int
+		want string
+	}{
+		{"omitted", []string{path}, 0, "PASS"},
+		{"valid file", []string{"-run-metadata", meta, path}, 0, "PASS"},
+		{"empty with equals", []string{"-run-metadata=", path}, 1, "Usage:"},
+		{"empty argument", []string{"-run-metadata", "", path}, 1, "Usage:"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			var out, errb bytes.Buffer
+			code := Run("validate-ledger", c.args, nil, &out, &errb)
+			if code != c.exit || !strings.Contains(out.String()+errb.String(), c.want) {
+				t.Errorf("exit %d stdout %q stderr %q", code, out.String(), errb.String())
+			}
+		})
+	}
+}

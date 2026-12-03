@@ -567,3 +567,27 @@ func TestRunMetadataFailures(t *testing.T) {
 		t.Errorf("flag without a findings file: %d", status)
 	}
 }
+
+func TestRunMetadataFlagMustNotBeEmpty(t *testing.T) {
+	dir := t.TempDir()
+	findings := writeJSONFile(t, dir, "findings.json", []any{confirmedSource()})
+	meta := writeJSONFile(t, dir, "run-metadata.json", obj{"execution_policy": "source-only"})
+	for _, c := range []struct {
+		name string
+		args []string
+		exit int
+		want string
+	}{
+		{"omitted", []string{findings}, 0, "PASS"},
+		{"valid file", []string{"-run-metadata", meta, findings}, 0, "PASS"},
+		{"empty with equals", []string{"-run-metadata=", findings}, 1, "Usage:"},
+		{"empty argument", []string{"-run-metadata", "", findings}, 1, "Usage:"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			status, stdout, stderr := runWithMetadata(c.args...)
+			if status != c.exit || !strings.Contains(stdout+stderr, c.want) {
+				t.Errorf("exit %d stdout %q stderr %q", status, stdout, stderr)
+			}
+		})
+	}
+}

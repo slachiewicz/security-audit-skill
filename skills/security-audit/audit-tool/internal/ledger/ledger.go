@@ -50,7 +50,8 @@ func checkText(contents []byte) (ledger any, errs []string, fail string) {
 	return ledger, validateDocument(ledger), ""
 }
 
-const validateUsage = "Usage: audit-tool validate-ledger [-run-metadata <run-metadata.json>] <path-to-coverage-ledger.json>\n"
+const validateUsage = "Usage: audit-tool validate-ledger -run-metadata <run-metadata.json> <path-to-coverage-ledger.json>\n" +
+	"Full audits pass -run-metadata; it may be omitted only for a standalone check, and must not be empty.\n"
 
 func runValidate(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("validate-ledger", flag.ContinueOnError)
@@ -63,7 +64,13 @@ func runValidate(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	sourceOnly := false
-	if *metadata != "" {
+	given := false
+	fs.Visit(func(f *flag.Flag) { given = given || f.Name == "run-metadata" })
+	if given && *metadata == "" {
+		fmt.Fprint(stderr, validateUsage)
+		return 1
+	}
+	if given {
 		var err error
 		sourceOnly, err = runmeta.SourceOnly(*metadata)
 		if err != nil {
