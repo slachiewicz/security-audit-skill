@@ -3,7 +3,7 @@
 
 Trusted definitions: read these before trusting any theorem stated over them.
 They model `validateAttempts` in
-`skills/security-audit/validate-coverage-ledger.cjs`. A history lists the
+`skills/security-audit/audit-tool/internal/ledger/validate.go`. A history lists the
 archived attempts in wave order, followed by the live state as its last entry.
 Agent IDs are natural numbers. Paths, artifacts, fingerprints, and statuses
 are abstracted away, as in `formal/tla/LedgerIndependence.tla`.
