@@ -972,6 +972,30 @@
   "stderr": "ERROR: $[0].attempts[1].local_checks[0].agent_id: prior assignment owner evidence must remain in its earlier attempt\nERROR: $[0].attempts[1].local_checks[0].artifact: artifact from an earlier attempt cannot be reused\nFAIL: 2 validation error(s)\n"
  },
  {
+  "name": "two live local checks share an artifact",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "archived attempt with two checks sharing an artifact",
+  "exit": 0,
+  "stdout": "PASS: 1 coverage units valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "artifact reused across two archived attempts",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].attempts[1].local_checks[0].artifact: local check requires an artifact owned by agent \"hunter-2\"\nERROR: $[0].attempts[1].local_checks[0].artifact: artifact from an earlier attempt cannot be reused\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "live artifact reuses a shared archived artifact",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].artifact: artifact from an archived attempt cannot be reused\nERROR: $[0].local_checks[0].artifact: local check requires an artifact owned by agent \"hunter-2\"\nFAIL: 2 validation error(s)\n"
+ },
+ {
   "name": "unordered attempts",
   "exit": 1,
   "stdout": "",

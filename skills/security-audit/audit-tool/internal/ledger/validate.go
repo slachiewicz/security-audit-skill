@@ -456,6 +456,7 @@ func validateAttempts(value any, unit *core.Object, base string, errs *core.ErrL
 		validateStateInvariants(attempt, attemptBase, errs)
 
 		checks, hasChecks := asArray(attempt.Get("local_checks"))
+		attemptArtifacts := map[string]bool{}
 		if hasChecks {
 			for checkIndex, c := range checks {
 				check, ok := asObject(c)
@@ -472,9 +473,14 @@ func validateAttempts(value any, unit *core.Object, base string, errs *core.ErrL
 					errs.Push(loc + ".artifact: artifact from an earlier attempt cannot be reused")
 				}
 				if art, ok := check.Get("artifact").(string); ok && isStr(check.Get("method"), "local") {
-					priorArtifacts[art] = true
+					attemptArtifacts[art] = true
 				}
 			}
+		}
+		// Bar this attempt's artifacts only from later attempts: several checks
+		// of one attempt may share an artifact.
+		for art := range attemptArtifacts {
+			priorArtifacts[art] = true
 		}
 		if hasFreshOwner {
 			priorOwners[agent.(string)] = true

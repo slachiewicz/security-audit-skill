@@ -480,6 +480,21 @@ func TestReopen(t *testing.T) {
 	})
 }
 
+func TestReopenWithSharedArtifact(t *testing.T) {
+	t.Run("two local checks of one attempt share an artifact", func(t *testing.T) {
+		u := mk("h-shared", M{
+			"status": "covered", "agent_id": "hunter-1", "reviewed_paths": A{"src/router.ts"},
+			"local_checks": A{localCheck("hunter-1"), localCheck("hunter-1")},
+		})
+		e := newEnv(t, []M{u})
+		e.artifact("agents/hunter-1/artifacts/result.txt")
+		if code, _, stderr := runValidateFile(e.path); code != 0 {
+			t.Fatalf("live unit does not validate: %s", stderr)
+		}
+		e.ok("reopen", "-id", idOf("h-shared"), "-reason", "The critic found an unchecked parallel path.")
+	})
+}
+
 func TestUnassign(t *testing.T) {
 	t.Run("legal transition", func(t *testing.T) {
 		e := newEnv(t, fixtureUnits())

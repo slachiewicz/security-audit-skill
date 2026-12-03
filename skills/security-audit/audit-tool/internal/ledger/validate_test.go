@@ -277,6 +277,23 @@ func corpus() []fixture {
 		},
 		"wave": 3, "status": "in_progress", "agent_id": "hunter-3",
 	})), "prior assignment owner evidence must remain in its earlier attempt", "artifact from an earlier attempt cannot be reused"))
+	// Checks of one attempt may share an artifact; a later attempt may not reuse it.
+	sharedLive := A{localCheck("hunter-1"), localCheck("hunter-1", M{"reviewed_paths": A{"src/router.ts"}})}
+	add(ok("two live local checks share an artifact", ledgerOf(covered(M{"local_checks": sharedLive}))))
+	add(ok("archived attempt with two checks sharing an artifact", ledgerOf(unit(M{
+		"attempts": A{archivedAttempt(M{"local_checks": sharedLive})}, "wave": 2, "status": "in_progress", "agent_id": "hunter-2",
+	}))))
+	add(bad("artifact reused across two archived attempts", ledgerOf(unit(M{
+		"attempts": A{
+			archivedAttempt(M{"local_checks": A{localCheck("hunter-1")}}),
+			archivedAttempt(M{"wave": 2, "agent_id": "hunter-2", "local_checks": A{localCheck("hunter-2", M{"artifact": "agents/hunter-1/artifacts/result.txt"})}}),
+		},
+		"wave": 3, "status": "in_progress", "agent_id": "hunter-3",
+	})), "artifact from an earlier attempt cannot be reused"))
+	add(bad("live artifact reuses a shared archived artifact", ledgerOf(unit(M{
+		"attempts": A{archivedAttempt(M{"local_checks": sharedLive})}, "wave": 2, "status": "covered", "agent_id": "hunter-2",
+		"reviewed_paths": A{"src/router.ts"}, "local_checks": A{localCheck("hunter-2", M{"artifact": "agents/hunter-1/artifacts/result.txt"})},
+	})), "artifact from an archived attempt cannot be reused"))
 	add(bad("unordered attempts", ledgerOf(unit(M{
 		"attempts": A{archivedAttempt(), archivedAttempt(M{"wave": 1, "agent_id": "hunter-2", "local_checks": A{sourceCheck("hunter-2")}})},
 		"wave":     3, "status": "in_progress", "agent_id": "hunter-3",
