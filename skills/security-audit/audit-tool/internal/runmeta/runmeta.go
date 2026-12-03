@@ -22,10 +22,12 @@ func (e FormatError) Error() string { return string(e) }
 var parseLimits = core.Limits{Depth: 64, Items: 1000, Fields: 1000, Values: 500000}
 
 // SourceOnly reports whether the run-metadata file at path declares
-// execution_policy "source-only". Any other string, or no execution_policy, is
-// false. A failure to read the file is the error of core.ReadFile; text that is
-// not a JSON object, or exceeds the limits, is ErrMalformed; a repeated key or
-// an execution_policy of another type is a FormatError.
+// execution_policy "source-only". "pending", "sandboxed-source-and-local-only",
+// or no execution_policy is false; any other string is a FormatError, so a
+// misspelling fails closed. A failure to read the file is the error of
+// core.ReadFile; text that is not a JSON object, or exceeds the limits, is
+// ErrMalformed; a repeated key or an execution_policy of another type is a
+// FormatError.
 func SourceOnly(path string) (bool, error) {
 	data, err := core.ReadFile(path, core.MaxInputBytes)
 	if err != nil {
@@ -47,7 +49,13 @@ func SourceOnly(path string) (bool, error) {
 	if !ok {
 		return false, FormatError("$.execution_policy: expected a string, got " + core.TypeName(policy))
 	}
-	return s == "source-only", nil
+	switch s {
+	case "source-only":
+		return true, nil
+	case "pending", "sandboxed-source-and-local-only":
+		return false, nil
+	}
+	return false, FormatError("$.execution_policy: expected \"pending\", \"source-only\", or \"sandboxed-source-and-local-only\"")
 }
 
 // Describe is the one-line message for an error of SourceOnly.
