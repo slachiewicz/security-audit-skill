@@ -429,6 +429,19 @@ func TestCleanRunOutput(t *testing.T) {
 
 func TestUsage(t *testing.T) {
 	var out, errb bytes.Buffer
+	for name, args := range map[string][]string{
+		"none":                {},
+		"empty path":          {""},
+		"two paths":           {"a.json", "b.json"},
+		"flag after path":     {"ledger.json", "-run-metadata", "meta.json"},
+		"flag after two args": {"ledger.json", "extra", "-run-metadata"},
+	} {
+		errb.Reset()
+		if code := Run("validate-ledger", args, nil, &out, &errb); code != 1 || !strings.HasPrefix(errb.String(), "Usage:") {
+			t.Errorf("%s: got %d %q", name, code, errb.String())
+		}
+	}
+	errb.Reset()
 	if code := Run("validate-ledger", nil, nil, &out, &errb); code != 1 || !strings.Contains(errb.String(), "Usage:") {
 		t.Fatalf("got %d %q", code, errb.String())
 	}

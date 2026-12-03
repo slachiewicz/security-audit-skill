@@ -42,7 +42,7 @@ func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) 
 	if err := core.ParseFlags(fs, args, stderr, usage); err != nil {
 		return 1
 	}
-	if fs.NArg() == 0 || fs.Arg(0) == "" {
+	if fs.NArg() != 1 || fs.Arg(0) == "" {
 		fmt.Fprint(stderr, usage)
 		return 1
 	}

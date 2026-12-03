@@ -400,9 +400,15 @@ func TestInputBoundariesAndStatusLines(t *testing.T) {
 	if status := Run("validate-findings", nil, nil, &stdout, &stderr); status != 1 || !strings.HasPrefix(stderr.String(), "Usage: audit-tool validate-findings") {
 		t.Fatalf("usage: %d %q", status, stderr.String())
 	}
-	stderr.Reset()
-	if status := Run("validate-findings", []string{""}, nil, &stdout, &stderr); status != 1 || !strings.HasPrefix(stderr.String(), "Usage:") {
-		t.Fatalf("empty path: %d %q", status, stderr.String())
+	for name, args := range map[string][]string{
+		"empty path":      {""},
+		"two paths":       {"a.json", "b.json"},
+		"flag after path": {"findings.json", "-run-metadata", "meta.json"},
+	} {
+		stderr.Reset()
+		if status := Run("validate-findings", args, nil, &stdout, &stderr); status != 1 || !strings.HasPrefix(stderr.String(), "Usage:") {
+			t.Fatalf("%s: %d %q", name, status, stderr.String())
+		}
 	}
 }
 

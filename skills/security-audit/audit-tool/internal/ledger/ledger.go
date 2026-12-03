@@ -58,7 +58,7 @@ func runValidate(args []string, stdout, stderr io.Writer) int {
 	if err := core.ParseFlags(fs, args, stderr, validateUsage); err != nil {
 		return 1
 	}
-	if fs.NArg() == 0 || fs.Arg(0) == "" {
+	if fs.NArg() != 1 || fs.Arg(0) == "" {
 		fmt.Fprint(stderr, validateUsage)
 		return 1
 	}
