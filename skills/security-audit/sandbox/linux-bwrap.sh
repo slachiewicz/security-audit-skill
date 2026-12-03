@@ -115,18 +115,45 @@ backing_file() {
   case $dev in /dev/loop[0-9]*) cat "/sys/block/${dev#/dev/}/loop/backing_file" 2>/dev/null ;; esac
 }
 
+# The user's home directory from the password database; the parent may
+# launch this script from an empty environment.
+home_dir() {
+  local entry home
+  entry=$(getent passwd "$(id -u)") || die "no password entry for uid $(id -u)"
+  home=$(printf '%s\n' "$entry" | cut -d: -f6)
+  { [ -n "$home" ] && [ -d "$home" ]; } || die "home directory of uid $(id -u) not found"
+  real "$home"
+}
+
 # A read-only source may not expose the whole host, the user's home, runtime
-# sockets, or kernel interfaces, and may not contain scratch.
+# sockets, host configuration or temporary files, or kernel interfaces, and
+# may not contain scratch. /etc/java-* is allowed; run binds it anyway.
 ro_source_ok() {
   local what=$1 dir=$2 scratch=$3 home
-  home=$(real "$HOME")
+  home=$(home_dir)
   case $dir in
-    / | /run | /run/* | /proc | /proc/* | /sys | /sys/* | /dev | /dev/*)
+    /etc/java-*) ;;
+    / | /run | /run/* | /proc | /proc/* | /sys | /sys/* | /dev | /dev/* | /tmp | /tmp/* | /var | /var/* | /etc | /etc/*)
       die "run: $what $dir exposes host state" ;;
   esac
   case "$home/" in "$dir/"*) die "run: $what $dir contains the home directory" ;; esac
   nested "$dir" "$scratch" && die "run: $what $dir and scratch must not be the same or nested"
   return 0
+}
+
+# version_at_least ACTUAL MINIMUM: dotted numeric comparison.
+version_at_least() {
+  [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n 1)" = "$2" ]
+}
+
+# --disable-userns needs bubblewrap 0.8.0; OOMPolicy on a scope needs
+# systemd 253. Older hosts fail closed.
+versions_ok() {
+  local b s
+  b=$(bwrap --version 2>/dev/null | awk '{print $2}')
+  s=$(systemd-run --version 2>/dev/null | awk 'NR==1 {print $2}')
+  { [ -n "$b" ] && version_at_least "$b" 0.8.0; } || die "bubblewrap 0.8.0 or later is required (found ${b:-none})"
+  { [ -n "$s" ] && is_uint "$s" && [ "$s" -ge 253 ]; } || die "systemd 253 or later is required (found ${s:-none})"
 }
 
 controllers_ok() {
@@ -215,8 +242,8 @@ cmd_run() {
     case $name in HOME | TMPDIR | PWD) die "run: $name is fixed inside scratch" ;; esac
     setenv+=(--setenv "$name" "${e#*=}")
   done
+  versions_ok
   controllers_ok
-  export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
   local -a scope=(--user --scope --quiet --collect --expand-environment=no)
   if [ -n "$unit" ]; then scope+=(--unit "$unit"); fi
   # RLIMIT_NPROC counts every task of this user on the host, so it allows the
@@ -283,7 +310,12 @@ cmd_selftest() {
   mkdir "$st_base/target" "$st_base/cache" "$st_base/scratch" "$st_base/victim"
   echo original >"$st_base/target/file"
   st_scratch=$st_base/scratch
-  "$self" mount -scratch "$st_scratch" -size-mb 16 >/dev/null
+  local none='{"no_external_network":false,"empty_allowlisted_environment":false,"read_only_target_and_toolchain":false,"scratch_only_writes":false,"resource_limits":false}'
+  if ! (versions_ok) || ! "$self" mount -scratch "$st_scratch" -size-mb 16 >/dev/null; then
+    note "host setup failed; no control can be proven"
+    echo "$none"
+    return 1
+  fi
 
   local net=false envc=false ro=false writes=false limits=false
 
@@ -444,6 +476,8 @@ except OSError:
 }
 
 self=$(cd "$(dirname "$0")" && pwd -P)/${0##*/}
+# systemd-run --user and systemctl --user find the user manager through it.
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 [ "$(uname -s)" = Linux ] || die "Linux only; on macOS run audits that need execution on a Linux host"
 [ $# -gt 0 ] || die "usage: $prog mount|umount|run|selftest ..."
 sub=$1

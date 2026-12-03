@@ -498,6 +498,24 @@
   "stderr": "ERROR: $[0].local_checks[0].artifact: a promoted result file is the agent's statement, not evidence\nFAIL: 1 validation error(s)\n"
  },
  {
+  "name": "result file as artifact Result.json",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].artifact: a promoted result file is the agent's statement, not evidence\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "result file as artifact RESULT.JSON",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].artifact: a promoted result file is the agent's statement, not evidence\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "result file as artifact result-2.JSON",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].local_checks[0].artifact: a promoted result file is the agent's statement, not evidence\nFAIL: 1 validation error(s)\n"
+ },
+ {
   "name": "nested result name is an ordinary artifact",
   "exit": 0,
   "stdout": "PASS: 1 coverage units valid\n",

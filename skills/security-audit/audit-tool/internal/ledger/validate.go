@@ -104,11 +104,16 @@ func isOwnedArtifactPath(v any, agentID any) bool {
 // agent's artifacts, they hold the agent's statement, never evidence.
 var resultFiles = []string{"result.json", "result-2.json"}
 
-// isResultFile reports whether an owned artifact path is a promoted result file.
+// isResultFile reports whether an owned artifact path is a promoted result
+// file. Case is ignored, since a case-insensitive file system resolves
+// Result.json to the same file.
 func isResultFile(v any, agentID any) bool {
-	prefix := "agents/" + agentID.(string) + "/artifacts/"
+	rest, ok := strings.CutPrefix(v.(string), "agents/"+agentID.(string)+"/artifacts/")
+	if !ok {
+		return false
+	}
 	for _, name := range resultFiles {
-		if v.(string) == prefix+name {
+		if strings.EqualFold(rest, name) {
 			return true
 		}
 	}

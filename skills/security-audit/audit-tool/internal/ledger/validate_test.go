@@ -145,7 +145,7 @@ func corpus() []fixture {
 	add(ok("path of 4096 bytes", ledgerOf(unit(M{"starting_paths": A{strings.Repeat("a/", 2047) + "a"}}))))
 	add(bad("escaped ASCII in artifact", ledgerOf(unit(M{"status": "covered", "agent_id": "hunter-1", "reviewed_paths": A{"src/router.ts"},
 		"local_checks": A{localCheck("hunter-1", M{"artifact": "agents/hunter-1/artifacts/a%41.txt"})}})), "local check requires an artifact owned by agent"))
-	for _, name := range []string{"result.json", "result-2.json"} {
+	for _, name := range []string{"result.json", "result-2.json", "Result.json", "RESULT.JSON", "result-2.JSON"} {
 		add(bad("result file as artifact "+name, ledgerOf(unit(M{"status": "covered", "agent_id": "hunter-1", "reviewed_paths": A{"src/router.ts"},
 			"local_checks": A{localCheck("hunter-1", M{"artifact": "agents/hunter-1/artifacts/" + name})}})), "a promoted result file is the agent's statement, not evidence"))
 	}

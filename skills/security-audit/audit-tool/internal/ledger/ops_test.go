@@ -288,12 +288,14 @@ func TestClose(t *testing.T) {
 	})
 	t.Run("refuses a result file as artifact", func(t *testing.T) {
 		e := newEnv(t, fixtureUnits())
-		e.artifact("agents/hunter-1/artifacts/result.json")
-		res := e.write("result.json", hunterResult(resultUnit(id, "covered", M{
-			"checks": A{localCheck("hunter-1", M{"artifact": "agents/hunter-1/artifacts/result.json"})},
-		})))
-		if msg := e.refused("close", "-id", id, "-result", res); !strings.Contains(msg, "not evidence") {
-			t.Error(msg)
+		for _, name := range []string{"result.json", "Result.json", "RESULT.JSON", "result-2.JSON"} {
+			e.artifact("agents/hunter-1/artifacts/" + name)
+			res := e.write("result.json", hunterResult(resultUnit(id, "covered", M{
+				"checks": A{localCheck("hunter-1", M{"artifact": "agents/hunter-1/artifacts/" + name})},
+			})))
+			if msg := e.refused("close", "-id", id, "-result", res); !strings.Contains(msg, "not evidence") {
+				t.Errorf("%s: %s", name, msg)
+			}
 		}
 	})
 	t.Run("legal candidate and blocked", func(t *testing.T) {
