@@ -17,7 +17,7 @@ During reconnaissance, run the read-only inventory and treat its output as leads
 
 The scanner needs no output directory, so it also runs in guidance mode.
 
-It builds, elaborates, and model-checks nothing, and it does not read inside a `.lake` directory. It walks the whole tree. If it prints `WARNING: scan truncated` on standard error (more than 1,000 hits, more than 100,000 formal files, or directories nested deeper than 256), the inventory is partial: say so, and narrow the target. `Scanner leads` at the end of this file maps each rule to a class.
+It builds, elaborates, and model-checks nothing, and it does not read inside a `.lake` directory. It walks the whole tree. If it prints `WARNING: scan truncated` on standard error (more than 1,000 hits, more than 100,000 formal files, or directories nested deeper than 256), the inventory is partial: say so, and narrow the target. It also prints the warning when a formal file or directory is unreadable, oversized, a symlink, or a special file. Narrowing the target does not help for those: read the named files by hand. `Scanner leads` at the end of this file maps each rule to a class.
 
 Tool facts in this file were checked against Lean 4.36.0 and TLC 2.19 (tla2tools 1.7.4) in December 2026. Commands and flags change; read the installed tool's own help before relying on one.
 
