@@ -26,6 +26,7 @@ func TestSourceOnly(t *testing.T) {
 		{"unknown policy", `{"execution_policy":"anything"}`, false, nil, true},
 		{"absent", `{}`, false, nil, false},
 		{"other keys are free", `{"sandbox_controls":{"a":[1,2.5]},"note":null}`, false, nil, false},
+		{"process records", `{"execution_policy":"source-only","process_deviations":[{"agent_id":"h-a","kind":"redelivery","reason":"result pasted"}],"verifier_batches":[{"agent_id":"v-1","phase":3,"fingerprints":["fp-a","fp-b"]}]}`, true, nil, false},
 		{"repeated key", `{"execution_policy":"pending","execution_policy":"source-only"}`, false, nil, true},
 		{"repeated key, same value", `{"execution_policy":"pending","execution_policy":"pending"}`, false, nil, true},
 		{"repeated key elsewhere", `{"execution_policy":"source-only","a":{"k":1,"k":2}}`, false, nil, true},

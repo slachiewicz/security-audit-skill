@@ -277,6 +277,15 @@ func TestClose(t *testing.T) {
 		want[1]["status"], want[1]["reviewed_paths"], want[1]["local_checks"] = "covered", A{"src/router.ts"}, A{sourceCheck("hunter-1")}
 		e.expect(got, want, 1)
 	})
+	t.Run("ignores prior_record_status", func(t *testing.T) {
+		e := newEnv(t, fixtureUnits())
+		result := hunterResult(resultUnit(id, "covered", nil))
+		result["prior_record_status"] = A{M{"fingerprint": "fp-prior", "status": "still_present", "evidence": A{M{"file": "src/router.ts", "line": 3}}}}
+		got := e.ok("close", "-id", id, "-result", e.write("result.json", result))
+		want := fixtureUnits()
+		want[1]["status"], want[1]["reviewed_paths"], want[1]["local_checks"] = "covered", A{"src/router.ts"}, A{sourceCheck("hunter-1")}
+		e.expect(got, want, 1)
+	})
 	t.Run("legal candidate and blocked", func(t *testing.T) {
 		e := newEnv(t, fixtureUnits())
 		e.artifact("agents/hunter-1/artifacts/result.txt")

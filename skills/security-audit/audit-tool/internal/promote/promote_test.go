@@ -155,6 +155,25 @@ func TestEnforcesPerFileAndCumulativeLimits(t *testing.T) {
 	}
 }
 
+// The skill promotes an agent's result file with a 1048576-byte limit.
+func TestPromotesAResultFileAtTheResultLimit(t *testing.T) {
+	d := setup(t)
+	body := strings.Repeat("r", 1048576)
+	write(t, d.scratch, "result.json", body)
+	write(t, d.scratch, "result-2.json", body+"r")
+	code, result, _ := promote(t, d, "1048576", "1048576", "result.json", "result-2.json")
+	if code != exitRejected || len(result.Promoted) != 1 || len(result.Rejected) != 1 {
+		t.Fatalf("code %d, result %+v", code, result)
+	}
+	sum := sha256.Sum256([]byte(body))
+	if p := result.Promoted[0]; p.Path != "result.json" || p.Bytes != 1048576 || p.SHA256 != hex.EncodeToString(sum[:]) {
+		t.Fatalf("promoted %+v", p)
+	}
+	if result.Rejected[0].Path != "result-2.json" {
+		t.Fatalf("rejected %+v", result.Rejected)
+	}
+}
+
 func TestRejectsLinksAndSpecialFiles(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("needs POSIX links and FIFOs")

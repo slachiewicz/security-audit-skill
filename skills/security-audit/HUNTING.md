@@ -6,21 +6,21 @@ The parent assigns `planned` ledger units to `general` agents. Use enough focuse
 
 When a budget or profile caps hunter count, assign units in priority order and record the ordering rationale in the ledger. Rank by: (1) unauthenticated or lowest-trust entry surfaces before authenticated ones; (2) boundaries protecting the most valuable resources (credentials, cross-tenant data, code execution, release authority); (3) prior-run gaps, revalidation targets, and changed source before same-source re-passes; (4) units whose class historically yields confirmed findings for this target type over speculative ones. Ties break lexicographically by `coverage_id` so runs stay deterministic.
 
-Before launch, the parent creates each agent's `scratch/` and parent-owned `artifacts/` directories and runs `audit-tool ledger assign -ledger <output-dir>/coverage-ledger.json -id <coverage_id> -agent <agent_id>` for each assigned unit, which sets `in_progress` and a canonical lowercase `agent_id` and creates nothing on disk. It also fixes the agent's retained-file allowlist and starts `audit-tool promote -hold` for that agent as `SKILL.md` describes under Write isolation. Hunters read source and parent-provided context, write only to their unique `scratch/`, and return one structured result through the Task tool. They never write retained artifacts or edit target source, `architecture.md`, `coverage-ledger.json`, `findings.json`, or another agent's files.
+Before launch, the parent creates each agent's `scratch/` and parent-owned `artifacts/` directories and runs `audit-tool ledger assign -ledger <output-dir>/coverage-ledger.json -id <coverage_id> -agent <agent_id>` for each assigned unit, which sets `in_progress` and a canonical lowercase `agent_id` and creates nothing on disk. It also fixes the agent's retained-file allowlist and starts `audit-tool promote -hold` for that agent as `SKILL.md` describes under Write isolation. Hunters read source and parent-provided context, write only to their unique `scratch/`, and deliver one structured result through the result channel below. They never write retained artifacts or edit target source, `architecture.md`, `coverage-ledger.json`, `findings.json`, or another agent's files.
 
 ## Required hunter prompt
 
 Every hunter prompt contains these parts in this order:
 
-1. A two-sentence role preamble: the hunter's goal is to find source-grounded security invariant failures in its assigned units, and it must return exactly one JSON object matching the structured-result contract at the end of this prompt.
+1. A two-sentence role preamble: the hunter's goal is to find source-grounded security invariant failures in its assigned units, and it must deliver exactly one JSON object matching the structured-result contract at the end of this prompt through the result channel.
 2. `architecture.md` verbatim.
 3. Assigned coverage IDs, subsystem, boundary, repository-relative starting paths, and each unit's assignment block map from `coverage-ledger.json`.
 4. The exact selected blocks, copied verbatim: each selected ordinary attack-class block from `ATTACK-CLASSES.md`, and from each selected companion its `Core discipline`, each chosen attack-class subsection, `Universal moves`, and `Validation rules`. Ordinary blocks are self-contained and carry no companion-style `Core discipline`, `Universal moves`, or `Validation rules` sections. Do not send block or companion names alone.
 5. Explicit excluded ordinary and companion blocks with a reason for each exclusion.
 6. The core hunting method below.
 7. The core validation rules below.
-8. Carried same-source prior confirmed exclusions, each limited to fingerprint, title, and root cause, plus peer-owned current coverage IDs that this hunter must not duplicate.
-9. The run's `execution_policy` and, for `source-only`, each missing sandbox control, with the instruction to execute nothing in that case. The unique scratch/artifact paths, safe agent ID, the predeclared scratch-relative file names the parent will promote (generic slots such as `evidence/check-1.txt`) and the per-file and cumulative promotion byte limits (in a `source-only` run, instead a statement that no file is promoted), and the structured-result contract, including the Structured hunter result block below and the `confirmed` branches (one per evidence basis) and the `needs_validation` branch of `report-schema.json` copied verbatim.
+8. Carried same-source prior confirmed exclusions, each limited to fingerprint, title, and root cause, plus peer-owned current coverage IDs that this hunter must not duplicate. Any other prior record the parent linked to an assigned unit, with its fingerprint, for `prior_record_status`.
+9. The run's `execution_policy` and, for `source-only`, each missing sandbox control, with the instruction to execute nothing in that case. The unique scratch/artifact paths, safe agent ID, the predeclared scratch-relative file names the parent will promote (generic slots such as `evidence/check-1.txt`) and the per-file and cumulative promotion byte limits (in a `source-only` run, instead a statement that no evidence file is promoted), the result channel (write the result to scratch-relative `result.json` within 1048576 bytes, end with exactly the `result_file` message, and never paste the result), and the structured-result contract, including the Structured hunter result block below and the `confirmed` branches (one per evidence basis) and the `needs_validation` branch of `report-schema.json` copied verbatim.
 
 The prompt may be a parent-owned file instead of inline Task text. The parent builds it by extracting the text verbatim (a script is fine), keeps it outside every agent directory and sandbox, and sends a Task prompt with the two-sentence role preamble and an instruction to read that file first, before anything else. The verbatim requirement above then applies to the file. The same holds for verifier and critic prompts.
 
@@ -78,7 +78,10 @@ do not execute: return needs_validation with that exact blocker, unless the resu
 unit test, minimal function harness, dummy-tenant service call, small malformed
 fixture, deterministic race schedule, or locally rendered policy.
 A model counterexample is a hypothesis until you replay it on the implementation.
-The sandbox provides all five controls: no external network, an empty allowlisted environment, a read-only target and toolchain, scratch-only writes, and resource limits.
+When execution_policy is sandboxed-source-and-local-only, the sandbox provides all five
+controls: no external network, an empty allowlisted environment, a read-only target and
+toolchain, scratch-only writes, and resource limits. When it is source-only, execute no
+target code; you may still run your own formatting script in scratch (python3 -I).
 Do not install or fetch tools. Toolchain and dependency caches are shared, read-only, and populated by the parent:
 never copy one into scratch, and write your own build outputs to scratch. If a tool
 cannot keep its outputs apart from the shared cache, record the check as blocked.
@@ -134,9 +137,17 @@ Local execution is for confirmation, not impact expansion:
 
 The sandbox starts with an empty environment, gives target code no external network or host writable path, and enforces explicit low resource and time limits for every check, not only checks expected to be expensive. Scratch output remains target-controlled after exit. Promote it only with `audit-tool promote`, as `SKILL.md` describes. Missing any sandbox or promotion capability does not erase a source-grounded candidate; represent the exact blocker in `needs_validation`.
 
+## Result channel
+
+Hunters and verifiers deliver their results the same way, in every execution policy. The agent writes its result to the scratch-relative file `result.json`. Its final message is exactly `{"result_file":"result.json","bytes":<n>,"sha256":"<hex>"}`, where `bytes` and `sha256` describe that file. It never pastes the result into the message.
+
+The parent declares `result.json` and `result-2.json` as promotion names in every run, `source-only` included, with a result limit of 1048576 bytes. Before launch it starts a result helper, `audit-tool promote -hold` for `result.json` with `-max-file-bytes 1048576 -max-total-bytes 1048576`, separate from any evidence helper. Once the agent has returned and its sandbox has terminated, it writes the line to that helper and reads only the promoted copy in `artifacts/`. It discards the result when the helper rejects the file, or when the promoted byte count or SHA-256 differs from the final message. A promoted result file is the agent's statement, never evidence; no check cites it as `artifact`.
+
+A delivery fault is a result in the wrong place or form (pasted into the message, written under another name, or not one JSON object), a name the parent did not declare, a byte count or SHA-256 that differs from the final message, a truncated file, or a structural refusal by `ledger close`. A wrong security conclusion is never a delivery fault. The parent never edits or completes a faulty result. It may ask the same agent once to redeliver as `result-2.json` by continuing that agent (SendMessage or the platform's equivalent), sending only the refusal text. Before that it starts a result helper for `result-2.json`. A continuation is not a new invocation. The parent records it in `run-metadata.json` as a `process_deviations` entry `{"agent_id", "kind": "redelivery", "reason"}`. A second fault, or a fault the parent does not send back, discards the result.
+
 ## Structured hunter result
 
-Return exactly one JSON object, with no surrounding prose:
+Write exactly one JSON object, with no surrounding prose, to scratch-relative `result.json`, and end with the final message the result channel defines:
 
 ```json
 {
@@ -161,6 +172,13 @@ Return exactly one JSON object, with no surrounding prose:
   ],
   "candidates": [],
   "hardening": ["concrete non-finding note"],
+  "prior_record_status": [
+    {
+      "fingerprint": "prior record linked to an assigned unit",
+      "status": "fixed|still_present|changed|not_reproduced",
+      "evidence": [{"file": "repo/relative/path", "line": 1}]
+    }
+  ],
   "uncovered": [
     {
       "surface": "...",
@@ -174,7 +192,9 @@ Return exactly one JSON object, with no surrounding prose:
 }
 ```
 
-The parent rejects a hunter result in which an assigned coverage ID is missing or repeated in `units`, or an unassigned ID appears. The tool checks only the one `-id` it closes, so it does not catch this.
+The parent rejects a hunter result in which an assigned coverage ID is missing or repeated in `units`, or an unassigned ID appears. The tool checks only the one `-id` it closes, so it does not catch this. A result pasted into the final message or written under another name than `result.json` (or `result-2.json` on redelivery) is a delivery fault.
+
+`prior_record_status` is optional. It holds one entry for each prior record the parent linked to an assigned unit, with its status and the current source location that shows it. It is the hunter's statement for planning and for the verifier; only a verifier changes a record's verdict. `ledger close` ignores it.
 
 The tool refuses a hunter result unless all of these hold:
 
@@ -194,7 +214,7 @@ Every assigned coverage ID appears exactly once in `units`. A `covered` unit nee
 
 ## Parent consolidation and ledger update
 
-The parent validates each unit result, maps it to exactly one assigned `coverage_id`, and applies it with `audit-tool ledger close -ledger <output-dir>/coverage-ledger.json -id <coverage_id> -result <file>`, which changes only that unit. Reject duplicate or absent IDs, unsafe unit or check agent IDs, source checks with artifacts, and local artifacts that trusted parent-side code did not promote into the check owner's artifacts subtree before the call. `close` refuses a result in which any check's `agent_id` is not the unit's assignment owner, because verifier evidence only ever arrives through `add-check`, and it copies the unit's `reviewed_paths`, its `checks` into `local_checks`, candidate fingerprints, and unresolved facts into the ledger, and refuses a result that would leave it invalid. Retain each hunter's `hardening` list in a parent bookkeeping field on the relevant units (outside the semantic fields, which the tool does not manage) so Phase 6 can report it. The notes are unverified agent output: before Phase 6 the parent re-checks each against source, and a note it cannot re-check goes into the report marked unverified. A failed, malformed, or unsupported conclusion is not closed: the parent returns the unit to `planned` for reassignment with `audit-tool ledger unassign -ledger <output-dir>/coverage-ledger.json -id <coverage_id>`. When the budget allows no re-run, defer it with reason `hunter_result_discarded`. Untouched budget/profile units become unassigned `deferred` units with empty evidence and a reason through `audit-tool ledger defer -ledger <output-dir>/coverage-ledger.json -id <coverage_id> -reason <text>`; do not hide partial evidence in `deferred`. Run `audit-tool validate-ledger` after any hand edit; an invalid ledger cannot drive another assignment. This per-unit contract allows one hunter to close one unit while returning a candidate or blocker for another.
+The parent validates each unit result, maps it to exactly one assigned `coverage_id`, and applies it with `audit-tool ledger close -ledger <output-dir>/coverage-ledger.json -id <coverage_id> -result <file>`, which changes only that unit. Reject duplicate or absent IDs, unsafe unit or check agent IDs, source checks with artifacts, and local artifacts that trusted parent-side code did not promote into the check owner's artifacts subtree before the call. `close` refuses a result in which any check's `agent_id` is not the unit's assignment owner, because verifier evidence only ever arrives through `add-check`, and it copies the unit's `reviewed_paths`, its `checks` into `local_checks`, candidate fingerprints, and unresolved facts into the ledger, and refuses a result that would leave it invalid. Retain each hunter's `hardening` list in a parent bookkeeping field on the relevant units (outside the semantic fields, which the tool does not manage) so Phase 6 can report it. The notes are unverified agent output: before Phase 6 the parent re-checks each against source, and a note it cannot re-check goes into the report marked unverified. A delivery fault follows the result channel above; it never closes a unit. A failed, malformed, or unsupported conclusion is not closed: the parent returns the unit to `planned` for reassignment with `audit-tool ledger unassign -ledger <output-dir>/coverage-ledger.json -id <coverage_id>`. When the budget allows no re-run, defer it with reason `hunter_result_discarded`. Untouched budget/profile units become unassigned `deferred` units with empty evidence and a reason through `audit-tool ledger defer -ledger <output-dir>/coverage-ledger.json -id <coverage_id> -reason <text>`; do not hide partial evidence in `deferred`. Run `audit-tool validate-ledger` after any hand edit; an invalid ledger cannot drive another assignment. This per-unit contract allows one hunter to close one unit while returning a candidate or blocker for another.
 
 Consolidate candidate entries by fingerprint and then by root cause. One root cause that exposes several entry paths or effects is one candidate with the strongest complete trace. Related but independent missing controls use separate fingerprints. Record duplicate fingerprints in the relevant ledger unit and do not send duplicate candidates to validation.
 
