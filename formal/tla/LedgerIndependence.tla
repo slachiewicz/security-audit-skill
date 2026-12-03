@@ -90,7 +90,7 @@ BarredFrom(i) ==
     IF Rule = "owners"
     THEN {attempts[j].owner : j \in DOMAIN attempts \ {i}}
              \cup (IF owner = None THEN {} ELSE {owner})
-    ELSE UNION {Participants(attempts[j]) : j \in DOMAIN attempts \ {i}} \cup Live
+    ELSE (UNION {Participants(attempts[j]) : j \in DOMAIN attempts \ {i}}) \cup Live
 
 \* A verifier adds a check to an archived candidate attempt.
 VerifyArchived(i, v) ==

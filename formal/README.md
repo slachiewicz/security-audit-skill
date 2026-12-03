@@ -22,7 +22,7 @@ The model and the proof are about a model. Only the tests are about the validato
 
 ## Reproduce
 
-The state counts above were produced with TLC 2.19 (tla2tools 1.7.4). `formal/check.sh` now runs [everystate](https://github.com/mattzcarey/everystate) 0.4.6, a TLC-compatible checker, from `PATH` or from `EVERYSTATE`, and expects the same exit codes (0 and 12) and messages. It has not been confirmed that everystate reproduces the counts, including after the `Undefer` action was added:
+`formal/check.sh` runs [everystate](https://github.com/mattzcarey/everystate) 0.4.6, a TLC-compatible checker, from `PATH` or from `EVERYSTATE`, and expects TLC's exit codes (0 and 12) and messages. The counts above were first produced with TLC 2.19 (tla2tools 1.7.4). everystate 0.4.6 reproduces them with the `Undefer` action included: 61,730 distinct states for `Fixed.cfg` and a six-state counterexample for `Upstream.cfg`. everystate rejects a prefix `UNION` followed by `\cup` at the same precedence level, so the model writes `(UNION ...) \cup Live`:
 
 ```sh
 EVERYSTATE=/path/to/everystate formal/check.sh
