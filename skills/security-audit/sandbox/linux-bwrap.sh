@@ -10,17 +10,30 @@
 #                              prlimit (AS, FSIZE, NPROC, CPU), timeout, and a
 #                              size-capped ext4 image mounted at scratch
 #
+# Nothing under scratch is resolved on the host: scratch is bound as a whole,
+# and /tmp is a symlink to it inside the sandbox.
+#
 # Usage:
 #   linux-bwrap.sh mount -scratch DIR -size-mb N
 #   linux-bwrap.sh umount -scratch DIR
 #   linux-bwrap.sh run -target DIR -scratch DIR [-cache DIR] [-toolchain DIR]...
-#       [-mem MB] [-pids N] [-cpu PCT] [-time SEC] [-fsize MB]
-#       [-env NAME=VALUE]... -- COMMAND [ARG]...
+#       [-mem MB] [-as MB|unlimited] [-pids N] [-cpu PCT] [-time SEC] [-fsize MB]
+#       [-env NAME=VALUE]... [-unit NAME] -- COMMAND [ARG]...
+#
+# -mem is the scope's MemoryMax for all processes together (default 512).
+# -as is each process's RLIMIT_AS (default 4 x -mem); JVM, Go, and Node
+# toolchains reserve far more address space than they use. Use -as unlimited
+# only on a host whose selftest reports resource_limits true, since MemoryMax
+# is then the only memory limit. A JVM fits under the default with
+# -env "JAVA_TOOL_OPTIONS=-Xmx256m -XX:CompressedClassSpaceSize=64m
+# -XX:ReservedCodeCacheSize=64m". -unit names the systemd scope (diagnostics).
+# The scope uses OOMPolicy=continue: the kernel kills the largest process when
+# the scope reaches MemoryMax, and the command sees that process fail.
 #   linux-bwrap.sh selftest [-dir DIR]
 #
 # Inside the sandbox the target is /target, the cache /cache, and scratch
-# /scratch; HOME is /scratch/home, TMPDIR and /tmp are /scratch/tmp, and PWD
-# is /scratch. No other variable is set unless -env names it.
+# /scratch; HOME, TMPDIR, PWD, and the /tmp symlink all point at /scratch.
+# No other variable is set unless -env names it.
 # mount and umount use sudo; run and selftest's sandboxed commands do not.
 # selftest trips each control with a negative test and prints the five
 # sandbox_controls booleans as JSON; a control whose test did not trip is false.
@@ -40,7 +53,8 @@ need_dir() {
 
 real() { (cd "$1" && pwd -P); }
 
-is_uint() { case $1 in '' | *[!0-9]*) return 1 ;; esac; }
+# A decimal integer with no leading zero, so bash never reads it as octal.
+is_uint() { case $1 in '' | *[!0-9]* | 0?*) return 1 ;; esac; }
 
 image_of() { printf '%s.img' "${1%/}"; }
 
@@ -94,8 +108,39 @@ nested() {
   return 1
 }
 
+# The image file behind the loop device mounted exactly at DIR, or nothing.
+backing_file() {
+  local dev
+  dev=$(findmnt -n -o SOURCE --mountpoint "$1" 2>/dev/null) || return 0
+  case $dev in /dev/loop[0-9]*) cat "/sys/block/${dev#/dev/}/loop/backing_file" 2>/dev/null ;; esac
+}
+
+# A read-only source may not expose the whole host, the user's home, runtime
+# sockets, or kernel interfaces, and may not contain scratch.
+ro_source_ok() {
+  local what=$1 dir=$2 scratch=$3 home
+  home=$(real "$HOME")
+  case $dir in
+    / | /run | /run/* | /proc | /proc/* | /sys | /sys/* | /dev | /dev/*)
+      die "run: $what $dir exposes host state" ;;
+  esac
+  case "$home/" in "$dir/"*) die "run: $what $dir contains the home directory" ;; esac
+  nested "$dir" "$scratch" && die "run: $what $dir and scratch must not be the same or nested"
+  return 0
+}
+
+controllers_ok() {
+  local uid f c
+  uid=$(id -u)
+  f=/sys/fs/cgroup/user.slice/user-$uid.slice/user@$uid.service/cgroup.controllers
+  [ -r "$f" ] || die "run: $f is missing; the systemd user manager must delegate cgroups"
+  for c in memory pids cpu; do
+    grep -qw "$c" "$f" || die "run: the user manager does not delegate the $c controller"
+  done
+}
+
 cmd_run() {
-  local target="" scratch="" cache="" mem=512 pids=64 cpu=50 time=60 fsize=64
+  local target="" scratch="" cache="" mem=512 as="" pids=64 cpu=50 time=60 fsize=64 unit=""
   local -a envs=() tools=()
   while [ $# -gt 0 ]; do
     case $1 in
@@ -104,67 +149,89 @@ cmd_run() {
       -cache) cache=${2-}; shift 2 ;;
       -toolchain) tools+=("${2-}"); shift 2 ;;
       -mem) mem=${2-}; shift 2 ;;
+      -as) as=${2-}; shift 2 ;;
       -pids) pids=${2-}; shift 2 ;;
       -cpu) cpu=${2-}; shift 2 ;;
       -time) time=${2-}; shift 2 ;;
       -fsize) fsize=${2-}; shift 2 ;;
       -env) envs+=("${2-}"); shift 2 ;;
+      -unit) unit=${2-}; shift 2 ;;
       --) shift; break ;;
       *) die "run: unknown argument $1" ;;
     esac
   done
   [ $# -gt 0 ] || die "run: no command after --"
+  local n
   for n in "$mem" "$pids" "$cpu" "$time" "$fsize"; do
-    is_uint "$n" && [ "$n" -gt 0 ] || die "run: limits must be positive integers"
+    is_uint "$n" && [ "$n" -gt 0 ] || die "run: limits must be positive decimal integers without a leading zero"
   done
+  local bytes=$((1024 * 1024)) aslimit
+  case $as in
+    "") aslimit=$((4 * mem * bytes)) ;;
+    unlimited) aslimit=unlimited ;;
+    *) { is_uint "$as" && [ "$as" -gt 0 ]; } || die "run: -as must be a positive decimal integer or unlimited"
+      aslimit=$((as * bytes)) ;;
+  esac
+  if [ -n "$unit" ]; then
+    [[ $unit =~ ^[A-Za-z0-9_-]{1,64}$ ]] || die "run: bad unit name $unit"
+  fi
   need_dir -target "$target"
   need_dir -scratch "$scratch"
   target=$(real "$target")
   scratch=$(real "$scratch")
-  mountpoint -q "$scratch" || die "run: $scratch is not a mount point; run '$prog mount' first (disk limit)"
-  nested "$target" "$scratch" && die "run: target and scratch must not be the same or nested"
+  [ "$(backing_file "$scratch")" = "$(image_of "$scratch")" ] ||
+    die "run: $scratch is not mounted from $(image_of "$scratch"); run '$prog mount' first (disk limit)"
+  ro_source_ok -target "$target" "$scratch"
   local -a binds=(--ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/bin /bin
     --symlink usr/sbin /sbin --ro-bind "$target" /target)
   if [ -d /usr/lib64 ]; then binds+=(--symlink usr/lib64 /lib64); fi
   if [ -n "$cache" ]; then
     need_dir -cache "$cache"
     cache=$(real "$cache")
-    nested "$cache" "$scratch" && die "run: cache and scratch must not be the same or nested"
+    ro_source_ok -cache "$cache" "$scratch"
     binds+=(--ro-bind "$cache" /cache)
   fi
   local t
   for t in "${tools[@]}"; do
     need_dir -toolchain "$t"
     t=$(real "$t")
-    nested "$t" "$scratch" && die "run: toolchain and scratch must not be the same or nested"
+    ro_source_ok -toolchain "$t" "$scratch"
+    case $t in /scratch | /scratch/* | /target | /target/* | /cache | /cache/* | /tmp | /tmp/*)
+      die "run: -toolchain $t collides with a sandbox path" ;;
+    esac
     binds+=(--ro-bind "$t" "$t")
   done
-  # Toolchain links and loader configuration only; no other host file.
-  for t in /etc/alternatives /etc/ld.so.cache /etc/ld.so.conf /etc/ld.so.conf.d; do
+  # Toolchain links, loader configuration, and Java configuration only; no
+  # other host file.
+  for t in /etc/alternatives /etc/ld.so.cache /etc/ld.so.conf /etc/ld.so.conf.d /etc/java-*; do
     if [ -e "$t" ]; then binds+=(--ro-bind "$t" "$t"); fi
   done
-  local -a setenv=(--setenv PATH /usr/bin:/bin --setenv HOME /scratch/home --setenv TMPDIR /scratch/tmp)
+  local -a setenv=(--setenv PATH /usr/bin:/bin --setenv HOME /scratch --setenv TMPDIR /scratch)
   local e name
   for e in "${envs[@]}"; do
     name=${e%%=*}
     [ "$name" != "$e" ] || die "run: -env needs NAME=VALUE"
     [[ $name =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || die "run: bad variable name $name"
-    case $name in HOME | TMPDIR) die "run: $name is fixed inside scratch" ;; esac
+    case $name in HOME | TMPDIR | PWD) die "run: $name is fixed inside scratch" ;; esac
     setenv+=(--setenv "$name" "${e#*=}")
   done
-  mkdir -p "$scratch/home" "$scratch/tmp"
+  controllers_ok
   export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
-  local bytes=$((1024 * 1024))
+  local -a scope=(--user --scope --quiet --collect --expand-environment=no)
+  if [ -n "$unit" ]; then scope+=(--unit "$unit"); fi
   # RLIMIT_NPROC counts every task of this user on the host, so it allows the
   # user's current tasks plus -pids; the scope's TasksMax is the exact limit.
   local nproc=$(($(ps -L -U "$(id -u)" -o lwp= | wc -l) + pids))
-  exec systemd-run --user --scope --quiet --collect --expand-environment=no \
-    -p MemoryMax="${mem}M" -p MemorySwapMax=0 -p TasksMax="$pids" -p CPUQuota="${cpu}%" -- \
-    prlimit --as=$((mem * bytes)) --fsize=$((fsize * bytes)) --nproc="$nproc" --cpu="$time" -- \
+  # env -i: bwrap's own process is visible inside as PID 1, so it starts with
+  # an empty environment too.
+  exec systemd-run "${scope[@]}" \
+    -p MemoryMax="${mem}M" -p MemorySwapMax=0 -p OOMPolicy=continue -p TasksMax="$pids" -p CPUQuota="${cpu}%" -- \
+    prlimit --as="$aslimit" --fsize=$((fsize * bytes)) --nproc="$nproc" --cpu="$time" -- \
     timeout --kill-after=5 "$time" \
-    bwrap --unshare-all --die-with-parent --new-session --clearenv \
+    env -i \
+    bwrap --unshare-all --unshare-user --disable-userns --die-with-parent --new-session --clearenv \
     "${binds[@]}" \
-    --bind "$scratch" /scratch --bind "$scratch/tmp" /tmp \
+    --bind "$scratch" /scratch --symlink scratch /tmp \
     --proc /proc --dev /dev --remount-ro /dev \
     --remount-ro / \
     "${setenv[@]}" --chdir /scratch \
@@ -196,6 +263,7 @@ sbx() {
 }
 
 note() { echo "selftest: $*" >&2; }
+out() { tr '\n' ' ' <"$st_base/out"; }
 
 cmd_selftest() {
   local dir=""
@@ -212,73 +280,125 @@ cmd_selftest() {
     st_base=$(mktemp -d)
   fi
   trap st_cleanup EXIT
-  mkdir "$st_base/target" "$st_base/cache" "$st_base/scratch"
+  mkdir "$st_base/target" "$st_base/cache" "$st_base/scratch" "$st_base/victim"
   echo original >"$st_base/target/file"
   st_scratch=$st_base/scratch
   "$self" mount -scratch "$st_scratch" -size-mb 16 >/dev/null
 
   local net=false envc=false ro=false writes=false limits=false
 
-  # 1. No external network: only lo exists, and an external connect fails
-  # while the same sandbox reaches its own loopback.
-  if sbx -- /usr/bin/cat /proc/net/dev &&
-    [ "$(awk -F: 'NR>2 {gsub(/ /,"",$1); print $1}' "$st_base/out")" = lo ]; then
-    if ! sbx -time 10 -- /usr/bin/bash -c 'exec 3<>/dev/tcp/1.1.1.1/53'; then
-      net=true
-    else note "external connect succeeded"; fi
-  else note "interfaces other than lo: $(cat "$st_base/out")"; fi
+  # 1. No external network: only lo exists, an external connect fails, and
+  # the same sandbox reaches its own loopback.
+  local loop='import socket
+s=socket.socket(); s.bind(("127.0.0.1",0)); s.listen(1)
+c=socket.create_connection(s.getsockname(), timeout=5); a,_=s.accept()
+c.sendall(b"ping"); assert a.recv(4)==b"ping"; print("loopback ok")'
+  if ! { sbx -- /usr/bin/cat /proc/net/dev &&
+    [ "$(awk -F: 'NR>2 {gsub(/ /,"",$1); print $1}' "$st_base/out")" = lo ]; }; then
+    note "interfaces other than lo: $(out)"
+  elif sbx -time 10 -- /usr/bin/bash -c 'exec 3<>/dev/tcp/1.1.1.1/53'; then
+    note "external connect succeeded"
+  elif ! sbx -- /usr/bin/python3 -I -c "$loop" || ! grep -qx 'loopback ok' "$st_base/out"; then
+    note "loopback failed: $(out)"
+  else
+    net=true
+  fi
 
-  # 2. Environment is exactly the allowlist plus PATH, HOME, TMPDIR, and the
-  # PWD that bwrap sets for --chdir.
+  # 2. The environment is exactly the allowlist plus PATH, HOME, TMPDIR, and
+  # the PWD that bwrap sets for --chdir; no process in the sandbox, PID 1
+  # included, carries a host variable.
+  local okenv=true
   if sbx -env ALLOWED=1 -- /usr/bin/env; then
-    if [ "$(cut -d= -f1 "$st_base/out" | sort | tr '\n' ' ')" = "ALLOWED HOME PATH PWD TMPDIR " ] &&
-      grep -qx 'PWD=/scratch' "$st_base/out" && grep -qx 'ALLOWED=1' "$st_base/out" &&
-      grep -qx 'HOME=/scratch/home' "$st_base/out" && grep -qx 'TMPDIR=/scratch/tmp' "$st_base/out"; then
-      envc=true
-    else note "environment: $(tr '\n' ' ' <"$st_base/out")"; fi
-  else note "env failed: $(cat "$st_base/out")"; fi
+    if ! [ "$(cut -d= -f1 "$st_base/out" | sort | tr '\n' ' ')" = "ALLOWED HOME PATH PWD TMPDIR " ] ||
+      ! grep -qx 'PWD=/scratch' "$st_base/out" || ! grep -qx 'ALLOWED=1' "$st_base/out" ||
+      ! grep -qx 'HOME=/scratch' "$st_base/out" || ! grep -qx 'TMPDIR=/scratch' "$st_base/out"; then
+      okenv=false
+      note "environment: $(out)"
+    fi
+  else okenv=false; note "env failed: $(out)"; fi
+  # shellcheck disable=SC2016 # expanded inside the sandbox
+  if sbx -- /usr/bin/bash -c 'n=0; for f in /proc/[0-9]*/environ; do tr "\0" "\n" <"$f" && n=$((n+1)); done; echo "read $n"'; then
+    if grep -q 'SELFTEST_CANARY\|XDG_RUNTIME_DIR\|DBUS_SESSION' "$st_base/out" || ! grep -q '^read [1-9]' "$st_base/out"; then
+      okenv=false
+      note "process environments: $(out)"
+    fi
+  else okenv=false; note "environ read failed: $(out)"; fi
+  # No nested user namespace, which could map a new identity.
+  if sbx -- /usr/bin/unshare -U /usr/bin/true; then okenv=false; note "nested user namespace allowed"; fi
+  $okenv && envc=true
 
   # 3 and 4. One sandbox tries each write and prints ok or fail per path; a
   # missing line counts as a write that did not fail.
   # shellcheck disable=SC2016 # expanded inside the sandbox
   local probe='for p in "$@"; do
-  if (mkdir -p "${p%/*}" && echo x >"$p") 2>/dev/null; then echo "ok $p"; else echo "fail $p"; fi
+  d=${p%/*}
+  if ( { [ -z "$d" ] || mkdir -p "$d"; } && echo x >"$p") 2>/dev/null; then echo "ok $p"; else echo "fail $p"; fi
 done'
-  local -a denied=(/target/file /target/new /cache/new /usr/new /usr/bin/new
-    /probe /etc/probe /dev/probe /dev/shm/probe /proc/probe /home/probe /run/probe)
-  if sbx -- /usr/bin/bash -c "$probe" probe /scratch/probe /tmp/probe "${denied[@]}"; then
+  local -a rodenied=(/target/file /target/new /cache/new /usr/new /usr/bin/new)
+  local -a wdenied=(/probe /etc/probe /dev/probe /dev/shm/probe /proc/probe /home/probe /run/probe /newdir/probe)
+  if sbx -- /usr/bin/bash -c "$probe" probe /scratch/probe1 /tmp/probe2 "${rodenied[@]}" "${wdenied[@]}"; then
     local okro=true okw=true p
-    for p in /target/file /target/new /cache/new /usr/new /usr/bin/new; do
+    for p in "${rodenied[@]}"; do
       grep -qx "fail $p" "$st_base/out" || { okro=false; note "write to $p did not fail"; }
     done
     [ "$(cat "$st_base/target/file")" = original ] || { okro=false; note "target file changed"; }
     [ -z "$(ls -A "$st_base/cache")" ] || { okro=false; note "cache changed"; }
-    for p in /probe /etc/probe /dev/probe /dev/shm/probe /proc/probe /home/probe /run/probe; do
+    for p in "${wdenied[@]}"; do
       grep -qx "fail $p" "$st_base/out" || { okw=false; note "write to $p did not fail"; }
     done
-    if ! grep -qx "ok /scratch/probe" "$st_base/out" || ! grep -qx "ok /tmp/probe" "$st_base/out" ||
-      [ ! -f "$st_scratch/probe" ] || [ ! -f "$st_scratch/tmp/probe" ]; then
+    if ! grep -qx "ok /scratch/probe1" "$st_base/out" || ! grep -qx "ok /tmp/probe2" "$st_base/out" ||
+      [ ! -f "$st_scratch/probe1" ] || [ ! -f "$st_scratch/probe2" ]; then
       okw=false okro=false
-      note "scratch write failed: $(tr '\n' ' ' <"$st_base/out")"
+      note "scratch write failed: $(out)"
     fi
-    $okro && ro=true
-    $okw && writes=true
-  else note "write probe failed: $(cat "$st_base/out")"; fi
+  else okro=false okw=false; note "write probe failed: $(out)"; fi
+  # A symlink planted in scratch by one run must not let the next run write
+  # to the host directory it names.
+  local victim=$st_base/victim
+  if sbx -- /usr/bin/bash -c "mkdir -p /scratch/tmp /scratch/home && mv /scratch/tmp /scratch/t0 && mv /scratch/home /scratch/h0 &&
+      ln -s $victim /scratch/tmp && ln -s $victim /scratch/home && ln -s $victim /scratch/link"; then
+    # shellcheck disable=SC2016 # expanded inside the sandbox
+    sbx -- /usr/bin/bash -c 'for p in /tmp/escaped /scratch/tmp/escaped /scratch/home/escaped /scratch/link/escaped "$HOME/tmp/escaped"; do echo x >"$p"; done' || true
+    sbx -- /usr/bin/true || { okw=false; note "run after planted symlinks failed: $(out)"; }
+    [ -z "$(ls -A "$victim")" ] || { okw=false; note "write escaped scratch into $victim"; }
+  else okw=false; note "could not plant symlinks: $(out)"; fi
+  rm -rf "${st_scratch:?}/"*
+  $okro && ro=true
+  $okw && writes=true
 
   # 5. Each limit trips, and the same command passes below it.
   local okl=true
-  sbx -mem 64 -- /usr/bin/python3 -I -c 'b=bytearray(1<<20)' || { okl=false; note "memory control run failed: $(cat "$st_base/out")"; }
-  if sbx -mem 64 -- /usr/bin/python3 -I -c 'b=bytearray(200<<20)'; then okl=false; note "memory limit did not trip"; fi
+  # Address space per process.
+  sbx -mem 64 -as 64 -- /usr/bin/python3 -I -c 'b=bytearray(1<<20)' || { okl=false; note "address-space control run failed: $(out)"; }
+  if sbx -mem 64 -as 64 -- /usr/bin/python3 -I -c 'b=bytearray(200<<20)'; then okl=false; note "address-space limit did not trip"; fi
+  # MemoryMax across processes: each child stays under its address-space
+  # limit, but together they exceed the scope, so the kernel OOM-kills one.
+  local hog='import os,sys,time
+mb=int(sys.argv[1]); kids=[]
+for i in range(4):
+    pid=os.fork()
+    if pid==0:
+        b=bytearray(mb<<20)
+        for j in range(0,len(b),4096): b[j]=1
+        time.sleep(2); os._exit(0)
+    kids.append(pid)
+killed=0
+for pid in kids:
+    _,st=os.waitpid(pid,0)
+    if os.WIFSIGNALED(st) and os.WTERMSIG(st)==9: killed+=1
+sys.exit(3 if killed else 0)'
+  sbx -mem 128 -as 512 -- /usr/bin/python3 -I -c "$hog" 8 || { okl=false; note "memory control run failed: $(out)"; }
+  local rc=0
+  sbx -mem 128 -as 512 -- /usr/bin/python3 -I -c "$hog" 60 || rc=$?
+  case $rc in 3 | 137) ;; *) okl=false; note "MemoryMax did not OOM-kill (exit $rc): $(out)" ;; esac
   local fork='import os,sys
-n=0
 try:
     for i in range(40):
         if os.fork()==0:
             import time; time.sleep(2); os._exit(0)
-        n+=1
 except OSError:
     sys.exit(1)'
-  sbx -pids 64 -- /usr/bin/python3 -I -c "$fork" || { okl=false; note "pids control run failed: $(cat "$st_base/out")"; }
+  sbx -pids 64 -- /usr/bin/python3 -I -c "$fork" || { okl=false; note "pids control run failed: $(out)"; }
   if sbx -pids 8 -- /usr/bin/python3 -I -c "$fork"; then okl=false; note "pids limit did not trip"; fi
   sbx -fsize 1 -- /usr/bin/bash -c 'head -c 512K /dev/zero > /scratch/small' || { okl=false; note "fsize control run failed"; }
   if sbx -fsize 1 -- /usr/bin/bash -c 'head -c 2M /dev/zero > /scratch/big'; then okl=false; note "fsize limit did not trip"; fi
@@ -292,11 +412,30 @@ except OSError:
   if sbx -mem 128 -cpu 50 -time 3 -fsize 2 -pids 16 -- /usr/bin/cat /proc/self/limits; then
     if ! { grep -Eq '^Max cpu time +3 +3 ' "$st_base/out" &&
       grep -Eq '^Max file size +2097152 +2097152 ' "$st_base/out" &&
-      grep -Eq '^Max address space +134217728 +134217728 ' "$st_base/out"; }; then
+      grep -Eq '^Max address space +536870912 +536870912 ' "$st_base/out"; }; then
       okl=false
-      note "rlimits: $(cat "$st_base/out")"
+      note "rlimits: $(out)"
     fi
   else okl=false; note "limits read failed"; fi
+  # The scope's cgroup carries the CPU quota, memory, swap, and task limits.
+  local unit=linux-bwrap-selftest-$$ cg="" _
+  sbx -mem 96 -cpu 30 -pids 12 -time 20 -unit "$unit" -- /usr/bin/sleep 10 &
+  local bg=$!
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    cg=$(systemctl --user show -p ControlGroup --value "$unit.scope" 2>/dev/null || true)
+    [ -z "$cg" ] || break
+    sleep 0.5
+  done
+  if [ -n "$cg" ] && [ "$(cat "/sys/fs/cgroup$cg/cpu.max")" = "30000 100000" ] &&
+    [ "$(cat "/sys/fs/cgroup$cg/memory.max")" = $((96 * 1024 * 1024)) ] &&
+    [ "$(cat "/sys/fs/cgroup$cg/memory.swap.max")" = 0 ] &&
+    [ "$(cat "/sys/fs/cgroup$cg/pids.max")" = 12 ]; then :
+  else
+    okl=false
+    note "scope cgroup limits not found or wrong at /sys/fs/cgroup$cg"
+  fi
+  systemctl --user kill "$unit.scope" >/dev/null 2>&1 || true
+  wait "$bg" || true
   $okl && limits=true
 
   printf '{"no_external_network":%s,"empty_allowlisted_environment":%s,"read_only_target_and_toolchain":%s,"scratch_only_writes":%s,"resource_limits":%s}\n' \
