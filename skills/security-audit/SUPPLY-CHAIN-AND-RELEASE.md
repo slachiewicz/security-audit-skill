@@ -44,6 +44,35 @@ A lower-trust job can populate a cache, artifact, shared workspace, or output th
 **Automation identity overreach**
 CI jobs receive permissions beyond the operation, repository, environment, or duration needed, and untrusted job inputs can select the affected resource. Missing least privilege alone is hardening; require a reachable privileged action.
 
+### GitHub Actions specifics
+
+Apply the classes above to `.github/workflows/*` and local composite actions with these concrete checks:
+
+- **Privileged triggers.** List every workflow on `pull_request_target`, `workflow_run`, `issue_comment`, or `discussion_comment`: these run with the base repository's token and secrets while a fork or outside commenter controls part of the input. Plain `pull_request` from a fork gets a read-only token and no secrets, so it is not this class.
+- **Checkout of untrusted code.** In those workflows, an `actions/checkout` of `github.event.pull_request.head.sha`, `head.ref`, `github.head_ref`, or a `workflow_run` head commit, followed by any step that executes the tree (build tool, install hooks, scripts, a local `uses: ./...` action), runs contributor code in the privileged context. No template expression is needed.
+- **Template expansion into a shell.** `${{ ... }}` is substituted into the `run:` text before the shell starts, so an attacker-controlled field (PR title or body, branch name, commit message, issue or comment body, label, artifact name, `workflow_dispatch` string input) becomes shell syntax. The same value passed through `env:` and referenced as a quoted `"$VAR"` is data, not code. The sink also applies to `actions/github-script` `script:` bodies.
+- **Runners.** `runs-on: self-hosted` or a custom label on a public repository with any fork-reachable trigger lets contributor code run on owner hardware; non-ephemeral runners also keep state between jobs. Record whether the runner is ephemeral and which repositories can target it; if source does not show it, the result is `needs_validation`.
+- **Caches and artifacts.** A cache entry written by a fork-reachable job and restored by a default-branch or release job through a shared `key` or `restore-keys` prefix, or an artifact downloaded from a `workflow_run` and executed or released, is a trust crossing under "Cache, artifact, and workspace trust mixing".
+- **Token and cloud identity.** Read the `permissions:` block (workflow and job level); a missing block inherits the repository default, which source cannot show. For OIDC to a cloud role, the trust policy's `sub` condition must pin the repository and ref or environment; `repo:ORG/*` or an `aud`-only condition lets other workflows assume the role.
+- **Third-party actions.** A `uses:` pinned to a tag or branch rather than a full commit SHA is a mutable build input; it matters when the job holds secrets or write permissions.
+
+Candidate search, before reading each workflow in full:
+
+```bash
+grep -rlE 'pull_request_target|workflow_run|issue_comment' .github/workflows \
+  | xargs -r grep -nE '\$\{\{ *(github\.event\.|github\.head_ref|inputs\.)|head\.(sha|ref)|self-hosted|restore-keys'
+```
+
+If `zizmor` or `actionlint` is already on `PATH`, run it over `.github/workflows` and treat each hit as a candidate for the same validation, not as a finding. Do not install either during an audit; record "not available" in the coverage ledger instead.
+
+Common false positives:
+
+- `pull_request_target` whose job checks out only the base ref and never interpolates event fields into a script.
+- An event field used only in an `if:` condition, a `concurrency.group` string, or compared against a fixed actor or label list.
+- `actions/github-script` reading `context.payload` inside the script: that is a JavaScript value, not template text.
+- An expression already routed through `env:` and quoted in the shell.
+- A secret-bearing job gated by an `environment:` with required reviewers; the gate is a host setting, so mark `needs_validation` unless the protection is visible.
+
 ## Release and update attack classes (subagent_type: `general`)
 
 **Build-to-promotion substitution**
