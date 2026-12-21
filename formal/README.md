@@ -22,11 +22,21 @@ The model and the proof are about a model. Only the tests are about the validato
 
 ## Reproduce
 
-`formal/check.sh` runs [everystate](https://github.com/mattzcarey/everystate) 0.4.6, a TLC-compatible checker, from `PATH` or from `EVERYSTATE`, and expects TLC's exit codes (0 and 12) and messages. The counts above were first produced with TLC 2.19 (tla2tools 1.7.4). everystate 0.4.6 reproduces them with the `Undefer` action included: 61,730 distinct states for `Fixed.cfg` and a six-state counterexample for `Upstream.cfg`. everystate rejects a prefix `UNION` followed by `\cup` at the same precedence level, so the model writes `(UNION ...) \cup Live`:
+`formal/check.sh` runs [everystate](https://github.com/mattzcarey/everystate) 0.4.13, a TLC-compatible checker written in Rust, from `PATH` or from `EVERYSTATE`, and expects TLC's exit codes (0 and 12) and messages. The counts above were first produced with TLC 2.19 (tla2tools 1.7.4). everystate 0.4.13 reproduces them with the `Undefer` action included: 61,730 distinct states for `Fixed.cfg` and a six-state counterexample for `Upstream.cfg`. everystate rejects a prefix `UNION` followed by `\cup` at the same precedence level, so the model writes `(UNION ...) \cup Live`:
 
 ```sh
 EVERYSTATE=/path/to/everystate formal/check.sh
 ```
+
+Each release publishes a native binary per platform, so no Node or Rust toolchain is needed. For macOS on Apple silicon, the 0.4.13 archive's SHA-256 is the one the project's Homebrew formula pins:
+
+```sh
+curl -fLO https://github.com/mattzcarey/everystate/releases/download/v0.4.13/everystate-darwin-arm64.tar.gz
+echo '007c7ecf51531580a227f0f8521ed36103b04bd64941be615057389d8305fb40  everystate-darwin-arm64.tar.gz' | shasum -a 256 -c -
+tar -xzf everystate-darwin-arm64.tar.gz
+```
+
+The Linux archives are `everystate-linux-x64.tar.gz` (`5eed54097e679e41b8e669b2b701eaf6c9b56167fd51589d611f8330968f9691`) and `everystate-linux-arm64.tar.gz` (`932de13ec3686c40b46abca388408d61f9de7dba7a893144565ea3f658e16231`).
 
 Lean 4.36.0, from `formal/lean`. `Challenge.lean` holds the statements with `sorry`, `Model.lean` the definitions they mention, and `comparator.json` the permitted axioms; read those three before trusting the result. `lake check` and `lake comparator` need `bwrap`, so they run on Linux only. Both exit 0 here, and `--paranoid` adds the four independent checkers bundled with Lean. `lake check` exits 1 on a project with a `sorry`, a declared axiom, or `native_decide`:
 
