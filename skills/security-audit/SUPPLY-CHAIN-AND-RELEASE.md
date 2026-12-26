@@ -59,7 +59,7 @@ Apply the classes above to `.github/workflows/*` and local composite actions wit
 Candidate search, before reading each workflow in full:
 
 ```bash
-grep -rlE 'pull_request_target|workflow_run|issue_comment' .github/workflows \
+grep -rlE 'pull_request_target|workflow_run|issue_comment|discussion_comment' .github/workflows \
   | xargs -r grep -nE '\$\{\{ *(github\.event\.|github\.head_ref|inputs\.)|head\.(sha|ref)|self-hosted|restore-keys'
 ```
 
