@@ -13,7 +13,6 @@ package scan
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -334,28 +333,14 @@ func scanTarget(root string) (*result, error) {
 }
 
 // Run executes the subcommand and returns its exit status.
-func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) (status int) {
+func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 || args[0] == "" {
 		fmt.Fprintf(stderr, "Usage: audit-tool %s <target-directory>\n", name)
 		return 1
 	}
-	var out *result
-	var err error
-	func() {
-		defer func() {
-			if recover() != nil {
-				out, err = nil, errors.New("unexpected")
-			}
-		}()
-		out, err = scanTarget(args[0])
-	}()
+	out, err := scanTarget(args[0])
 	if err != nil {
-		var known scanError
-		if errors.As(err, &known) {
-			fmt.Fprintf(stderr, "ERROR: %s\n", known)
-		} else {
-			fmt.Fprintln(stderr, "ERROR: unexpected scan failure")
-		}
+		fmt.Fprintf(stderr, "ERROR: %s\n", err)
 		return 1
 	}
 	fmt.Fprintln(stdout, serialize(out))
