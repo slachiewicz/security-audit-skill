@@ -6,8 +6,10 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -40,12 +42,9 @@ type opFlags struct {
 	ledger, id, agent, result, check, reason, wave, fingerprint, unresolved string
 }
 
-// refusal is a transition the ledger rules do not allow.
-type refusal string
-
-func (r refusal) Error() string { return string(r) }
-
-func refuse(format string, args ...any) error { return refusal(fmt.Sprintf(format, args...)) }
+// refuse is the error of a transition the ledger rules do not allow, or that
+// could not be carried out.
+func refuse(format string, args ...any) error { return fmt.Errorf(format, args...) }
 
 func runOperation(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
@@ -109,12 +108,7 @@ func runOperation(args []string, stdout, stderr io.Writer) int {
 	}
 
 	if err := apply(op, f, stderr); err != nil {
-		var r refusal
-		if errors.As(err, &r) {
-			fmt.Fprintf(stderr, "refused: %s\n", r)
-		} else {
-			fmt.Fprintf(stderr, "audit-tool ledger %s: %s\n", op, core.ReadReason(err))
-		}
+		fmt.Fprintf(stderr, "refused: %s\n", err)
 		return 1
 	}
 	fmt.Fprintf(stdout, "OK: %s %s\n", op, f.id)
@@ -196,10 +190,8 @@ func lockLedger(ledgerPath string) (unlock func(), err error) {
 func transition(op string, f opFlags, unit *core.Object) error {
 	status, _ := unit.Get("status").(string)
 	need := func(allowed ...string) error {
-		for _, a := range allowed {
-			if status == a {
-				return nil
-			}
+		if slices.Contains(allowed, status) {
+			return nil
 		}
 		return refuse("unit %s has status %s; %s needs %s", q(f.id), q(status), op, joinOr(allowed))
 	}
@@ -296,11 +288,7 @@ func normalizeCheck(v any, where string) (*core.Object, error) {
 		return nil, refuse("%s: expected a check object", where)
 	}
 	for _, k := range src.Keys {
-		known := false
-		for _, f := range checkFields {
-			known = known || f == k
-		}
-		if !known {
+		if !slices.Contains(checkFields, k) {
 			return nil, refuse("%s: unexpected field %s", where, q(k))
 		}
 	}
@@ -496,18 +484,9 @@ func sameCheck(a, b *core.Object) bool {
 			return false
 		}
 	}
-	pa, _ := orderedSet(stringsIn(a.Get("reviewed_paths")))
-	pb, _ := orderedSet(stringsIn(b.Get("reviewed_paths")))
-	if len(pa) != len(pb) {
-		return false
-	}
-	_, seen := orderedSet(pa)
-	for _, p := range pb {
-		if !seen[p] {
-			return false
-		}
-	}
-	return true
+	_, pa := orderedSet(stringsIn(a.Get("reviewed_paths")))
+	_, pb := orderedSet(stringsIn(b.Get("reviewed_paths")))
+	return maps.Equal(pa, pb)
 }
 
 // addCheckToAttempt appends an independently owned verifier check to the
@@ -523,7 +502,7 @@ func addCheckToAttempt(f opFlags, unit *core.Object) error {
 	var others []*core.Object
 	for _, a := range attempts {
 		o, ok := asObject(a)
-		if ok && isInteger(o.Get("wave")) && o.Get("wave").(core.Number).Raw == f.wave {
+		if ok && core.IsInteger(o.Get("wave")) && o.Get("wave").(core.Number).Raw == f.wave {
 			attempt = o
 		} else if ok {
 			others = append(others, o)
@@ -578,7 +557,7 @@ func reopenUnit(f opFlags, unit *core.Object) error {
 		return refuse("unit attempts is not an array")
 	}
 	wave := unit.Get("wave")
-	if !isInteger(wave) || num(wave) < 1 || num(wave) >= core.MaxSafeInteger {
+	if !core.IsInteger(wave) || num(wave) < 1 || num(wave) >= core.MaxSafeInteger {
 		return refuse("unit wave %s cannot be incremented", q(wave))
 	}
 	attempt := core.NewObject()

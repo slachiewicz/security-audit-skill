@@ -4,7 +4,6 @@ import (
 	"audit-tool/internal/core"
 	"bytes"
 	"encoding/json"
-	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -43,13 +42,7 @@ func fixtureUnits() []M {
 
 func idOf(name string) string { return mk(name, M{})["coverage_id"].(string) }
 
-func ledgerFile(units []M) []byte {
-	arr := make(A, len(units))
-	for i, u := range units {
-		arr[i] = u
-	}
-	return core.Marshal(mustParse(marshal(arr)))
-}
+func ledgerFile(units []M) []byte { return core.Marshal(mustParse(ledgerOf(units...))) }
 
 type env struct {
 	t    *testing.T
@@ -779,8 +772,7 @@ func TestReplaceFileRefusesAChangedLedger(t *testing.T) {
 	e := newEnv(t, fixtureUnits())
 	before := e.read()
 	err := replaceFile(e.path, append(bytes.Clone(before), ' '), []byte("[]\n"))
-	var r refusal
-	if !errors.As(err, &r) || !bytes.Equal(before, e.read()) {
+	if err == nil || !strings.Contains(err.Error(), "changed while the transition was computed") || !bytes.Equal(before, e.read()) {
 		t.Fatalf("got %v", err)
 	}
 	e.noTempFiles()

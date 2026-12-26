@@ -5,6 +5,7 @@ package runmeta
 
 import (
 	"errors"
+	"slices"
 	"strconv"
 
 	"audit-tool/internal/core"
@@ -14,8 +15,9 @@ import (
 var ErrMalformed = errors.New("run metadata is not a JSON object")
 
 // FormatError reports metadata that parses as an object but is not usable: a
-// repeated key, or an execution_policy that is not a string. Its text is safe
-// to print.
+// repeated key, an execution_policy that is not one of the known strings, or a
+// malformed process_deviations or verifier_batches record. Its text is safe to
+// print.
 type FormatError string
 
 func (e FormatError) Error() string { return string(e) }
@@ -102,7 +104,7 @@ func checkProcessRecords(root *core.Object) error {
 	if !ok {
 		return FormatError("$.verifier_batches: expected an array")
 	}
-	// phases[agent][fingerprint] is the set of phases that list it.
+	// phases[agent][fingerprint] is the phase that lists it.
 	phases := map[string]map[string]string{}
 	for i, e := range list {
 		at := "$.verifier_batches[" + strconv.Itoa(i) + "]"
@@ -114,8 +116,8 @@ func checkProcessRecords(root *core.Object) error {
 		if !ok || !core.IsSafeAgentID(agent) {
 			return FormatError(at + ".agent_id: expected a canonical lowercase agent ID")
 		}
-		n, isNum := o.Get("phase").(core.Number)
-		if !core.IsInteger(o.Get("phase")) || !isNum || (n.Raw != "3" && n.Raw != "5") {
+		n, _ := o.Get("phase").(core.Number)
+		if n.Raw != "3" && n.Raw != "5" {
 			return FormatError(at + ".phase: expected 3 or 5")
 		}
 		fps, ok := o.Get("fingerprints").([]any)
@@ -154,11 +156,7 @@ func exactObject(v any, at string, keys ...string) (*core.Object, error) {
 	}
 	if len(o.Keys) != len(keys) {
 		for _, k := range o.Keys {
-			known := false
-			for _, want := range keys {
-				known = known || k == want
-			}
-			if !known {
+			if !slices.Contains(keys, k) {
 				return nil, FormatError(at + ": unexpected field " + strconv.Quote(k))
 			}
 		}

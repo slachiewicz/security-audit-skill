@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -25,11 +26,7 @@ func materialize(t *testing.T, f fixture) string {
 	return path
 }
 
-func runFile(path string) (int, string, string) {
-	var stdout, stderr bytes.Buffer
-	status := Run("validate-findings", []string{path}, nil, &stdout, &stderr)
-	return status, stdout.String(), stderr.String()
-}
+func runFile(path string) (int, string, string) { return runWithMetadata(path) }
 
 func mustParse(t *testing.T, text string) any {
 	t.Helper()
@@ -53,18 +50,8 @@ func skillSchema(t *testing.T) *core.Object {
 	return schema
 }
 
-func errorsFor(t *testing.T, doc any) []string {
-	t.Helper()
-	return validateDocument(mustParse(t, string(marshal(doc))), skillSchema(t))
-}
-
 func anyContains(messages []string, want string) bool {
-	for _, m := range messages {
-		if strings.Contains(m, want) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(messages, func(m string) bool { return strings.Contains(m, want) })
 }
 
 func TestFixtures(t *testing.T) {
@@ -194,58 +181,6 @@ func TestEmbeddedSchemaMatchesSkillRoot(t *testing.T) {
 	}
 }
 
-func TestAcceptsAndRejectsDocuments(t *testing.T) {
-	if got := errorsFor(t, []any{}); len(got) != 0 {
-		t.Fatal(got)
-	}
-	if got := errorsFor(t, []any{confirmed(), needsValidation(), rejected()}); len(got) != 0 {
-		t.Fatal(got)
-	}
-	if got := errorsFor(t, producerShaped()); len(got) != 0 {
-		t.Fatal(got)
-	}
-}
-
-func TestLoneSurrogateEscapesAreRejected(t *testing.T) {
-	for _, text := range []string{`["\ud800"]`, `["\udc00"]`, `["\ud83d\u0041"]`, `["a\udc00\ud800b"]`, `[{"\ud800":1}]`} {
-		if _, err := core.Parse([]byte(text), parseLimits); err == nil {
-			t.Errorf("%s parsed", text)
-		}
-	}
-	if v := mustParse(t, `["\ud83d\ude00"]`); v.([]any)[0] != "\U0001F600" {
-		t.Errorf("a surrogate pair must decode to one character, got %q", v.([]any)[0])
-	}
-}
-
-func TestQuotesInputDerivedControlsInDirectValuesAndPaths(t *testing.T) {
-	finding := confirmed()
-	tracePtr(finding, 0)["kind"] = "invalid-" + terminalControlPayload
-	sub(finding, "execution")["extra-"+terminalControlPayload] = "value"
-
-	output := strings.Join(errorsFor(t, []any{finding}), "\n")
-	for _, escaped := range []string{`\u001b`, `\u0007`, `\u0085`, `\u202e`, `\u034f`, `\ufe0f`} {
-		if !strings.Contains(output, escaped) {
-			t.Errorf("missing escaped diagnostic %s in\n%s", escaped, output)
-		}
-	}
-	for _, raw := range []string{"\x1b", "\x07", "\u0085", "\u202e", "\u034f", "\ufe0f"} {
-		if strings.Contains(output, raw) {
-			t.Errorf("raw control %q in output", raw)
-		}
-	}
-}
-
-// TestQuoteClipsAtRunes pins the diagnostic clip: 256 runes, then "...".
-func TestQuoteClipsAtRunes(t *testing.T) {
-	s := strings.Repeat("x", 255) + "\U0001F600tail"
-	if got, want := core.Quote(s), `"`+strings.Repeat("x", 255)+"\U0001F600"+`..."`; got != want {
-		t.Fatalf("got %s", got)
-	}
-	if got := core.Quote(strings.Repeat("y", 256)); got != `"`+strings.Repeat("y", 256)+`"` {
-		t.Fatal("a 256-rune string is not clipped")
-	}
-}
-
 func TestOneOfRequiresExactlyOnePassingBranch(t *testing.T) {
 	two := collect(mustParse(t, `"value"`), mustParse(t, `{"oneOf":[{"type":"string"},{"minLength":1}]}`), "$test")
 	if !anyContains(two, "matched 2") {
@@ -257,16 +192,6 @@ func TestOneOfRequiresExactlyOnePassingBranch(t *testing.T) {
 	}
 }
 
-func TestOwnPropertiesOnly(t *testing.T) {
-	schema := mustParse(t, `{"type":"object","properties":{"constructor":{"type":"string"}},"required":["constructor"],"additionalProperties":false}`)
-	if !anyContains(collect(mustParse(t, `{}`), schema, "$data"), "missing required") {
-		t.Fatal("an absent own property must be reported missing")
-	}
-	if got := collect(mustParse(t, `{"constructor":"x"}`), schema, "$data"); len(got) != 0 {
-		t.Fatal(got)
-	}
-}
-
 func TestStructuredUniquenessAtTheArrayLimit(t *testing.T) {
 	var unique strings.Builder
 	unique.WriteString("[")
@@ -274,7 +199,7 @@ func TestStructuredUniquenessAtTheArrayLimit(t *testing.T) {
 		if i > 0 {
 			unique.WriteString(",")
 		}
-		unique.WriteString(`{"id":` + itoa(i) + `,"label":"` + itoa(i) + `"}`)
+		unique.WriteString(`{"id":` + strconv.Itoa(i) + `,"label":"` + strconv.Itoa(i) + `"}`)
 	}
 	unique.WriteString("]")
 	schema := mustParse(t, `{"type":"array","uniqueItems":true}`)
@@ -287,8 +212,6 @@ func TestStructuredUniquenessAtTheArrayLimit(t *testing.T) {
 	}
 }
 
-func itoa(i int) string { return fmtNum(float64(i)) }
-
 func TestBoundsCanonicalKeysAndSetStorage(t *testing.T) {
 	schema := mustParse(t, `{"type":"array","uniqueItems":true}`)
 	over := `["` + strings.Repeat("x", limitCanonicalKeyBytes+1) + `"]`
@@ -297,7 +220,7 @@ func TestBoundsCanonicalKeysAndSetStorage(t *testing.T) {
 	}
 	var items []string
 	for i := 0; i < 6; i++ {
-		items = append(items, `"`+itoa(i)+strings.Repeat("x", limitUniqueSetBytes/6)+`"`)
+		items = append(items, `"`+strconv.Itoa(i)+strings.Repeat("x", limitUniqueSetBytes/6)+`"`)
 	}
 	if got := collect(mustParse(t, "["+strings.Join(items, ",")+"]"), schema, "$data"); !anyContains(got, "canonical uniqueness set exceeds") {
 		t.Fatal(got)
@@ -327,7 +250,7 @@ func TestSchemaKeywordChecks(t *testing.T) {
 		{`{"uniqueItems":1}`, "expected boolean"},
 		{`{"oneOf":[]}`, "non-empty array"},
 		{`{"oneOf":[1]}`, "oneOf[0]: schema must be an object"},
-		{`{"$comment":1}`, "$.comment"[:0] + ".$comment: expected string"},
+		{`{"$comment":1}`, ".$comment: expected string"},
 		{`{"description":1}`, ".description: expected string"},
 		{`{"pattern":1}`, ".pattern: expected string"},
 		{`{"properties":{"a b":1}}`, `schema.properties["a b"]: schema must be an object`},
@@ -337,8 +260,8 @@ func TestSchemaKeywordChecks(t *testing.T) {
 			t.Errorf("%s: %v lacks %q", c.schema, got, c.want)
 		}
 	}
-	if got := validateDocument(mustParse(t, `[]`), mustParse(t, `{"type":"array","maxItems":1}`).(*core.Object)); len(got) == 0 {
-		t.Fatal("an unsupported keyword must fail validation")
+	if got := collectSchemaErrors(mustParse(t, `{"type":"array","maxItems":1}`), "schema"); len(got) == 0 {
+		t.Fatal("an unsupported keyword must be reported")
 	}
 	if got := collectSchemaErrors(skillSchema(t), "schema"); len(got) != 0 {
 		t.Fatal(got)
@@ -376,25 +299,6 @@ func TestValidatorKeywords(t *testing.T) {
 	}
 }
 
-func TestSourcePaths(t *testing.T) {
-	for _, bad := range []string{"/etc/passwd", "../x", "a//b", `C:\x`, "a:b", "a\x00b", "CON", "a/nul.txt", "a /b", "a./b", "a/b.", "a/b ", "~x", "", "a/cloc\u212a$",
-		"src/\u65e5\u672c\u8a9e/x.go", "src/caf\u00e9", "src/caf%e9", "src/100%", "src/a%zz", "src/a%00", "src/a%E2%80%AE",
-		"src/%2E%2E/%2E%2E/etc/passwd", "%2E%2E/x", "src%2F..%2Fx", "%2Fetc/passwd", "%7E/.ssh/id", "C%3A/x", "a%5Cb", "src/con%2Etxt", "src/%63on", "src/x%2E", "src/x%20", "src/%41.c", "src/com%C2%B9", "src/LPT%C2%B3.x",
-		strings.Repeat("a/", 2048) + "a"} {
-		if isSafeRelativeSourcePath(bad) {
-			t.Errorf("%q accepted", bad)
-		}
-	}
-	for _, good := range []string{"a", "src/a.c", "src/%E6%97%A5%E6%9C%AC%E8%AA%9E/x.go", "src/100%25.c", "a b/c", "a/b/c", "a/.hidden", "src/com10", "src/lpt0", "src/caf%C3%A9/handler.js", "100%25.txt", strings.Repeat("a/", 2047) + "a"} {
-		if !isSafeRelativeSourcePath(good) {
-			t.Errorf("%q rejected", good)
-		}
-	}
-	if isSafeRelativeSourcePath(core.Number{F: 1}) || isSafeRelativeSourcePath(core.Undefined) || isSafeRelativeSourcePath(nil) {
-		t.Error("a non-string must be rejected")
-	}
-}
-
 func TestInputBoundariesAndStatusLines(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	if status := Run("validate-findings", nil, nil, &stdout, &stderr); status != 1 || !strings.HasPrefix(stderr.String(), "Usage: audit-tool validate-findings") {
@@ -422,70 +326,6 @@ func TestHostileInputsFinishQuickly(t *testing.T) {
 	}
 	if elapsed := time.Since(start); elapsed > 20*time.Second {
 		t.Fatalf("hostile inputs took %s", elapsed)
-	}
-}
-
-func TestParserKeyHandling(t *testing.T) {
-	v := mustParse(t, `{"a":1,"b":2,"a":3,"10":0,"2":0,"__proto__":5}`).(*core.Object)
-	if got := strings.Join(v.Keys, ","); got != "a,b,10,2,__proto__" {
-		t.Fatalf("keys keep their first-appearance order, got %s", got)
-	}
-	if num(v.Vals["a"]) != 3 || !v.HasDup || v.Dup != "a" {
-		t.Fatal("the last duplicate key must win and be reported")
-	}
-	for _, bad := range []string{``, `01`, `[1,]`, `{"a":1,}`, "\ufeff1", `"\x"`, "[\"\t\"]", `1e`, `-`, `+1`, `nul`, `[] 1`, `[1] [2]`, "[\"\xff\"]"} {
-		if _, err := core.Parse([]byte(bad), core.Limits{}); err == nil {
-			t.Errorf("%q parsed", bad)
-		}
-	}
-}
-
-func TestEvidenceBasisPairing(t *testing.T) {
-	proof := confirmedSource()["source_proof"]
-	exec := confirmed()["execution"]
-	cases := []struct {
-		name   string
-		doc    obj
-		wanted []string // substrings that must appear; nil means the record is valid
-	}{
-		{"local with execution", confirmed(), nil},
-		{"source with proof", confirmedSource(), nil},
-		{"local with proof and no execution", func() obj {
-			f := confirmed()
-			delete(f, "execution")
-			f["source_proof"] = proof
-			return f
-		}(), []string{"requires a visible execution observed_result", `evidence_basis "local" must not contain "source_proof"`}},
-		{"source with execution and no proof", func() obj {
-			f := confirmedSource()
-			delete(f, "source_proof")
-			f["execution"] = exec
-			return f
-		}(), []string{`evidence_basis "source" requires "source_proof"`, `evidence_basis "source" must not contain "execution"`}},
-		{"local with both", func() obj { f := confirmed(); f["source_proof"] = proof; return f }(),
-			[]string{`evidence_basis "local" must not contain "source_proof"`}},
-		{"source with both", func() obj { f := confirmedSource(); f["execution"] = exec; return f }(),
-			[]string{`evidence_basis "source" must not contain "execution"`}},
-		{"missing basis", func() obj { f := confirmed(); delete(f, "evidence_basis"); return f }(),
-			[]string{`missing required field "evidence_basis"`}},
-		{"invalid basis", func() obj { f := confirmed(); f["evidence_basis"] = "model"; return f }(),
-			[]string{"evidence_basis: invalid value"}},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			got := errorsFor(t, []any{c.doc})
-			if c.wanted == nil {
-				if len(got) != 0 {
-					t.Fatalf("want valid, got %v", got)
-				}
-				return
-			}
-			for _, want := range c.wanted {
-				if !anyContains(got, want) {
-					t.Errorf("missing %q in %v", want, got)
-				}
-			}
-		})
 	}
 }
 

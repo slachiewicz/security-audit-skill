@@ -133,7 +133,7 @@ func ledgerOf(units ...M) []byte {
 	return marshal(arr)
 }
 
-// runValidate runs validate-ledger on contents and returns status, stdout, stderr.
+// runValidateBytes runs validate-ledger on contents and returns status, stdout, stderr.
 func runValidateBytes(t testing.TB, contents []byte) (int, string, string) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "coverage-ledger.json")
@@ -158,13 +158,4 @@ func errorsOf(t *testing.T, contents []byte) []string {
 		t.Fatalf("unexpected failure: %s", fail)
 	}
 	return errs
-}
-
-func anyContains(errs []string, sub string) bool {
-	for _, e := range errs {
-		if strings.Contains(e, sub) {
-			return true
-		}
-	}
-	return false
 }

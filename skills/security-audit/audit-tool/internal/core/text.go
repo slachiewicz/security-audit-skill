@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"net/url"
 	"strconv"
 	"strings"
 	"unicode"
@@ -26,11 +27,8 @@ var proseBlocked = []*unicode.RangeTable{
 	unicode.Zl, unicode.Zp, unicode.Co, unicode.Noncharacter_Code_Point,
 }
 
-// unsafeRunes add what no diagnostic or identifier may carry raw: private use,
-// surrogates, and noncharacters, besides the prose set.
-var unsafeRunes = append([]*unicode.RangeTable{unicode.Cs}, proseBlocked...)
-
-func isUnsafe(r rune) bool { return unicode.IsOneOf(unsafeRunes, r) }
+// isUnsafe reports whether no diagnostic or identifier may carry r raw.
+func isUnsafe(r rune) bool { return unicode.IsOneOf(proseBlocked, r) }
 
 // isJoiner is U+200C or U+200D, which scripts such as Persian and Devanagari
 // need between letters.
@@ -100,8 +98,8 @@ const RefHint = "ASCII characters are written literally; any other character as 
 const MaxPathBytes = 4096
 
 // IsASCIIRef is the rule for every identifier, reference, and path: printable
-// ASCII with spaces allowed inside, at most maxLen bytes when maxLen is
-// positive, no leading or trailing space, and one spelling for each text.
+// ASCII with spaces allowed inside, at most maxLen bytes, no leading or
+// trailing space, and one spelling for each text.
 // ASCII characters are written literally. A character outside ASCII is written
 // as the %XX escapes of its UTF-8 bytes in uppercase hex, and a literal percent
 // sign as %25; every other % is rejected, so is an escape of any other ASCII
@@ -109,7 +107,7 @@ const MaxPathBytes = 4096
 // no control or invisible character.
 func IsASCIIRef(v any, maxLen int) bool {
 	s, ok := v.(string)
-	if !ok || s == "" || (maxLen > 0 && len(s) > maxLen) || s[0] == ' ' || s[len(s)-1] == ' ' {
+	if !ok || s == "" || len(s) > maxLen || s[0] == ' ' || s[len(s)-1] == ' ' {
 		return false
 	}
 	return decodesToSafeText(s, true)
@@ -122,7 +120,7 @@ func IsASCIIRef(v any, maxLen int) bool {
 // character. Unlike IsASCIIRef it allows an escape of any byte.
 func IsEncodedID(v any, maxLen int) bool {
 	s, ok := v.(string)
-	if !ok || s == "" || (maxLen > 0 && len(s) > maxLen) || strings.IndexByte(s, ' ') >= 0 {
+	if !ok || s == "" || len(s) > maxLen || strings.IndexByte(s, ' ') >= 0 {
 		return false
 	}
 	return decodesToSafeText(s, false)
@@ -166,23 +164,14 @@ func decodesToSafeText(s string, canonical bool) bool {
 func isUpperHex(c byte) bool { return c >= '0' && c <= '9' || c >= 'A' && c <= 'F' }
 
 // DecodeRef returns the text a reference spells: its %XX escapes replaced by
-// the bytes they stand for. s must have passed IsASCIIRef; a malformed escape
-// is left as written.
+// the bytes they stand for. s must have passed IsASCIIRef; text with a
+// malformed escape is returned as written.
 func DecodeRef(s string) string {
-	if !strings.Contains(s, "%") {
+	decoded, err := url.PathUnescape(s)
+	if err != nil {
 		return s
 	}
-	out := make([]byte, 0, len(s))
-	for i := 0; i < len(s); i++ {
-		if s[i] == '%' && i+2 < len(s) && isUpperHex(s[i+1]) && isUpperHex(s[i+2]) {
-			b, _ := strconv.ParseUint(s[i+1:i+3], 16, 8)
-			out = append(out, byte(b))
-			i += 2
-			continue
-		}
-		out = append(out, s[i])
-	}
-	return string(out)
+	return decoded
 }
 
 var reservedNames = func() []string {
@@ -320,14 +309,6 @@ func Quote(v any) string {
 func invalidAt(s string, i int) bool {
 	_, size := utf8.DecodeRuneInString(s[i:])
 	return size == 1
-}
-
-// QuoteASCII renders s as a JSON string in which every character from U+007F
-// up is a \uXXXX escape, so it cannot put a raw control or bidirectional
-// character on a terminal.
-func QuoteASCII(s string) string {
-	q, _ := jsontext.AppendQuote(nil, strings.ToValidUTF8(s, "�"))
-	return ASCIIOnly(string(q))
 }
 
 // ASCIIOnly rewrites every character from U+007F up in encoded JSON as one or

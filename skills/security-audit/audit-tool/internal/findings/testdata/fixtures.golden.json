@@ -192,6 +192,126 @@
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].claimed_root_cause: must have at least 1 character(s)\nERROR: $[0].claimed_root_cause: must contain visible text without control or invisible characters\nFAIL: 3 validation error(s)\n"
  },
  {
+  "name": "invisible-controls-title",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-scope",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].scope: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-evidence-description",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence[0].description: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-instructions",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.instructions[0]: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-strategy",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-impact-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].severity.impact.reason: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-confidence-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].confidence.reason: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-blockers",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers[0]: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-plan-local",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].validation_plan.local: must contain visible text without control or invisible characters\nERROR: $[0].validation_plan: requires at least one visible local or deployment plan\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-controls-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].reason: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-title",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-scope",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].scope: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-evidence-description",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence[0].description: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-instructions",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.instructions[0]: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-strategy",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-impact-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].severity.impact.reason: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-confidence-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].confidence.reason: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-blockers",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers[0]: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-plan-local",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].validation_plan.local: must contain visible text without control or invisible characters\nERROR: $[0].validation_plan: requires at least one visible local or deployment plan\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "invisible-cgj-reason",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].reason: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
   "name": "invisible-vs16-title",
   "exit": 1,
   "stdout": "",
@@ -372,126 +492,6 @@
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].reason: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
  },
  {
-  "name": "invisible-controls-title",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-controls-scope",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].scope: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-controls-evidence-description",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence[0].description: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-controls-instructions",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.instructions[0]: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-controls-strategy",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
- },
- {
-  "name": "invisible-controls-impact-reason",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].severity.impact.reason: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-controls-confidence-reason",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].confidence.reason: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-controls-blockers",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers[0]: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-controls-plan-local",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].validation_plan.local: must contain visible text without control or invisible characters\nERROR: $[0].validation_plan: requires at least one visible local or deployment plan\nFAIL: 3 validation error(s)\n"
- },
- {
-  "name": "invisible-controls-reason",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].reason: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-cgj-title",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-cgj-scope",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].scope: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-cgj-evidence-description",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence[0].description: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-cgj-instructions",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.instructions[0]: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-cgj-strategy",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
- },
- {
-  "name": "invisible-cgj-impact-reason",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].severity.impact.reason: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-cgj-confidence-reason",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].confidence.reason: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-cgj-blockers",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].blockers[0]: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "invisible-cgj-plan-local",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].validation_plan.local: must contain visible text without control or invisible characters\nERROR: $[0].validation_plan: requires at least one visible local or deployment plan\nFAIL: 3 validation error(s)\n"
- },
- {
-  "name": "invisible-cgj-reason",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].reason: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
   "name": "line-zero-trace",
   "exit": 1,
   "stdout": "",
@@ -546,421 +546,13 @@
   "stderr": "ERROR: $[0].severity.overall_severity: cannot exceed demonstrated impact \"medium\"\nFAIL: 1 validation error(s)\n"
  },
  {
-  "name": "bad-path-00",
+  "name": "bad-path",
   "exit": 1,
   "stdout": "",
   "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
-  "name": "bad-path-01",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-02",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-03",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-04",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-05",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-06",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-07",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-08",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-09",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-10",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-11",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-12",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-13",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-14",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-15",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-16",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-17",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-18",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-19",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-20",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-21",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-22",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-23",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-24",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-25",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-26",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-27",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-28",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-29",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-30",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-31",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-32",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-33",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-34",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-35",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-36",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-37",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-38",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-39",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-40",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-41",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-42",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-43",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-44",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-45",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-46",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-47",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].file: must have at least 1 character(s)\nERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 3 validation error(s)\n"
- },
- {
-  "name": "bad-path-48",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-49",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-50",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-51",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-52",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "bad-path-53",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-00",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-01",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-02",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-03",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-04",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-05",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-06",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-07",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-08",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-09",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-10",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-11",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-12",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-13",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-14",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-ascii-path-15",
+  "name": "escaped-ascii-path",
   "exit": 1,
   "stdout": "",
   "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
@@ -984,19 +576,31 @@
   "stderr": ""
  },
  {
-  "name": "title-devanagari-zwj",
-  "exit": 0,
-  "stdout": "PASS: 1 findings valid\n",
-  "stderr": ""
- },
- {
   "name": "title-persian-zwnj",
   "exit": 0,
   "stdout": "PASS: 1 findings valid\n",
   "stderr": ""
  },
  {
+  "name": "title-devanagari-zwj",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
   "name": "title-leading-zwj",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "title-emoji-zwj",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "title-line-separator",
   "exit": 1,
   "stdout": "",
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
@@ -1014,6 +618,12 @@
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
  },
  {
+  "name": "title-emoji-variation",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
   "name": "title-private-use",
   "exit": 1,
   "stdout": "",
@@ -1021,24 +631,6 @@
  },
  {
   "name": "title-noncharacter",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "title-emoji-zwj",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "title-emoji-variation",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "title-line-separator",
   "exit": 1,
   "stdout": "",
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
@@ -1128,16 +720,34 @@
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution: unexpected field \"extra-\\u001b\\u0007\\u0085\\u202e\\u034f\\ufe0f\"\nERROR: $[0].trace[0].kind: invalid value \"invalid-\\u001b\\u0007\\u0085\\u202e\\u034f\\ufe0f\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"invalid-\\u001b\\u0007\\u0085\\u202e\\u034f\\ufe0f\"\nFAIL: 4 validation error(s)\n"
  },
  {
-  "name": "lone-surrogate-title",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
   "name": "format-control-path",
   "exit": 1,
   "stdout": "",
   "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
+ },
+ {
+  "name": "trace-nested-kinds",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: invalid value \"\u003carray\u003e\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: expected string, got array\nERROR: $[0].trace[1]: missing required field \"file\"\nERROR: $[0].trace[1]: missing required field \"line\"\nERROR: $[0].trace[1]: missing required field \"scope\"\nERROR: $[0].trace[1]: missing required field \"description\"\nERROR: $[0].trace[1].kind: invalid value \"\u003cobject\u003e\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[1].kind: expected string, got object\nERROR: $[0].trace[2]: missing required field \"file\"\nERROR: $[0].trace[2]: missing required field \"line\"\nERROR: $[0].trace[2]: missing required field \"scope\"\nERROR: $[0].trace[2]: missing required field \"description\"\nERROR: $[0].trace[2].kind: invalid value null (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[2].kind: expected string, got null\nERROR: $[0].trace[3]: missing required field \"file\"\nERROR: $[0].trace[3]: missing required field \"line\"\nERROR: $[0].trace[3]: missing required field \"scope\"\nERROR: $[0].trace[3]: missing required field \"description\"\nERROR: $[0].trace[3].kind: invalid value true (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[3].kind: expected string, got boolean\nERROR: $[0].trace[4]: missing required field \"kind\"\nERROR: $[0].trace[4]: missing required field \"file\"\nERROR: $[0].trace[4]: missing required field \"line\"\nERROR: $[0].trace[4]: missing required field \"scope\"\nERROR: $[0].trace[4]: missing required field \"description\"\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003carray\u003e\"\nERROR: $[0].trace[1].kind: must be \"propagation\", got \"\u003cobject\u003e\"\nERROR: $[0].trace[2].kind: must be \"propagation\", got null\nERROR: $[0].trace[3].kind: must be \"propagation\", got true\nERROR: $[0].trace[4].kind: must be \"sink\", got \"\u003cundefined\u003e\"\nFAIL: 35 validation error(s)\n"
+ },
+ {
+  "name": "trace-single-bad",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got number\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 3 validation error(s)\n"
+ },
+ {
+  "name": "trace-single-empty",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"kind\"\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 7 validation error(s)\n"
+ },
+ {
+  "name": "trace-single-false",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got boolean\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 3 validation error(s)\n"
  },
  {
   "name": "trace-scalars",
@@ -1152,18 +762,6 @@
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got number\nERROR: $[0].trace[1]: expected object, got string\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[1].kind: must be \"sink\", got \"\u003cundefined\u003e\"\nFAIL: 5 validation error(s)\n"
  },
  {
-  "name": "trace-wrong-kinds",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"sink\"\nERROR: $[0].trace[1].kind: must be \"sink\", got \"entrypoint\"\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "trace-mid-wrong",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[1].kind: must be \"propagation\", got \"sink\"\nFAIL: 1 validation error(s)\n"
- },
- {
   "name": "trace-long-kind",
   "exit": 1,
   "stdout": "",
@@ -1176,34 +774,22 @@
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: invalid value \"a\\u0000b\\\"c\\\\d\\u007f\\u0085\\u2028\\u{e0001}\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[1]: missing required field \"file\"\nERROR: $[0].trace[1]: missing required field \"line\"\nERROR: $[0].trace[1]: missing required field \"scope\"\nERROR: $[0].trace[1]: missing required field \"description\"\nERROR: $[0].trace[1].kind: invalid value \"😀\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"a\\u0000b\\\"c\\\\d\\u007f\\u0085\\u2028\\u{e0001}\"\nERROR: $[0].trace[1].kind: must be \"sink\", got \"😀\"\nFAIL: 13 validation error(s)\n"
  },
  {
-  "name": "trace-single-bad",
+  "name": "trace-wrong-kinds",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got number\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"sink\"\nERROR: $[0].trace[1].kind: must be \"sink\", got \"entrypoint\"\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "trace-mid-wrong",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[1].kind: must be \"propagation\", got \"sink\"\nFAIL: 1 validation error(s)\n"
  },
  {
   "name": "trace-number-kinds",
   "exit": 1,
   "stdout": "",
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: invalid value \"\u003cnumber\u003e\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: expected string, got number\nERROR: $[0].trace[1]: missing required field \"file\"\nERROR: $[0].trace[1]: missing required field \"line\"\nERROR: $[0].trace[1]: missing required field \"scope\"\nERROR: $[0].trace[1]: missing required field \"description\"\nERROR: $[0].trace[1].kind: invalid value -0 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[1].kind: expected string, got number\nERROR: $[0].trace[2]: missing required field \"file\"\nERROR: $[0].trace[2]: missing required field \"line\"\nERROR: $[0].trace[2]: missing required field \"scope\"\nERROR: $[0].trace[2]: missing required field \"description\"\nERROR: $[0].trace[2].kind: invalid value 1.5e-7 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[2].kind: expected string, got number\nERROR: $[0].trace[3]: missing required field \"file\"\nERROR: $[0].trace[3]: missing required field \"line\"\nERROR: $[0].trace[3]: missing required field \"scope\"\nERROR: $[0].trace[3]: missing required field \"description\"\nERROR: $[0].trace[3].kind: invalid value 1e+21 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[3].kind: expected string, got number\nERROR: $[0].trace[4]: missing required field \"file\"\nERROR: $[0].trace[4]: missing required field \"line\"\nERROR: $[0].trace[4]: missing required field \"scope\"\nERROR: $[0].trace[4]: missing required field \"description\"\nERROR: $[0].trace[4].kind: invalid value 123456789012345680000 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[4].kind: expected string, got number\nERROR: $[0].trace[5]: missing required field \"file\"\nERROR: $[0].trace[5]: missing required field \"line\"\nERROR: $[0].trace[5]: missing required field \"scope\"\nERROR: $[0].trace[5]: missing required field \"description\"\nERROR: $[0].trace[5].kind: invalid value 0.000001 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[5].kind: expected string, got number\nERROR: $[0].trace[6]: missing required field \"file\"\nERROR: $[0].trace[6]: missing required field \"line\"\nERROR: $[0].trace[6]: missing required field \"scope\"\nERROR: $[0].trace[6]: missing required field \"description\"\nERROR: $[0].trace[6].kind: invalid value 1e-7 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[6].kind: expected string, got number\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003cnumber\u003e\"\nERROR: $[0].trace[1].kind: must be \"propagation\", got -0\nERROR: $[0].trace[2].kind: must be \"propagation\", got 1.5e-7\nERROR: $[0].trace[3].kind: must be \"propagation\", got 1e+21\nERROR: $[0].trace[4].kind: must be \"propagation\", got 123456789012345680000\nERROR: $[0].trace[5].kind: must be \"propagation\", got 0.000001\nERROR: $[0].trace[6].kind: must be \"sink\", got 1e-7\nFAIL: 50 validation error(s)\n"
- },
- {
-  "name": "trace-nested-kinds",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: invalid value \"\u003carray\u003e\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: expected string, got array\nERROR: $[0].trace[1]: missing required field \"file\"\nERROR: $[0].trace[1]: missing required field \"line\"\nERROR: $[0].trace[1]: missing required field \"scope\"\nERROR: $[0].trace[1]: missing required field \"description\"\nERROR: $[0].trace[1].kind: invalid value \"\u003cobject\u003e\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[1].kind: expected string, got object\nERROR: $[0].trace[2]: missing required field \"file\"\nERROR: $[0].trace[2]: missing required field \"line\"\nERROR: $[0].trace[2]: missing required field \"scope\"\nERROR: $[0].trace[2]: missing required field \"description\"\nERROR: $[0].trace[2].kind: invalid value null (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[2].kind: expected string, got null\nERROR: $[0].trace[3]: missing required field \"file\"\nERROR: $[0].trace[3]: missing required field \"line\"\nERROR: $[0].trace[3]: missing required field \"scope\"\nERROR: $[0].trace[3]: missing required field \"description\"\nERROR: $[0].trace[3].kind: invalid value true (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[3].kind: expected string, got boolean\nERROR: $[0].trace[4]: missing required field \"kind\"\nERROR: $[0].trace[4]: missing required field \"file\"\nERROR: $[0].trace[4]: missing required field \"line\"\nERROR: $[0].trace[4]: missing required field \"scope\"\nERROR: $[0].trace[4]: missing required field \"description\"\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003carray\u003e\"\nERROR: $[0].trace[1].kind: must be \"propagation\", got \"\u003cobject\u003e\"\nERROR: $[0].trace[2].kind: must be \"propagation\", got null\nERROR: $[0].trace[3].kind: must be \"propagation\", got true\nERROR: $[0].trace[4].kind: must be \"sink\", got \"\u003cundefined\u003e\"\nFAIL: 35 validation error(s)\n"
- },
- {
-  "name": "trace-single-empty",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"kind\"\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 7 validation error(s)\n"
- },
- {
-  "name": "trace-single-false",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got boolean\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 3 validation error(s)\n"
  },
  {
   "name": "line-forms",
@@ -1272,145 +858,7 @@
   "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
  },
  {
-  "name": "syntax-whitespace",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
   "name": "syntax-controls-in-array",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-bom",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-trailing-garbage",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-two-values",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-single-quote",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-leading-zero",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-plus",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-dot",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-dot-lead",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-exp",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-minus",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-nan",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-bad-escape",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-bad-unicode-escape",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-raw-control",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-raw-newline",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-unterminated",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-unterminated-array",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-missing-colon",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-nonspace-ws",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-vt",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-key-not-string",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
-  "name": "syntax-literal-prefix",
   "exit": 1,
   "stdout": "",
   "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
@@ -1480,42 +928,6 @@
   "exit": 0,
   "stdout": "PASS: 1 findings valid\n",
   "stderr": ""
- },
- {
-  "name": "duplicate-key-last-wins",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: repeats object key \"verdict\"\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "duplicate-key-position",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: repeats object key \"verdict\"\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "numeric-key-order",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"fingerprint\"\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"claimed_root_cause\"\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"reason\"\nERROR: $[0]: unexpected field \"b\"\nERROR: $[0]: unexpected field \"10\"\nERROR: $[0]: unexpected field \"2\"\nERROR: $[0]: unexpected field \"a\"\nERROR: $[0]: unexpected field \"4294967294\"\nERROR: $[0]: unexpected field \"4294967295\"\nERROR: $[0]: unexpected field \"01\"\nERROR: $[0]: unexpected field \"-1\"\nERROR: $[0]: unexpected field \"1e3\"\nFAIL: 17 validation error(s)\n"
- },
- {
-  "name": "proto-key",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"fingerprint\"\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"claimed_root_cause\"\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"reason\"\nERROR: $[0]: unexpected field \"__proto__\"\nFAIL: 9 validation error(s)\n"
- },
- {
-  "name": "constructor-proto-keys",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "escaped-keys",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
  },
  {
   "name": "lone-surrogate-escapes",
@@ -1668,12 +1080,6 @@
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"fingerprint\"\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"root_cause\"\nERROR: $[0]: missing required field \"intended_behavior\"\nERROR: $[0]: missing required field \"conditions\"\nERROR: $[0]: missing required field \"evidence_basis\"\nERROR: $[0]: missing required field \"remediation\"\nERROR: $[0]: missing required field \"severity\"\nERROR: $[0]: missing required field \"confidence\"\nERROR: $[0].evidence: items must be unique; duplicate at index 1\nERROR: $[0].evidence: items must be unique; duplicate at index 2\nERROR: $[0].evidence: items must be unique; duplicate at index 3\nERROR: $[0].evidence: items must be unique; duplicate at index 4\nERROR: $[0].evidence: items must be unique; duplicate at index 5\nERROR: $[0].evidence: items must be unique; duplicate at index 6\nERROR: $[0].evidence: items must be unique; duplicate at index 7\nERROR: $[0].evidence: items must be unique; duplicate at index 8\nERROR: $[0].evidence: items must be unique; duplicate at index 9\nERROR: $[0].evidence: items must be unique; duplicate at index 10\nERROR: $[0].evidence: items must be unique; duplicate at index 11\nERROR: $[0].evidence: items must be unique; duplicate at index 12\nERROR: $[0].evidence: items must be unique; duplicate at index 13\nERROR: $[0].evidence: items must be unique; duplicate at index 14\nERROR: $[0].evidence: items must be unique; duplicate at index 15\nERROR: $[0].evidence: items must be unique; duplicate at index 16\nERROR: $[0].evidence: items must be unique; duplicate at index 17\nERROR: $[0].evidence: items must be unique; duplicate at index 18\nERROR: $[0].evidence: items must be unique; duplicate at index 19\nERROR: $[0].evidence: items must be unique; duplicate at index 20\nERROR: $[0].evidence: items must be unique; duplicate at index 21\nERROR: $[0].evidence: items must be unique; duplicate at index 22\nERROR: $[0].evidence: items must be unique; duplicate at index 23\nERROR: $[0].evidence: items must be unique; duplicate at index 24\nERROR: $[0].evidence: items must be unique; duplicate at index 25\nERROR: $[0].evidence: items must be unique; duplicate at index 26\nERROR: $[0].evidence: items must be unique; duplicate at index 27\nERROR: $[0].evidence: items must be unique; duplicate at index 28\nERROR: $[0].evidence: items must be unique; duplicate at index 29\nERROR: $[0].evidence: items must be unique; duplicate at index 30\nERROR: $[0].evidence: items must be unique; duplicate at index 31\nERROR: $[0].evidence: items must be unique; duplicate at index 32\nERROR: $[0].evidence: items must be unique; duplicate at index 33\nERROR: $[0].evidence: items must be unique; duplicate at index 34\nERROR: $[0].evidence: items must be unique; duplicate at index 35\nERROR: $[0].evidence: items must be unique; duplicate at index 36\nERROR: $[0].evidence: items must be unique; duplicate at index 37\nERROR: $[0].evidence: items must be unique; duplicate at index 38\nERROR: $[0].evidence: items must be unique; duplicate at index 39\nERROR: $[0].evidence: items must be unique; duplicate at index 40\nERROR: $[0].evidence: items must be unique; duplicate at index 41\nERROR: $[0].evidence: items must be unique; duplicate at index 42\nERROR: $[0].evidence: items must be unique; duplicate at index 43\nERROR: $[0].evidence: items must be unique; duplicate at index 44\nERROR: $[0].evidence: items must be unique; duplicate at index 45\nERROR: $[0].evidence: items must be unique; duplicate at index 46\nERROR: $[0].evidence: items must be unique; duplicate at index 47\nERROR: $[0].evidence: items must be unique; duplicate at index 48\nERROR: $[0].evidence: items must be unique; duplicate at index 49\nERROR: $[0].evidence: items must be unique; duplicate at index 50\nERROR: $[0].evidence: items must be unique; duplicate at index 51\nERROR: $[0].evidence: items must be unique; duplicate at index 52\nERROR: $[0].evidence: items must be unique; duplicate at index 53\nERROR: $[0].evidence: items must be unique; duplicate at index 54\nERROR: $[0].evidence: items must be unique; duplicate at index 55\nERROR: $[0].evidence: items must be unique; duplicate at index 56\nERROR: $[0].evidence: items must be unique; duplicate at index 57\nERROR: $[0].evidence: items must be unique; duplicate at index 58\nERROR: $[0].evidence: items must be unique; duplicate at index 59\nERROR: $[0].evidence: items must be unique; duplicate at index 60\nERROR: $[0].evidence: items must be unique; duplicate at index 61\nERROR: $[0].evidence: items must be unique; duplicate at index 62\nERROR: $[0].evidence: items must be unique; duplicate at index 63\nERROR: $[0].evidence: items must be unique; duplicate at index 64\nERROR: $[0].evidence: items must be unique; duplicate at index 65\nERROR: $[0].evidence: items must be unique; duplicate at index 66\nERROR: $[0].evidence: items must be unique; duplicate at index 67\nERROR: $[0].evidence: items must be unique; duplicate at index 68\nERROR: $[0].evidence: items must be unique; duplicate at index 69\nERROR: $[0].evidence: items must be unique; duplicate at index 70\nERROR: $[0].evidence: items must be unique; duplicate at index 71\nERROR: $[0].evidence: items must be unique; duplicate at index 72\nERROR: $[0].evidence: items must be unique; duplicate at index 73\nERROR: $[0].evidence: items must be unique; duplicate at index 74\nERROR: $[0].evidence: items must be unique; duplicate at index 75\nERROR: $[0].evidence: items must be unique; duplicate at index 76\nERROR: $[0].evidence: items must be unique; duplicate at index 77\nERROR: $[0].evidence: items must be unique; duplicate at index 78\nERROR: $[0].evidence: items must be unique; duplicate at index 79\nERROR: $[0].evidence: items must be unique; duplicate at index 80\nERROR: $[0].evidence: items must be unique; duplicate at index 81\nERROR: $[0].evidence: items must be unique; duplicate at index 82\nERROR: $[0].evidence: items must be unique; duplicate at index 83\nERROR: $[0].evidence: items must be unique; duplicate at index 84\nERROR: $[0].evidence: items must be unique; duplicate at index 85\nERROR: $[0].evidence: items must be unique; duplicate at index 86\nERROR: $[0].evidence: items must be unique; duplicate at index 87\nERROR: $[0].evidence: items must be unique; duplicate at index 88\nERROR: $[0].evidence: items must be unique; duplicate at index 89\nFAIL: 100 validation error(s); output capped at 100\n"
  },
  {
-  "name": "caps-1000-nulls",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[1]: must match exactly one schema in oneOf; matched 0\nERROR: $[2]: must match exactly one schema in oneOf; matched 0\nERROR: $[3]: must match exactly one schema in oneOf; matched 0\nERROR: $[4]: must match exactly one schema in oneOf; matched 0\nERROR: $[5]: must match exactly one schema in oneOf; matched 0\nERROR: $[6]: must match exactly one schema in oneOf; matched 0\nERROR: $[7]: must match exactly one schema in oneOf; matched 0\nERROR: $[8]: must match exactly one schema in oneOf; matched 0\nERROR: $[9]: must match exactly one schema in oneOf; matched 0\nERROR: $[10]: must match exactly one schema in oneOf; matched 0\nERROR: $[11]: must match exactly one schema in oneOf; matched 0\nERROR: $[12]: must match exactly one schema in oneOf; matched 0\nERROR: $[13]: must match exactly one schema in oneOf; matched 0\nERROR: $[14]: must match exactly one schema in oneOf; matched 0\nERROR: $[15]: must match exactly one schema in oneOf; matched 0\nERROR: $[16]: must match exactly one schema in oneOf; matched 0\nERROR: $[17]: must match exactly one schema in oneOf; matched 0\nERROR: $[18]: must match exactly one schema in oneOf; matched 0\nERROR: $[19]: must match exactly one schema in oneOf; matched 0\nERROR: $[20]: must match exactly one schema in oneOf; matched 0\nERROR: $[21]: must match exactly one schema in oneOf; matched 0\nERROR: $[22]: must match exactly one schema in oneOf; matched 0\nERROR: $[23]: must match exactly one schema in oneOf; matched 0\nERROR: $[24]: must match exactly one schema in oneOf; matched 0\nERROR: $[25]: must match exactly one schema in oneOf; matched 0\nERROR: $[26]: must match exactly one schema in oneOf; matched 0\nERROR: $[27]: must match exactly one schema in oneOf; matched 0\nERROR: $[28]: must match exactly one schema in oneOf; matched 0\nERROR: $[29]: must match exactly one schema in oneOf; matched 0\nERROR: $[30]: must match exactly one schema in oneOf; matched 0\nERROR: $[31]: must match exactly one schema in oneOf; matched 0\nERROR: $[32]: must match exactly one schema in oneOf; matched 0\nERROR: $[33]: must match exactly one schema in oneOf; matched 0\nERROR: $[34]: must match exactly one schema in oneOf; matched 0\nERROR: $[35]: must match exactly one schema in oneOf; matched 0\nERROR: $[36]: must match exactly one schema in oneOf; matched 0\nERROR: $[37]: must match exactly one schema in oneOf; matched 0\nERROR: $[38]: must match exactly one schema in oneOf; matched 0\nERROR: $[39]: must match exactly one schema in oneOf; matched 0\nERROR: $[40]: must match exactly one schema in oneOf; matched 0\nERROR: $[41]: must match exactly one schema in oneOf; matched 0\nERROR: $[42]: must match exactly one schema in oneOf; matched 0\nERROR: $[43]: must match exactly one schema in oneOf; matched 0\nERROR: $[44]: must match exactly one schema in oneOf; matched 0\nERROR: $[45]: must match exactly one schema in oneOf; matched 0\nERROR: $[46]: must match exactly one schema in oneOf; matched 0\nERROR: $[47]: must match exactly one schema in oneOf; matched 0\nERROR: $[48]: must match exactly one schema in oneOf; matched 0\nERROR: $[49]: must match exactly one schema in oneOf; matched 0\nERROR: $[50]: must match exactly one schema in oneOf; matched 0\nERROR: $[51]: must match exactly one schema in oneOf; matched 0\nERROR: $[52]: must match exactly one schema in oneOf; matched 0\nERROR: $[53]: must match exactly one schema in oneOf; matched 0\nERROR: $[54]: must match exactly one schema in oneOf; matched 0\nERROR: $[55]: must match exactly one schema in oneOf; matched 0\nERROR: $[56]: must match exactly one schema in oneOf; matched 0\nERROR: $[57]: must match exactly one schema in oneOf; matched 0\nERROR: $[58]: must match exactly one schema in oneOf; matched 0\nERROR: $[59]: must match exactly one schema in oneOf; matched 0\nERROR: $[60]: must match exactly one schema in oneOf; matched 0\nERROR: $[61]: must match exactly one schema in oneOf; matched 0\nERROR: $[62]: must match exactly one schema in oneOf; matched 0\nERROR: $[63]: must match exactly one schema in oneOf; matched 0\nERROR: $[64]: must match exactly one schema in oneOf; matched 0\nERROR: $[65]: must match exactly one schema in oneOf; matched 0\nERROR: $[66]: must match exactly one schema in oneOf; matched 0\nERROR: $[67]: must match exactly one schema in oneOf; matched 0\nERROR: $[68]: must match exactly one schema in oneOf; matched 0\nERROR: $[69]: must match exactly one schema in oneOf; matched 0\nERROR: $[70]: must match exactly one schema in oneOf; matched 0\nERROR: $[71]: must match exactly one schema in oneOf; matched 0\nERROR: $[72]: must match exactly one schema in oneOf; matched 0\nERROR: $[73]: must match exactly one schema in oneOf; matched 0\nERROR: $[74]: must match exactly one schema in oneOf; matched 0\nERROR: $[75]: must match exactly one schema in oneOf; matched 0\nERROR: $[76]: must match exactly one schema in oneOf; matched 0\nERROR: $[77]: must match exactly one schema in oneOf; matched 0\nERROR: $[78]: must match exactly one schema in oneOf; matched 0\nERROR: $[79]: must match exactly one schema in oneOf; matched 0\nERROR: $[80]: must match exactly one schema in oneOf; matched 0\nERROR: $[81]: must match exactly one schema in oneOf; matched 0\nERROR: $[82]: must match exactly one schema in oneOf; matched 0\nERROR: $[83]: must match exactly one schema in oneOf; matched 0\nERROR: $[84]: must match exactly one schema in oneOf; matched 0\nERROR: $[85]: must match exactly one schema in oneOf; matched 0\nERROR: $[86]: must match exactly one schema in oneOf; matched 0\nERROR: $[87]: must match exactly one schema in oneOf; matched 0\nERROR: $[88]: must match exactly one schema in oneOf; matched 0\nERROR: $[89]: must match exactly one schema in oneOf; matched 0\nERROR: $[90]: must match exactly one schema in oneOf; matched 0\nERROR: $[91]: must match exactly one schema in oneOf; matched 0\nERROR: $[92]: must match exactly one schema in oneOf; matched 0\nERROR: $[93]: must match exactly one schema in oneOf; matched 0\nERROR: $[94]: must match exactly one schema in oneOf; matched 0\nERROR: $[95]: must match exactly one schema in oneOf; matched 0\nERROR: $[96]: must match exactly one schema in oneOf; matched 0\nERROR: $[97]: must match exactly one schema in oneOf; matched 0\nERROR: $[98]: must match exactly one schema in oneOf; matched 0\nERROR: $[99]: must match exactly one schema in oneOf; matched 0\nFAIL: 100 validation error(s); output capped at 100\n"
- },
- {
   "name": "uniqueness-key-over-limit",
   "exit": 1,
   "stdout": "",
@@ -1704,12 +1110,6 @@
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace: items must be unique; duplicate at index 1\nERROR: $[0].trace[1].line: expected integer, got number\nERROR: $[0].trace[1].line: must be a positive integer\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"sink\"\nFAIL: 5 validation error(s)\n"
  },
  {
-  "name": "uniqueness-surrogate-keys",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to parse findings JSON: invalid JSON syntax\n"
- },
- {
   "name": "path-missing",
   "exit": 1,
   "stdout": "",
@@ -1717,12 +1117,6 @@
  },
  {
   "name": "path-directory",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "Failed to read findings JSON: input must be a regular file\n"
- },
- {
-  "name": "path-fifo",
   "exit": 1,
   "stdout": "",
   "stderr": "Failed to read findings JSON: input must be a regular file\n"

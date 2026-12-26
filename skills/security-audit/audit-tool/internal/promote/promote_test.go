@@ -44,7 +44,7 @@ func promote(t *testing.T, d dirs, perFile, total string, paths ...string) (int,
 	t.Helper()
 	var stdout, stderr bytes.Buffer
 	args := append([]string{"-scratch", d.scratch, "-artifacts", d.artifacts, "-max-file-bytes", perFile, "-max-total-bytes", total}, paths...)
-	code := run(args, strings.NewReader(""), &stdout, &stderr)
+	code := Run(args, strings.NewReader(""), &stdout, &stderr)
 	var result report
 	if stdout.Len() > 0 {
 		if err := json.Unmarshal(stdout.Bytes(), &result); err != nil {
@@ -243,7 +243,7 @@ func TestRejectsSymlinkedRootsAndBadUsage(t *testing.T) {
 		{"-scratch", d.scratch, "-artifacts", d.artifacts, "-max-file-bytes", "20", "-max-total-bytes", "10", "a.txt"},
 		{"-scratch", filepath.Join(d.scratch, "missing"), "-artifacts", d.artifacts, "-max-file-bytes", "10", "-max-total-bytes", "10", "a.txt"},
 	} {
-		if code := run(args, strings.NewReader(""), io.Discard, io.Discard); code != exitUsage {
+		if code := Run(args, strings.NewReader(""), io.Discard, io.Discard); code != exitUsage {
 			t.Fatalf("args %v: code %d", args, code)
 		}
 	}
@@ -261,7 +261,7 @@ func TestHoldKeepsTheDirectoriesOpenedBeforeExecution(t *testing.T) {
 	done := make(chan int)
 	go func() {
 		out := &signalWriter{buffer: &stdout, signal: ready}
-		done <- run([]string{"-hold", "-scratch", d.scratch, "-artifacts", d.artifacts, "-max-file-bytes", "64", "-max-total-bytes", "64", "result.txt"}, reader, out, io.Discard)
+		done <- Run([]string{"-hold", "-scratch", d.scratch, "-artifacts", d.artifacts, "-max-file-bytes", "64", "-max-total-bytes", "64", "result.txt"}, reader, out, io.Discard)
 	}()
 	<-ready
 
@@ -282,7 +282,7 @@ func TestHoldKeepsTheDirectoriesOpenedBeforeExecution(t *testing.T) {
 		t.Fatal("promotion followed the swapped path")
 	}
 
-	if code := run([]string{"-hold", "-scratch", d.scratch, "-artifacts", d.artifacts, "-max-file-bytes", "64", "-max-total-bytes", "64", "result.txt"}, strings.NewReader(""), io.Discard, io.Discard); code != exitUsage {
+	if code := Run([]string{"-hold", "-scratch", d.scratch, "-artifacts", d.artifacts, "-max-file-bytes", "64", "-max-total-bytes", "64", "result.txt"}, strings.NewReader(""), io.Discard, io.Discard); code != exitUsage {
 		t.Fatalf("closed stdin: code %d", code)
 	}
 }
@@ -344,31 +344,30 @@ func TestRejectsASourceThatChangesAfterVerification(t *testing.T) {
 		t.Skip("an open file cannot be replaced on Windows")
 	}
 	cases := map[string]struct {
-		change func(path, outside string)
+		change func(path string)
 		reason string
 	}{
-		"grows": {func(p, _ string) {
+		"grows": {func(p string) {
 			f, _ := os.OpenFile(p, os.O_APPEND|os.O_WRONLY, 0)
 			f.WriteString("more")
 			f.Close()
 		}, "changed during the copy"},
-		"truncated": {func(p, _ string) { os.Truncate(p, 1) }, "changed during the copy"},
-		"rewritten": {func(p, _ string) {
+		"truncated": {func(p string) { os.Truncate(p, 1) }, "changed during the copy"},
+		"rewritten": {func(p string) {
 			os.WriteFile(p, []byte("XXXXXXX"), 0o600)
 			os.Chtimes(p, time.Unix(1, 0), time.Unix(1, 0))
 		}, "changed during the copy"},
-		"replaced": {func(p, o string) {
+		"replaced": {func(p string) {
 			os.Rename(p, p+".moved")
 			os.WriteFile(p, []byte("decoy!!"), 0o600)
 		}, "changed during the copy"},
-		"unlinked": {func(p, _ string) { os.Remove(p) }, "unlinked"},
+		"unlinked": {func(p string) { os.Remove(p) }, "unlinked"},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
 			d := setup(t)
-			outside := write(t, filepath.Dir(d.scratch), "outside.txt", "SECRET!")
 			path := write(t, d.scratch, "deep/er/result.txt", "genuine")
-			testHookAfterSourceVerified = func() { c.change(path, outside) }
+			testHookAfterSourceVerified = func() { c.change(path) }
 			defer func() { testHookAfterSourceVerified = nil }()
 			code, result, _ := promote(t, d, "1024", "4096", "deep/er/result.txt")
 			if code != exitRejected || len(result.Rejected) != 1 || !strings.Contains(result.Rejected[0].Reason, c.reason) {

@@ -19,8 +19,7 @@ type goldenRecord struct {
 }
 
 // TestFixturesGolden requires the exact exit status and output for every
-// fixture. The file pins the output of the Go validator; go test -update
-// rewrites it, and the diff is the review.
+// fixture.
 func TestFixturesGolden(t *testing.T) {
 	if *update {
 		var records []goldenRecord

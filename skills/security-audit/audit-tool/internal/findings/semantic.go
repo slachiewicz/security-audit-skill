@@ -10,10 +10,6 @@ var severityRank = map[string]int{
 	"informational": 0, "low": 1, "medium": 2, "high": 3, "critical": 4,
 }
 
-// isSafeRelativeSourcePath is the rule for a repository-relative source path:
-// ASCII written literally, other characters as %XX (see core.IsSafeRelativePath).
-func isSafeRelativeSourcePath(v any) bool { return core.IsSafeRelativePath(v) }
-
 const pathMessage = "must be a safe repository-relative source path; " + core.RefHint
 
 func visibleString(v any) bool { return isString(v) && core.IsProse(v.(string)) }
@@ -60,17 +56,15 @@ func collectFindingSemanticErrors(root any) *core.ErrList {
 				if has(entry, "line") && !(core.IsInteger(get(entry, "line")) && num(get(entry, "line")) >= 1) {
 					errs.Pushf("%s.%s[%d].line: must be a positive integer", base, field, entryIndex)
 				}
-				if has(entry, "file") && !isSafeRelativeSourcePath(get(entry, "file")) {
+				if has(entry, "file") && !core.IsSafeRelativePath(get(entry, "file")) {
 					errs.Pushf("%s.%s[%d].file: %s", base, field, entryIndex, pathMessage)
 				}
 			}
 		}
-		if remediation := get(finding, "remediation"); truthy(remediation) {
-			changes, _ := get(remediation, "code_changes").([]any)
-			for changeIndex, change := range changes {
-				if truthy(change) && has(change, "file_name") && !isSafeRelativeSourcePath(get(change, "file_name")) {
-					errs.Pushf("%s.remediation.code_changes[%d].file_name: %s", base, changeIndex, pathMessage)
-				}
+		changes, _ := get(get(finding, "remediation"), "code_changes").([]any)
+		for changeIndex, change := range changes {
+			if has(change, "file_name") && !core.IsSafeRelativePath(get(change, "file_name")) {
+				errs.Pushf("%s.remediation.code_changes[%d].file_name: %s", base, changeIndex, pathMessage)
 			}
 		}
 
@@ -110,7 +104,7 @@ func collectFindingSemanticErrors(root any) *core.ErrList {
 func checkTrace(trace []any, base string, errs *core.ErrList) {
 	switch {
 	case len(trace) == 1:
-		if first := trace[0]; !(truthy(first) && (isKind(first, "entrypoint") || isKind(first, "sink"))) {
+		if first := trace[0]; !isKind(first, "entrypoint") && !isKind(first, "sink") {
 			errs.Push(base + `.trace[0].kind: a one-line trace must be "entrypoint" or "sink"`)
 		}
 	case len(trace) > 1:
@@ -160,16 +154,11 @@ func checkConfirmed(finding any, base string, errs *core.ErrList) {
 	if !isObject(remediation) || !visibleString(get(remediation, "strategy")) {
 		errs.Push(base + ": confirmed finding requires visible remediation")
 	}
-	var overall, impact any = core.Undefined, core.Undefined
-	if severity := get(finding, "severity"); truthy(severity) {
-		overall = get(severity, "overall_severity")
-		if imp := get(severity, "impact"); truthy(imp) {
-			impact = get(imp, "score")
-		}
-	}
+	severity := get(finding, "severity")
+	overall, impact := get(severity, "overall_severity"), get(get(severity, "impact"), "score")
 	o, okOverall := severityRank[str(overall)]
 	i, okImpact := severityRank[str(impact)]
-	if isString(overall) && isString(impact) && okOverall && okImpact && o > i {
+	if okOverall && okImpact && o > i {
 		errs.Push(base + ".severity.overall_severity: cannot exceed demonstrated impact " + core.Quote(impact))
 	}
 }

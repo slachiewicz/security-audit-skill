@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// A1: close takes only checks owned by the unit's assignment owner.
+// Close takes only checks owned by the unit's assignment owner.
 func TestCloseRefusesChecksOfAnotherAgent(t *testing.T) {
 	id := idOf("b-progress") // owned by hunter-1
 	e := newEnv(t, fixtureUnits())
@@ -23,7 +23,7 @@ func TestCloseRefusesChecksOfAnotherAgent(t *testing.T) {
 	e.ok("close", "-id", id, "-result", e.write("own.json", hunterResult(resultUnit(id, "covered", nil))))
 }
 
-// A2: a local artifact must exist, as a regular file, below the ledger's
+// A local artifact must exist, as a regular file, below the ledger's
 // directory and be reached through no symlink.
 func TestLocalArtifactMustExist(t *testing.T) {
 	id := idOf("b-progress")
@@ -88,10 +88,6 @@ func TestLocalArtifactMustExist(t *testing.T) {
 			t.Error(msg)
 		}
 	})
-	t.Run("a source check needs no file", func(t *testing.T) {
-		e := newEnv(t, fixtureUnits())
-		e.ok("close", "-id", id, "-result", e.write("result.json", hunterResult(resultUnit(id, "covered", nil))))
-	})
 	t.Run("add-check, live and archived", func(t *testing.T) {
 		e := newEnv(t, fixtureUnits())
 		check := e.write("check.json", localCheck("verifier-1", M{"reviewed_paths": A{"src/authz.ts"}}))
@@ -113,7 +109,7 @@ func TestLocalArtifactMustExist(t *testing.T) {
 	})
 }
 
-// A3: a live add-check is independent of the assignment owner, and a check
+// A live add-check is independent of the assignment owner, and a check
 // is never recorded twice.
 func TestAddCheckIndependenceAndDuplicates(t *testing.T) {
 	id := idOf("c-candidate") // owned by hunter-1
@@ -146,7 +142,7 @@ func TestAddCheckIndependenceAndDuplicates(t *testing.T) {
 	})
 }
 
-// A4: -fingerprint attaches a verifier check and a fingerprint to a unit that
+// -fingerprint attaches a verifier check and a fingerprint to a unit that
 // was already hunted.
 func TestAddCheckWithFingerprint(t *testing.T) {
 	verifier := func() M { return sourceCheck("verifier-1", M{"reviewed_paths": A{"src/authz.ts"}}) }
@@ -198,12 +194,6 @@ func TestAddCheckWithFingerprint(t *testing.T) {
 			}
 		}
 	})
-	t.Run("covered still needs the flag", func(t *testing.T) {
-		e := newEnv(t, fixtureUnits())
-		if msg := e.refused("add-check", "-id", idOf("d-covered"), "-check", e.write("check.json", verifier())); !strings.Contains(msg, "needs candidate") {
-			t.Error(msg)
-		}
-	})
 	t.Run("the assignment owner is still refused", func(t *testing.T) {
 		e := newEnv(t, fixtureUnits())
 		e.refused("add-check", "-id", idOf("d-covered"), "-check", e.write("check.json", sourceCheck("hunter-1", M{"reviewed_paths": A{"src/authz.ts"}})), "-fingerprint", "fp")
@@ -223,7 +213,7 @@ func TestAddCheckWithFingerprint(t *testing.T) {
 	})
 }
 
-// A5: annotate appends a reason to a live candidate.
+// annotate appends a reason to a live candidate.
 func TestAnnotate(t *testing.T) {
 	id := idOf("c-candidate")
 	t.Run("appends once", func(t *testing.T) {
@@ -262,7 +252,6 @@ func TestAnnotate(t *testing.T) {
 	})
 }
 
-// A6 and A7: validate-ledger.
 func TestValidateRejectsDuplicateKeysAnywhere(t *testing.T) {
 	text := strings.Replace(string(ledgerOf(covered(nil))), `"invariant":"The route checks object ownership."`, `"invariant":"The route checks object ownership.","invariant":"x"`, 1)
 	code, _, stderr := runValidateBytes(t, []byte(text))

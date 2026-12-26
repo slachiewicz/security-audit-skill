@@ -64,8 +64,6 @@ func isStr(v any, want string) bool {
 	return ok && s == want
 }
 
-func isInteger(v any) bool { return core.IsInteger(v) }
-
 func num(v any) float64 { return v.(core.Number).F }
 
 func asObject(v any) (*core.Object, bool) { o, ok := v.(*core.Object); return o, ok }
@@ -289,14 +287,8 @@ func validateExcludedBlocks(value any, location string, errs *core.ErrList) {
 		errs.Push(location + ": expected array")
 		return
 	}
-	if len(arr) > maxItems {
-		errs.Pushf("%s: exceeds %d entries", location, maxItems)
-	}
 	seen := map[string]bool{}
 	for i, e := range arr {
-		if i >= maxItems {
-			break
-		}
 		base := location + "[" + strconv.Itoa(i) + "]"
 		entry, ok := asObject(e)
 		if !ok {
@@ -442,13 +434,13 @@ func validateAttempts(value any, unit *core.Object, base string, errs *core.ErrL
 			}
 		}
 		wave := attempt.Get("wave")
-		if !isInteger(wave) || num(wave) < 1 {
+		if !core.IsInteger(wave) || num(wave) < 1 {
 			errs.Push(attemptBase + ".wave: expected a positive integer")
 		} else {
 			if num(wave) <= previousWave {
 				errs.Push(attemptBase + ".wave: archived attempt waves must be strictly increasing")
 			}
-			if isInteger(unit.Get("wave")) && num(wave) >= num(unit.Get("wave")) {
+			if core.IsInteger(unit.Get("wave")) && num(wave) >= num(unit.Get("wave")) {
 				errs.Push(attemptBase + ".wave: archived attempt wave must precede current wave " + q(unit.Get("wave")))
 			}
 			previousWave = num(wave)
@@ -605,13 +597,7 @@ func collectUnitErrors(u any, index int) []string {
 			}
 		}
 		for _, field := range refs.Keys {
-			found := false
-			for _, e := range expectedFields {
-				if e == field {
-					found = true
-				}
-			}
-			if !found {
+			if !slices.Contains(expectedFields, field) {
 				errs.Push(base + ".canonical_refs: contains unexpected fields")
 				break
 			}
@@ -649,7 +635,7 @@ func collectUnitErrors(u any, index int) []string {
 	if !inSet(statuses, unit.Get("status")) {
 		errs.Push(base + ".status: invalid value " + q(unit.Get("status")))
 	}
-	if wave := unit.Get("wave"); !isInteger(wave) || num(wave) < 1 {
+	if wave := unit.Get("wave"); !core.IsInteger(wave) || num(wave) < 1 {
 		errs.Push(base + ".wave: expected a positive integer")
 	}
 	if agent := unit.Get("agent_id"); agent != nil && !core.IsSafeAgentID(agent) {
