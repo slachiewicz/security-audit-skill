@@ -2,9 +2,8 @@ package ledger
 
 import (
 	"audit-tool/internal/core"
+	"audit-tool/internal/goldentest"
 	"bytes"
-	"encoding/json"
-	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -524,63 +523,17 @@ func TestHelpers(t *testing.T) {
 	}
 }
 
-// update rewrites the golden file from the current output: go test -update.
-var update = flag.Bool("update", false, "rewrite testdata/corpus.golden.json")
-
-type goldenRecord struct {
-	Name   string `json:"name"`
-	Exit   int    `json:"exit"`
-	Stdout string `json:"stdout"`
-	Stderr string `json:"stderr"`
-}
-
 // TestCorpusGolden requires the exact status and output for every corpus
 // fixture. testdata/corpus.golden.json pins the output of the Go validator;
 // go test -update rewrites it, and the diff is the review. The reassignment
 // histories need no records: the exhaustive TestReassignmentHistories states
 // which of them are valid.
 func TestCorpusGolden(t *testing.T) {
-	if *update {
-		var records []goldenRecord
-		for _, f := range corpus() {
-			code, stdout, stderr := runValidateBytes(t, f.data)
-			records = append(records, goldenRecord{f.name, code, stdout, stderr})
-		}
-		out, err := json.MarshalIndent(records, "", " ")
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile("testdata/corpus.golden.json", append(out, '\n'), 0o644); err != nil {
-			t.Fatal(err)
-		}
+	var cases []goldentest.Case
+	for _, f := range corpus() {
+		cases = append(cases, goldentest.Case{Name: f.name, Run: func(t *testing.T) (int, string, string) {
+			return runValidateBytes(t, f.data)
+		}})
 	}
-	data, err := os.ReadFile("testdata/corpus.golden.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var records []goldenRecord
-	if err := json.Unmarshal(data, &records); err != nil {
-		t.Fatal(err)
-	}
-	byName := map[string]goldenRecord{}
-	for _, r := range records {
-		byName[r.Name] = r
-	}
-	fixtures := corpus()
-	if len(byName) != len(records) || len(records) != len(fixtures) {
-		t.Fatalf("%d golden records (%d distinct) for %d fixtures", len(records), len(byName), len(fixtures))
-	}
-	for _, f := range fixtures {
-		want, ok := byName[f.name]
-		if !ok {
-			t.Fatalf("no golden record for fixture %q", f.name)
-		}
-		t.Run(f.name, func(t *testing.T) {
-			code, stdout, stderr := runValidateBytes(t, f.data)
-			if code != want.Exit || stdout != want.Stdout || stderr != want.Stderr {
-				t.Fatalf("output differs from the golden record\nwant exit %d stdout %q stderr %.600q\n got exit %d stdout %q stderr %.600q",
-					want.Exit, want.Stdout, want.Stderr, code, stdout, stderr)
-			}
-		})
-	}
+	goldentest.Compare(t, "testdata/corpus.golden.json", cases)
 }

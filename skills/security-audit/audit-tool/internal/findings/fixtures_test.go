@@ -189,10 +189,10 @@ func init() {
 	reject("basis-missing", mutated(confirmed, func(f obj) { delete(f, "evidence_basis") }), "evidence_basis")
 	reject("basis-unknown", mutated(confirmed, func(f obj) { f["evidence_basis"] = "static" }), "evidence_basis")
 	reject("basis-not-a-string", mutated(confirmed, func(f obj) { f["evidence_basis"] = true }), "evidence_basis")
-	reject("basis-local-without-execution", mutated(confirmed, func(f obj) { delete(f, "execution") }), "requires a visible execution observed_result")
-	reject("basis-local-with-source-proof", mutated(confirmed, func(f obj) { f["source_proof"] = confirmedSource()["source_proof"] }), "evidence_basis \"local\" must not contain \"source_proof\"")
-	reject("basis-source-without-proof", mutated(confirmedSource, func(f obj) { delete(f, "source_proof") }), "evidence_basis \"source\" requires \"source_proof\"")
-	reject("basis-source-with-execution", mutated(confirmedSource, func(f obj) { f["execution"] = confirmed()["execution"] }), "evidence_basis \"source\" must not contain \"execution\"")
+	reject("basis-local-without-execution", mutated(confirmed, func(f obj) { delete(f, "execution") }), "missing required field \"execution\"")
+	reject("basis-local-with-source-proof", mutated(confirmed, func(f obj) { f["source_proof"] = confirmedSource()["source_proof"] }), "unexpected field \"source_proof\"")
+	reject("basis-source-without-proof", mutated(confirmedSource, func(f obj) { delete(f, "source_proof") }), "missing required field \"source_proof\"")
+	reject("basis-source-with-execution", mutated(confirmedSource, func(f obj) { f["execution"] = confirmed()["execution"] }), "unexpected field \"execution\"")
 	reject("source-proof-no-ruled-out", mutated(confirmedSource, func(f obj) { sub(f, "source_proof")["runtime_facts_ruled_out"] = []any{} }), "ERROR:")
 	reject("source-proof-blank-argument", mutated(confirmedSource, func(f obj) { sub(f, "source_proof")["argument"] = "  " }), "ERROR:")
 	reject("source-proof-extra-field", mutated(confirmedSource, func(f obj) { sub(f, "source_proof")["note"] = "x" }), "ERROR:")
@@ -250,8 +250,8 @@ func init() {
 		}
 	}
 
-	reject("line-zero-trace", mutated(confirmed, func(f obj) { tracePtr(f, 0)["line"] = 0 }), "must be a positive integer")
-	reject("line-zero-evidence", mutated(rejected, func(f obj) { evidencePtr(f, 0)["line"] = 0 }), "must be a positive integer")
+	reject("line-zero-trace", mutated(confirmed, func(f obj) { tracePtr(f, 0)["line"] = 0 }), "line: must be at least 1, got 0")
+	reject("line-zero-evidence", mutated(rejected, func(f obj) { evidencePtr(f, 0)["line"] = 0 }), "line: must be at least 1, got 0")
 	reject("constructor-key", mutated(confirmed, func(f obj) { f["constructor"] = "not allowed" }), "unexpected field")
 	reject("pattern-fingerprint", mutated(rejected, func(f obj) { f["fingerprint"] = "not stable" }), "must match pattern")
 	reject("severity-on-needs-validation", mutated(needsValidation, func(f obj) {
@@ -325,7 +325,7 @@ func init() {
 			obj{"kind": "propagation", "file": "a.c", "line": "3", "scope": "s", "description": "d"},
 			obj{"kind": "sink", "file": "a.c", "line": inf, "scope": "s", "description": "d"},
 		}
-	}), "must be a positive integer")
+	}), "trace[0].line: expected integer, got number")
 	accept("line-integral-float", mutated(confirmed, func(f obj) { tracePtr(f, 0)["line"] = 10.0 }))
 	reject("verdict-shapes", []any{obj{}, obj{"verdict": "other"}, obj{"verdict": inf}, obj{"verdict": nil}, 5, "x", nil, []any{}, obj{"verdict": []any{}}, obj{"verdict": obj{"a": 1}}}, "must match exactly one schema")
 	reject("odd-confirmed-shapes", []any{

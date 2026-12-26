@@ -165,25 +165,12 @@ func splitDeclaredPath(declared string) ([]string, error) {
 		if component == "" || component == "." || component == ".." {
 			return nil, errors.New("path has an empty, '.', or '..' component")
 		}
-		if strings.HasSuffix(component, ".") || strings.HasSuffix(component, " ") || windowsReserved(component) {
+		// Windows device names are refused everywhere so a run is portable.
+		if strings.HasSuffix(component, ".") || strings.HasSuffix(component, " ") || core.IsReservedName(component) {
 			return nil, errors.New("path has a component that is reserved or ends in a dot or space")
 		}
 	}
 	return components, nil
-}
-
-// windowsReserved reports whether a component is a Windows device name, with
-// or without an extension. Rejected everywhere so a run is portable.
-func windowsReserved(component string) bool {
-	base, _, _ := strings.Cut(strings.ToUpper(component), ".")
-	switch base {
-	case "CON", "PRN", "AUX", "NUL":
-		return true
-	}
-	if len(base) == 4 && (strings.HasPrefix(base, "COM") || strings.HasPrefix(base, "LPT")) {
-		return base[3] >= '1' && base[3] <= '9'
-	}
-	return false
 }
 
 // distinct rejects scratch and artifacts directories that are the same or nested.

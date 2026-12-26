@@ -11,7 +11,6 @@
 package ledger
 
 import (
-	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -40,12 +39,7 @@ func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) 
 func checkText(contents []byte) (ledger any, errs []string, fail string) {
 	ledger, err := core.Parse(contents, parseLimits)
 	if err != nil {
-		reason := "invalid JSON syntax"
-		var limit core.LimitError
-		if errors.As(err, &limit) {
-			reason = limit.Error()
-		}
-		return nil, nil, "Failed to parse coverage ledger: " + reason
+		return nil, nil, "Failed to parse coverage ledger: " + err.Error()
 	}
 	return ledger, validateDocument(ledger), ""
 }
@@ -55,7 +49,7 @@ const validateUsage = "Usage: audit-tool validate-ledger -run-metadata <run-meta
 
 func runValidate(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("validate-ledger", flag.ContinueOnError)
-	metadata := fs.String("run-metadata", "", "run-metadata.json whose execution_policy the ledger must respect")
+	fs.String("run-metadata", "", "run-metadata.json whose execution_policy the ledger must respect")
 	if err := core.ParseFlags(fs, args, stderr, validateUsage); err != nil {
 		return 1
 	}
@@ -63,20 +57,9 @@ func runValidate(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprint(stderr, validateUsage)
 		return 1
 	}
-	sourceOnly := false
-	given := false
-	fs.Visit(func(f *flag.Flag) { given = given || f.Name == "run-metadata" })
-	if given && *metadata == "" {
-		fmt.Fprint(stderr, validateUsage)
+	sourceOnly, ok := runmeta.FromFlag(fs, "run-metadata", stderr, validateUsage)
+	if !ok {
 		return 1
-	}
-	if given {
-		var err error
-		sourceOnly, err = runmeta.SourceOnly(*metadata)
-		if err != nil {
-			fmt.Fprintln(stderr, runmeta.Describe(err))
-			return 1
-		}
 	}
 	contents, err := core.ReadFile(fs.Arg(0), core.MaxInputBytes)
 	if err != nil {

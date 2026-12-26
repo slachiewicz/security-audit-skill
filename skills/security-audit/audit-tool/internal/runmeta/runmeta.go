@@ -5,6 +5,9 @@ package runmeta
 
 import (
 	"errors"
+	"flag"
+	"fmt"
+	"io"
 	"slices"
 	"strconv"
 
@@ -24,6 +27,28 @@ func (e FormatError) Error() string { return string(e) }
 
 // parseLimits bound the document while it is parsed, like the other inputs.
 var parseLimits = core.Limits{Depth: 64, Items: 1000, Fields: 1000, Values: 500000}
+
+// FromFlag is SourceOnly for the file the named flag of a parsed fs gives, or
+// false when the flag was not given. On an empty value or unusable metadata it
+// prints usage or the reason to stderr, and ok is false.
+func FromFlag(fs *flag.FlagSet, name string, stderr io.Writer, usage string) (sourceOnly, ok bool) {
+	given := false
+	fs.Visit(func(f *flag.Flag) { given = given || f.Name == name })
+	if !given {
+		return false, true
+	}
+	path := fs.Lookup(name).Value.String()
+	if path == "" {
+		fmt.Fprint(stderr, usage)
+		return false, false
+	}
+	sourceOnly, err := SourceOnly(path)
+	if err != nil {
+		fmt.Fprintln(stderr, Describe(err))
+		return false, false
+	}
+	return sourceOnly, true
+}
 
 // SourceOnly reports whether the run-metadata file at path declares
 // execution_policy "source-only". It also checks process_deviations and

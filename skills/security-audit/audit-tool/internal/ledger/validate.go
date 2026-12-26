@@ -183,7 +183,7 @@ func validateChecks(value any, location string, errs *core.ErrList) {
 			errs.Push(base + ": expected object")
 			continue
 		}
-		for _, field := range []string{"agent_id", "reviewed_paths", "invariant", "method", "result", "artifact"} {
+		for _, field := range checkFields {
 			if !check.Has(field) {
 				errs.Push(base + ": missing required field " + q(field))
 			}
@@ -314,7 +314,7 @@ func validateExcludedBlocks(value any, location string, errs *core.ErrList) {
 // prefix keeps the encoding unambiguous.
 func semanticKey(unit *core.Object) string {
 	var b strings.Builder
-	for _, f := range []string{"surface", "boundary", "subsystem", "attack_class"} {
+	for _, f := range refFields {
 		s, _ := unit.Get(f).(string)
 		b.WriteString(strconv.Itoa(len(s)) + ":" + s + "|")
 	}

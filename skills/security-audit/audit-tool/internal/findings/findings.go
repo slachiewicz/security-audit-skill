@@ -11,7 +11,6 @@ package findings
 
 import (
 	_ "embed"
-	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -37,7 +36,7 @@ func loadSchema() (*core.Object, error) {
 // Run executes the subcommand and returns its exit status.
 func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
-	metadata := fs.String("run-metadata", "", "run-metadata.json whose execution_policy the findings must respect")
+	fs.String("run-metadata", "", "run-metadata.json whose execution_policy the findings must respect")
 	usage := fmt.Sprintf("Usage: audit-tool %s -run-metadata <run-metadata.json> <path-to-findings.json>\n", name) +
 		"Full audits pass -run-metadata; it may be omitted only for a standalone check, and must not be empty.\n"
 	if err := core.ParseFlags(fs, args, stderr, usage); err != nil {
@@ -47,20 +46,9 @@ func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) 
 		fmt.Fprint(stderr, usage)
 		return 1
 	}
-	sourceOnly := false
-	given := false
-	fs.Visit(func(f *flag.Flag) { given = given || f.Name == "run-metadata" })
-	if given && *metadata == "" {
-		fmt.Fprint(stderr, usage)
+	sourceOnly, ok := runmeta.FromFlag(fs, "run-metadata", stderr, usage)
+	if !ok {
 		return 1
-	}
-	if given {
-		var err error
-		sourceOnly, err = runmeta.SourceOnly(*metadata)
-		if err != nil {
-			fmt.Fprintln(stderr, runmeta.Describe(err))
-			return 1
-		}
 	}
 
 	schema, err := loadSchema()
@@ -76,12 +64,7 @@ func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) 
 	}
 	findings, err := core.Parse(contents, parseLimits)
 	if err != nil {
-		reason := "invalid JSON syntax"
-		var limit core.LimitError
-		if errors.As(err, &limit) {
-			reason = limit.Error()
-		}
-		fmt.Fprintf(stderr, "Failed to parse findings JSON: %s\n", reason)
+		fmt.Fprintf(stderr, "Failed to parse findings JSON: %s\n", err)
 		return 1
 	}
 
