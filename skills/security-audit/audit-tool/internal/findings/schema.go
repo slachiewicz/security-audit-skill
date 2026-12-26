@@ -73,27 +73,6 @@ func truthy(v any) bool {
 
 func fmtNum(f float64) string { return string(jsontext.AppendFloat(nil, f, 64)) }
 
-func isIdentifier(key string) bool {
-	if key == "" {
-		return false
-	}
-	for i := 0; i < len(key); i++ {
-		c := key[i]
-		letter := c == '_' || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
-		if !letter && (i == 0 || c < '0' || c > '9') {
-			return false
-		}
-	}
-	return true
-}
-
-func propertyPath(base, key string) string {
-	if isIdentifier(key) {
-		return base + "." + key
-	}
-	return base + "[" + core.Quote(key) + "]"
-}
-
 var errCanonicalKeyTooLarge = errors.New("canonical key exceeds " + strconv.Itoa(limitCanonicalKeyBytes) + " byte limit")
 
 // canonicalKey is the order-independent encoding used to compare values for
@@ -210,7 +189,7 @@ func collectSchemaErrors(schema any, location string) []string {
 				errs.Push(p + ".properties: expected object")
 			} else {
 				for _, key := range props.Keys {
-					check(props.Vals[key], propertyPath(p+".properties", key))
+					check(props.Vals[key], core.PropertyLocation(p+".properties", key))
 				}
 			}
 		}
@@ -425,7 +404,7 @@ func validate(v any, schema *core.Object, p string, errs *core.ErrList) {
 		props, _ := schema.Vals["properties"].(*core.Object)
 		for _, key := range o.Keys {
 			if props != nil && props.Has(key) {
-				validate(o.Vals[key], props.Vals[key].(*core.Object), propertyPath(p, key), errs)
+				validate(o.Vals[key], props.Vals[key].(*core.Object), core.PropertyLocation(p, key), errs)
 			} else if schema.Get("additionalProperties") == false {
 				errs.Push(p + ": unexpected field " + core.Quote(key))
 			}

@@ -190,7 +190,7 @@ func (p *parser) value(depth int) (any, error) {
 	case '"':
 		return tok.String(), nil
 	case '0':
-		f, _ := tok.Float() // a value out of range is an infinity, as before
+		f, _ := tok.Float() // a value out of range is an infinity
 		return Number{F: f, Raw: tok.String()}, nil
 	case '[':
 		return p.array(depth)
@@ -311,7 +311,7 @@ func FirstDuplicate(root any) (location, key string, found bool) {
 				return true
 			}
 			for _, k := range t.Keys {
-				if walk(t.Vals[k], propertyLocation(loc, k)) {
+				if walk(t.Vals[k], PropertyLocation(loc, k)) {
 					return true
 				}
 			}
@@ -322,9 +322,9 @@ func FirstDuplicate(root any) (location, key string, found bool) {
 	return
 }
 
-// propertyLocation appends a key to a location, as ".key" when it is an
+// PropertyLocation appends a key to a location, as ".key" when it is an
 // identifier and as ["key"] otherwise.
-func propertyLocation(loc, key string) string {
+func PropertyLocation(loc, key string) string {
 	if key == "" {
 		return loc + `[""]`
 	}

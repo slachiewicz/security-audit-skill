@@ -17,7 +17,7 @@ import (
 var updateSourceHash = flag.Bool("update-source-hash", false, "rewrite SOURCE-HASH from the current sources")
 
 // hashSources digests every file that ends up in the binary: go.mod, the
-// non-test Go files, and the embedded schema. Paths use forward slashes and
+// non-test Go files, and the embedded schema. goldentest is only for tests. Paths use forward slashes and
 // line endings are normalized, so the digest is the same on every platform.
 func hashSources(t *testing.T) string {
 	t.Helper()
@@ -28,7 +28,7 @@ func hashSources(t *testing.T) string {
 		}
 		name := entry.Name()
 		if entry.IsDir() {
-			if name == "testdata" {
+			if name == "testdata" || name == "goldentest" {
 				return filepath.SkipDir
 			}
 			return nil

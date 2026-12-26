@@ -3,22 +3,13 @@ package scan
 import (
 	"bytes"
 	"encoding/json"
-	"flag"
 	"maps"
 	"os"
 	"path/filepath"
 	"testing"
+
+	"audit-tool/internal/goldentest"
 )
-
-// testdata/trees.golden.json holds the exact output for each tree built by
-// trees_test.go.
-
-type goldenRecord struct {
-	Name   string `json:"name"`
-	Exit   int    `json:"exit"`
-	Stdout string `json:"stdout"`
-	Stderr string `json:"stderr"`
-}
 
 func runGoScanner(target string) (int, string, string) {
 	var stdout, stderr bytes.Buffer
@@ -26,60 +17,16 @@ func runGoScanner(target string) (int, string, string) {
 	return status, stdout.String(), stderr.String()
 }
 
-// update rewrites the golden file from the current output: go test -update.
-var update = flag.Bool("update", false, "rewrite testdata/trees.golden.json")
-
+// TestTreesGolden requires the exact exit status and output for each tree
+// built by trees_test.go.
 func TestTreesGolden(t *testing.T) {
-	if *update {
-		var records []goldenRecord
-		for _, tr := range trees {
-			status, stdout, stderr := runGoScanner(tr.build(t))
-			records = append(records, goldenRecord{tr.name, status, stdout, stderr})
-		}
-		out, err := json.MarshalIndent(records, "", " ")
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile("testdata/trees.golden.json", append(out, '\n'), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	data, err := os.ReadFile("testdata/trees.golden.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var records []goldenRecord
-	if err := json.Unmarshal(data, &records); err != nil {
-		t.Fatal(err)
-	}
-	byName := map[string]goldenRecord{}
-	for _, r := range records {
-		byName[r.Name] = r
-	}
-	if len(byName) != len(records) || len(records) != len(trees) {
-		t.Fatalf("%d golden records (%d distinct) for %d trees", len(records), len(byName), len(trees))
-	}
+	var cases []goldentest.Case
 	for _, tr := range trees {
-		want, ok := byName[tr.name]
-		if !ok {
-			t.Fatalf("no golden record for tree %q", tr.name)
-		}
-		t.Run(tr.name, func(t *testing.T) {
-			status, stdout, stderr := runGoScanner(tr.build(t))
-			if status != want.Exit || stdout != want.Stdout || stderr != want.Stderr {
-				t.Fatalf("output differs from the golden record\nwant exit %d stderr %q\n got exit %d stderr %q\nstdout differs at byte %d (want %d bytes, got %d)",
-					want.Exit, want.Stderr, status, stderr, firstDifference(want.Stdout, stdout), len(want.Stdout), len(stdout))
-			}
-		})
+		cases = append(cases, goldentest.Case{Name: tr.name, Run: func(t *testing.T) (int, string, string) {
+			return runGoScanner(tr.build(t))
+		}})
 	}
-}
-
-func firstDifference(want, got string) int {
-	i := 0
-	for i < len(want) && i < len(got) && want[i] == got[i] {
-		i++
-	}
-	return i
+	goldentest.Compare(t, "testdata/trees.golden.json", cases)
 }
 
 // TestTargetSpellingsGiveTheSameReport requires a trailing separator and a

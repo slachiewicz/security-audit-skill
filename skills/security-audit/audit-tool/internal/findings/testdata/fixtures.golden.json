@@ -81,25 +81,25 @@
   "name": "basis-local-without-execution",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"execution\"\nERROR: $[0]: confirmed finding requires a visible execution observed_result\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"execution\"\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "basis-local-with-source-proof",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: unexpected field \"source_proof\"\nERROR: $[0]: confirmed finding with evidence_basis \"local\" must not contain \"source_proof\"\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: unexpected field \"source_proof\"\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "basis-source-without-proof",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"source_proof\"\nERROR: $[0]: confirmed finding with evidence_basis \"source\" requires \"source_proof\"\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"source_proof\"\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "basis-source-with-execution",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: unexpected field \"execution\"\nERROR: $[0]: confirmed finding with evidence_basis \"source\" must not contain \"execution\"\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: unexpected field \"execution\"\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "source-proof-no-ruled-out",
@@ -159,13 +159,13 @@
   "name": "empty-observed-empty",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.observed_result: must have at least 1 character(s)\nERROR: $[0].execution.observed_result: must contain visible text without control or invisible characters\nERROR: $[0]: confirmed finding requires a visible execution observed_result\nFAIL: 4 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].execution.observed_result: must have at least 1 character(s)\nERROR: $[0].execution.observed_result: must contain visible text without control or invisible characters\nFAIL: 3 validation error(s)\n"
  },
  {
   "name": "empty-strategy-empty",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must have at least 1 character(s)\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 4 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must have at least 1 character(s)\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nFAIL: 3 validation error(s)\n"
  },
  {
   "name": "empty-blockers-empty",
@@ -219,7 +219,7 @@
   "name": "invisible-controls-strategy",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "invisible-controls-impact-reason",
@@ -279,7 +279,7 @@
   "name": "invisible-cgj-strategy",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "invisible-cgj-impact-reason",
@@ -339,7 +339,7 @@
   "name": "invisible-vs16-strategy",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "invisible-vs16-impact-reason",
@@ -399,7 +399,7 @@
   "name": "invisible-bidi-strategy",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "invisible-bidi-impact-reason",
@@ -459,7 +459,7 @@
   "name": "invisible-zwj-strategy",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].remediation.strategy: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "invisible-zwj-impact-reason",
@@ -495,13 +495,13 @@
   "name": "line-zero-trace",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: must be at least 1, got 0\nERROR: $[0].trace[0].line: must be a positive integer\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: must be at least 1, got 0\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "line-zero-evidence",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence[0].line: must be at least 1, got 0\nERROR: $[0].evidence[0].line: must be a positive integer\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].evidence[0].line: must be at least 1, got 0\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "constructor-key",
@@ -519,7 +519,7 @@
   "name": "severity-on-needs-validation",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: unexpected field \"severity\"\nERROR: $[0]: needs_validation finding must not contain \"severity\"\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: unexpected field \"severity\"\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "duplicate-fingerprint",
@@ -576,31 +576,25 @@
   "stderr": ""
  },
  {
-  "name": "title-persian-zwnj",
-  "exit": 0,
-  "stdout": "PASS: 1 findings valid\n",
-  "stderr": ""
- },
- {
   "name": "title-devanagari-zwj",
   "exit": 0,
   "stdout": "PASS: 1 findings valid\n",
   "stderr": ""
  },
  {
+  "name": "title-persian-zwnj",
+  "exit": 0,
+  "stdout": "PASS: 1 findings valid\n",
+  "stderr": ""
+ },
+ {
+  "name": "title-unassigned",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
   "name": "title-leading-zwj",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "title-emoji-zwj",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "title-line-separator",
   "exit": 1,
   "stdout": "",
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
@@ -618,7 +612,19 @@
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
  },
  {
+  "name": "title-emoji-zwj",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
   "name": "title-emoji-variation",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
+ },
+ {
+  "name": "title-line-separator",
   "exit": 1,
   "stdout": "",
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
@@ -631,12 +637,6 @@
  },
  {
   "name": "title-noncharacter",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "title-unassigned",
   "exit": 1,
   "stdout": "",
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].title: must contain visible text without control or invisible characters\nFAIL: 2 validation error(s)\n"
@@ -726,6 +726,24 @@
   "stderr": "ERROR: $[0].trace[0].file: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nFAIL: 1 validation error(s)\n"
  },
  {
+  "name": "trace-scalars",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got number\nERROR: $[0].trace[1]: expected object, got string\nERROR: $[0].trace[2]: expected object, got array\nERROR: $[0].trace[3]: missing required field \"kind\"\nERROR: $[0].trace[3]: missing required field \"file\"\nERROR: $[0].trace[3]: missing required field \"line\"\nERROR: $[0].trace[3]: missing required field \"scope\"\nERROR: $[0].trace[3]: missing required field \"description\"\nERROR: $[0].trace[4]: expected object, got null\nERROR: $[0].trace[5]: expected object, got number\nERROR: $[0].trace[6]: expected object, got boolean\nERROR: $[0].trace[7]: expected object, got boolean\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[1].kind: must be \"propagation\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[2].kind: must be \"propagation\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[3].kind: must be \"propagation\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[7].kind: must be \"sink\", got \"\u003cundefined\u003e\"\nFAIL: 18 validation error(s)\n"
+ },
+ {
+  "name": "trace-two-scalars",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got number\nERROR: $[0].trace[1]: expected object, got string\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[1].kind: must be \"sink\", got \"\u003cundefined\u003e\"\nFAIL: 5 validation error(s)\n"
+ },
+ {
+  "name": "trace-mid-wrong",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: $[0].trace[1].kind: must be \"propagation\", got \"sink\"\nFAIL: 1 validation error(s)\n"
+ },
+ {
   "name": "trace-nested-kinds",
   "exit": 1,
   "stdout": "",
@@ -738,28 +756,22 @@
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got number\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 3 validation error(s)\n"
  },
  {
-  "name": "trace-single-empty",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"kind\"\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 7 validation error(s)\n"
- },
- {
   "name": "trace-single-false",
   "exit": 1,
   "stdout": "",
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got boolean\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 3 validation error(s)\n"
  },
  {
-  "name": "trace-scalars",
+  "name": "trace-wrong-kinds",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got number\nERROR: $[0].trace[1]: expected object, got string\nERROR: $[0].trace[2]: expected object, got array\nERROR: $[0].trace[3]: missing required field \"kind\"\nERROR: $[0].trace[3]: missing required field \"file\"\nERROR: $[0].trace[3]: missing required field \"line\"\nERROR: $[0].trace[3]: missing required field \"scope\"\nERROR: $[0].trace[3]: missing required field \"description\"\nERROR: $[0].trace[4]: expected object, got null\nERROR: $[0].trace[5]: expected object, got number\nERROR: $[0].trace[6]: expected object, got boolean\nERROR: $[0].trace[7]: expected object, got boolean\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[1].kind: must be \"propagation\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[2].kind: must be \"propagation\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[3].kind: must be \"propagation\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[7].kind: must be \"sink\", got \"\u003cundefined\u003e\"\nFAIL: 18 validation error(s)\n"
+  "stderr": "ERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"sink\"\nERROR: $[0].trace[1].kind: must be \"sink\", got \"entrypoint\"\nFAIL: 2 validation error(s)\n"
  },
  {
-  "name": "trace-two-scalars",
+  "name": "trace-number-kinds",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: expected object, got number\nERROR: $[0].trace[1]: expected object, got string\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003cundefined\u003e\"\nERROR: $[0].trace[1].kind: must be \"sink\", got \"\u003cundefined\u003e\"\nFAIL: 5 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: invalid value \"\u003cnumber\u003e\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: expected string, got number\nERROR: $[0].trace[1]: missing required field \"file\"\nERROR: $[0].trace[1]: missing required field \"line\"\nERROR: $[0].trace[1]: missing required field \"scope\"\nERROR: $[0].trace[1]: missing required field \"description\"\nERROR: $[0].trace[1].kind: invalid value -0 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[1].kind: expected string, got number\nERROR: $[0].trace[2]: missing required field \"file\"\nERROR: $[0].trace[2]: missing required field \"line\"\nERROR: $[0].trace[2]: missing required field \"scope\"\nERROR: $[0].trace[2]: missing required field \"description\"\nERROR: $[0].trace[2].kind: invalid value 1.5e-7 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[2].kind: expected string, got number\nERROR: $[0].trace[3]: missing required field \"file\"\nERROR: $[0].trace[3]: missing required field \"line\"\nERROR: $[0].trace[3]: missing required field \"scope\"\nERROR: $[0].trace[3]: missing required field \"description\"\nERROR: $[0].trace[3].kind: invalid value 1e+21 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[3].kind: expected string, got number\nERROR: $[0].trace[4]: missing required field \"file\"\nERROR: $[0].trace[4]: missing required field \"line\"\nERROR: $[0].trace[4]: missing required field \"scope\"\nERROR: $[0].trace[4]: missing required field \"description\"\nERROR: $[0].trace[4].kind: invalid value 123456789012345680000 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[4].kind: expected string, got number\nERROR: $[0].trace[5]: missing required field \"file\"\nERROR: $[0].trace[5]: missing required field \"line\"\nERROR: $[0].trace[5]: missing required field \"scope\"\nERROR: $[0].trace[5]: missing required field \"description\"\nERROR: $[0].trace[5].kind: invalid value 0.000001 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[5].kind: expected string, got number\nERROR: $[0].trace[6]: missing required field \"file\"\nERROR: $[0].trace[6]: missing required field \"line\"\nERROR: $[0].trace[6]: missing required field \"scope\"\nERROR: $[0].trace[6]: missing required field \"description\"\nERROR: $[0].trace[6].kind: invalid value 1e-7 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[6].kind: expected string, got number\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003cnumber\u003e\"\nERROR: $[0].trace[1].kind: must be \"propagation\", got -0\nERROR: $[0].trace[2].kind: must be \"propagation\", got 1.5e-7\nERROR: $[0].trace[3].kind: must be \"propagation\", got 1e+21\nERROR: $[0].trace[4].kind: must be \"propagation\", got 123456789012345680000\nERROR: $[0].trace[5].kind: must be \"propagation\", got 0.000001\nERROR: $[0].trace[6].kind: must be \"sink\", got 1e-7\nFAIL: 50 validation error(s)\n"
  },
  {
   "name": "trace-long-kind",
@@ -774,28 +786,16 @@
   "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: invalid value \"a\\u0000b\\\"c\\\\d\\u007f\\u0085\\u2028\\u{e0001}\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[1]: missing required field \"file\"\nERROR: $[0].trace[1]: missing required field \"line\"\nERROR: $[0].trace[1]: missing required field \"scope\"\nERROR: $[0].trace[1]: missing required field \"description\"\nERROR: $[0].trace[1].kind: invalid value \"😀\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"a\\u0000b\\\"c\\\\d\\u007f\\u0085\\u2028\\u{e0001}\"\nERROR: $[0].trace[1].kind: must be \"sink\", got \"😀\"\nFAIL: 13 validation error(s)\n"
  },
  {
-  "name": "trace-wrong-kinds",
+  "name": "trace-single-empty",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"sink\"\nERROR: $[0].trace[1].kind: must be \"sink\", got \"entrypoint\"\nFAIL: 2 validation error(s)\n"
- },
- {
-  "name": "trace-mid-wrong",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0].trace[1].kind: must be \"propagation\", got \"sink\"\nFAIL: 1 validation error(s)\n"
- },
- {
-  "name": "trace-number-kinds",
-  "exit": 1,
-  "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: invalid value \"\u003cnumber\u003e\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: expected string, got number\nERROR: $[0].trace[1]: missing required field \"file\"\nERROR: $[0].trace[1]: missing required field \"line\"\nERROR: $[0].trace[1]: missing required field \"scope\"\nERROR: $[0].trace[1]: missing required field \"description\"\nERROR: $[0].trace[1].kind: invalid value -0 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[1].kind: expected string, got number\nERROR: $[0].trace[2]: missing required field \"file\"\nERROR: $[0].trace[2]: missing required field \"line\"\nERROR: $[0].trace[2]: missing required field \"scope\"\nERROR: $[0].trace[2]: missing required field \"description\"\nERROR: $[0].trace[2].kind: invalid value 1.5e-7 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[2].kind: expected string, got number\nERROR: $[0].trace[3]: missing required field \"file\"\nERROR: $[0].trace[3]: missing required field \"line\"\nERROR: $[0].trace[3]: missing required field \"scope\"\nERROR: $[0].trace[3]: missing required field \"description\"\nERROR: $[0].trace[3].kind: invalid value 1e+21 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[3].kind: expected string, got number\nERROR: $[0].trace[4]: missing required field \"file\"\nERROR: $[0].trace[4]: missing required field \"line\"\nERROR: $[0].trace[4]: missing required field \"scope\"\nERROR: $[0].trace[4]: missing required field \"description\"\nERROR: $[0].trace[4].kind: invalid value 123456789012345680000 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[4].kind: expected string, got number\nERROR: $[0].trace[5]: missing required field \"file\"\nERROR: $[0].trace[5]: missing required field \"line\"\nERROR: $[0].trace[5]: missing required field \"scope\"\nERROR: $[0].trace[5]: missing required field \"description\"\nERROR: $[0].trace[5].kind: invalid value 0.000001 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[5].kind: expected string, got number\nERROR: $[0].trace[6]: missing required field \"file\"\nERROR: $[0].trace[6]: missing required field \"line\"\nERROR: $[0].trace[6]: missing required field \"scope\"\nERROR: $[0].trace[6]: missing required field \"description\"\nERROR: $[0].trace[6].kind: invalid value 1e-7 (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[6].kind: expected string, got number\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"\u003cnumber\u003e\"\nERROR: $[0].trace[1].kind: must be \"propagation\", got -0\nERROR: $[0].trace[2].kind: must be \"propagation\", got 1.5e-7\nERROR: $[0].trace[3].kind: must be \"propagation\", got 1e+21\nERROR: $[0].trace[4].kind: must be \"propagation\", got 123456789012345680000\nERROR: $[0].trace[5].kind: must be \"propagation\", got 0.000001\nERROR: $[0].trace[6].kind: must be \"sink\", got 1e-7\nFAIL: 50 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0]: missing required field \"kind\"\nERROR: $[0].trace[0]: missing required field \"file\"\nERROR: $[0].trace[0]: missing required field \"line\"\nERROR: $[0].trace[0]: missing required field \"scope\"\nERROR: $[0].trace[0]: missing required field \"description\"\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 7 validation error(s)\n"
  },
  {
   "name": "line-forms",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: expected integer, got number\nERROR: $[0].trace[1].line: expected integer, got string\nERROR: $[0].trace[2].line: expected integer, got number\nERROR: $[0].trace[0].line: must be a positive integer\nERROR: $[0].trace[1].line: must be a positive integer\nERROR: $[0].trace[2].line: must be a positive integer\nFAIL: 7 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: expected integer, got number\nERROR: $[0].trace[1].line: expected integer, got string\nERROR: $[0].trace[2].line: expected integer, got number\nFAIL: 4 validation error(s)\n"
  },
  {
   "name": "line-integral-float",
@@ -813,7 +813,7 @@
   "name": "odd-confirmed-shapes",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"root_cause\"\nERROR: $[0]: missing required field \"intended_behavior\"\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"conditions\"\nERROR: $[0]: missing required field \"evidence_basis\"\nERROR: $[0]: missing required field \"confidence\"\nERROR: $[0].remediation: expected object, got string\nERROR: $[0].severity: expected object, got string\nERROR: $[1]: must match exactly one schema in oneOf; matched 0\nERROR: $[1]: missing required field \"title\"\nERROR: $[1]: missing required field \"description\"\nERROR: $[1]: missing required field \"root_cause\"\nERROR: $[1]: missing required field \"intended_behavior\"\nERROR: $[1]: missing required field \"trace\"\nERROR: $[1]: missing required field \"evidence\"\nERROR: $[1]: missing required field \"conditions\"\nERROR: $[1]: missing required field \"evidence_basis\"\nERROR: $[1]: missing required field \"confidence\"\nERROR: $[1].remediation: expected object, got array\nERROR: $[1].severity: missing required field \"likelihood\"\nERROR: $[1].severity.impact: missing required field \"reason\"\nERROR: $[2]: must match exactly one schema in oneOf; matched 0\nERROR: $[2]: missing required field \"title\"\nERROR: $[2]: missing required field \"description\"\nERROR: $[2]: missing required field \"root_cause\"\nERROR: $[2]: missing required field \"intended_behavior\"\nERROR: $[2]: missing required field \"trace\"\nERROR: $[2]: missing required field \"evidence\"\nERROR: $[2]: missing required field \"conditions\"\nERROR: $[2]: missing required field \"evidence_basis\"\nERROR: $[2]: missing required field \"confidence\"\nERROR: $[2].remediation: missing required field \"strategy\"\nERROR: $[2].remediation.code_changes[0]: expected object, got null\nERROR: $[2].remediation.code_changes[1]: expected object, got number\nERROR: $[2].remediation.code_changes[2]: expected object, got string\nERROR: $[2].remediation.code_changes[3]: missing required field \"fixed_code\"\nERROR: $[2].remediation.code_changes[3].file_name: expected string, got number\nERROR: $[2].remediation.code_changes[4]: missing required field \"fixed_code\"\nERROR: $[2].severity: missing required field \"likelihood\"\nERROR: $[2].severity.impact: expected object, got string\nERROR: $[3]: must match exactly one schema in oneOf; matched 0\nERROR: $[3]: missing required field \"title\"\nERROR: $[3]: missing required field \"description\"\nERROR: $[3]: missing required field \"claimed_root_cause\"\nERROR: $[3]: missing required field \"trace\"\nERROR: $[3]: missing required field \"evidence\"\nERROR: $[3]: missing required field \"blockers\"\nERROR: $[3].validation_plan: expected object, got string\nERROR: $[4]: must match exactly one schema in oneOf; matched 0\nERROR: $[4]: missing required field \"title\"\nERROR: $[4]: missing required field \"description\"\nERROR: $[4]: missing required field \"claimed_root_cause\"\nERROR: $[4]: missing required field \"trace\"\nERROR: $[4]: missing required field \"evidence\"\nERROR: $[4]: missing required field \"blockers\"\nERROR: $[4].validation_plan: expected object, got array\nERROR: $[5]: must match exactly one schema in oneOf; matched 0\nERROR: $[5]: missing required field \"title\"\nERROR: $[5]: missing required field \"description\"\nERROR: $[5]: missing required field \"claimed_root_cause\"\nERROR: $[5]: missing required field \"trace\"\nERROR: $[5]: missing required field \"evidence\"\nERROR: $[5]: missing required field \"reason\"\nERROR: $[5]: unexpected field \"severity\"\nERROR: $[0]: confirmed finding requires visible remediation\nERROR: $[1]: confirmed finding requires visible remediation\nERROR: $[1].severity.overall_severity: cannot exceed demonstrated impact \"low\"\nERROR: $[2].remediation.code_changes[3].file_name: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nERROR: $[2]: confirmed finding requires visible remediation\nERROR: $[3].validation_plan: requires at least one visible local or deployment plan\nERROR: $[4].validation_plan: requires at least one visible local or deployment plan\nERROR: $[5]: rejected finding must not contain \"severity\"\nFAIL: 76 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"root_cause\"\nERROR: $[0]: missing required field \"intended_behavior\"\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"conditions\"\nERROR: $[0]: missing required field \"evidence_basis\"\nERROR: $[0]: missing required field \"confidence\"\nERROR: $[0].remediation: expected object, got string\nERROR: $[0].severity: expected object, got string\nERROR: $[1]: must match exactly one schema in oneOf; matched 0\nERROR: $[1]: missing required field \"title\"\nERROR: $[1]: missing required field \"description\"\nERROR: $[1]: missing required field \"root_cause\"\nERROR: $[1]: missing required field \"intended_behavior\"\nERROR: $[1]: missing required field \"trace\"\nERROR: $[1]: missing required field \"evidence\"\nERROR: $[1]: missing required field \"conditions\"\nERROR: $[1]: missing required field \"evidence_basis\"\nERROR: $[1]: missing required field \"confidence\"\nERROR: $[1].remediation: expected object, got array\nERROR: $[1].severity: missing required field \"likelihood\"\nERROR: $[1].severity.impact: missing required field \"reason\"\nERROR: $[2]: must match exactly one schema in oneOf; matched 0\nERROR: $[2]: missing required field \"title\"\nERROR: $[2]: missing required field \"description\"\nERROR: $[2]: missing required field \"root_cause\"\nERROR: $[2]: missing required field \"intended_behavior\"\nERROR: $[2]: missing required field \"trace\"\nERROR: $[2]: missing required field \"evidence\"\nERROR: $[2]: missing required field \"conditions\"\nERROR: $[2]: missing required field \"evidence_basis\"\nERROR: $[2]: missing required field \"confidence\"\nERROR: $[2].remediation: missing required field \"strategy\"\nERROR: $[2].remediation.code_changes[0]: expected object, got null\nERROR: $[2].remediation.code_changes[1]: expected object, got number\nERROR: $[2].remediation.code_changes[2]: expected object, got string\nERROR: $[2].remediation.code_changes[3]: missing required field \"fixed_code\"\nERROR: $[2].remediation.code_changes[3].file_name: expected string, got number\nERROR: $[2].remediation.code_changes[4]: missing required field \"fixed_code\"\nERROR: $[2].severity: missing required field \"likelihood\"\nERROR: $[2].severity.impact: expected object, got string\nERROR: $[3]: must match exactly one schema in oneOf; matched 0\nERROR: $[3]: missing required field \"title\"\nERROR: $[3]: missing required field \"description\"\nERROR: $[3]: missing required field \"claimed_root_cause\"\nERROR: $[3]: missing required field \"trace\"\nERROR: $[3]: missing required field \"evidence\"\nERROR: $[3]: missing required field \"blockers\"\nERROR: $[3].validation_plan: expected object, got string\nERROR: $[4]: must match exactly one schema in oneOf; matched 0\nERROR: $[4]: missing required field \"title\"\nERROR: $[4]: missing required field \"description\"\nERROR: $[4]: missing required field \"claimed_root_cause\"\nERROR: $[4]: missing required field \"trace\"\nERROR: $[4]: missing required field \"evidence\"\nERROR: $[4]: missing required field \"blockers\"\nERROR: $[4].validation_plan: expected object, got array\nERROR: $[5]: must match exactly one schema in oneOf; matched 0\nERROR: $[5]: missing required field \"title\"\nERROR: $[5]: missing required field \"description\"\nERROR: $[5]: missing required field \"claimed_root_cause\"\nERROR: $[5]: missing required field \"trace\"\nERROR: $[5]: missing required field \"evidence\"\nERROR: $[5]: missing required field \"reason\"\nERROR: $[5]: unexpected field \"severity\"\nERROR: $[1].severity.overall_severity: cannot exceed demonstrated impact \"low\"\nERROR: $[2].remediation.code_changes[3].file_name: must be a safe repository-relative source path; ASCII characters are written literally; any other character as the uppercase %XX escapes of its UTF-8 bytes, and a literal % as %25\nERROR: $[3].validation_plan: requires at least one visible local or deployment plan\nERROR: $[4].validation_plan: requires at least one visible local or deployment plan\nFAIL: 72 validation error(s)\n"
  },
  {
   "name": "fingerprint-order-forms",
@@ -885,7 +885,7 @@
   "name": "number-forms-rejected",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: expected integer, got number\nERROR: $[0].evidence[0].line: expected integer, got number\nERROR: $[0].trace[0].line: must be a positive integer\nERROR: $[0].evidence[0].line: must be a positive integer\nFAIL: 5 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: expected integer, got number\nERROR: $[0].evidence[0].line: expected integer, got number\nFAIL: 3 validation error(s)\n"
  },
  {
   "name": "duplicate-verdict-key",
@@ -903,25 +903,25 @@
   "name": "line-1.0",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: expected integer, got number\nERROR: $[0].trace[0].line: must be a positive integer\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: expected integer, got number\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "line-1e0",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: expected integer, got number\nERROR: $[0].trace[0].line: must be a positive integer\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: expected integer, got number\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "line-10e-1",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: expected integer, got number\nERROR: $[0].trace[0].line: must be a positive integer\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: expected integer, got number\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "line-2^53",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: expected integer, got number\nERROR: $[0].trace[0].line: must be a positive integer\nFAIL: 3 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace[0].line: expected integer, got number\nFAIL: 2 validation error(s)\n"
  },
  {
   "name": "line-2^53-1",
@@ -1017,13 +1017,13 @@
   "name": "data-limit-object-array",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"claimed_root_cause\"\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"reason\"\nERROR: $[0]: unexpected field \"blockers\"\nERROR: $[0]: rejected finding must not contain \"blockers\"\nFAIL: 9 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"claimed_root_cause\"\nERROR: $[0]: missing required field \"trace\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"reason\"\nERROR: $[0]: unexpected field \"blockers\"\nFAIL: 8 validation error(s)\n"
  },
  {
   "name": "enum-diagnostics",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"root_cause\"\nERROR: $[0]: missing required field \"intended_behavior\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"evidence_basis\"\nERROR: $[0]: missing required field \"remediation\"\nERROR: $[0]: missing required field \"severity\"\nERROR: $[0]: missing required field \"confidence\"\nERROR: $[0].trace[0].kind: invalid value \"\u003cnumber\u003e\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: expected string, got number\nERROR: $[0].conditions[0].kind: invalid value \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz...\" (expected one of \"authentication_level\", \"authorization_role\", \"user_interaction\", \"system_configuration\", \"network_routing\", \"environmental_dependency\", \"data_state\", \"timing_dependency\", \"third_party_dependency\")\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nERROR: $[0]: confirmed finding requires visible remediation\nFAIL: 15 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0]: missing required field \"title\"\nERROR: $[0]: missing required field \"description\"\nERROR: $[0]: missing required field \"root_cause\"\nERROR: $[0]: missing required field \"intended_behavior\"\nERROR: $[0]: missing required field \"evidence\"\nERROR: $[0]: missing required field \"evidence_basis\"\nERROR: $[0]: missing required field \"remediation\"\nERROR: $[0]: missing required field \"severity\"\nERROR: $[0]: missing required field \"confidence\"\nERROR: $[0].trace[0].kind: invalid value \"\u003cnumber\u003e\" (expected one of \"entrypoint\", \"propagation\", \"sink\")\nERROR: $[0].trace[0].kind: expected string, got number\nERROR: $[0].conditions[0].kind: invalid value \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz...\" (expected one of \"authentication_level\", \"authorization_role\", \"user_interaction\", \"system_configuration\", \"network_routing\", \"environmental_dependency\", \"data_state\", \"timing_dependency\", \"third_party_dependency\")\nERROR: $[0].trace[0].kind: a one-line trace must be \"entrypoint\" or \"sink\"\nFAIL: 14 validation error(s)\n"
  },
  {
   "name": "oversized-input",
@@ -1107,7 +1107,7 @@
   "name": "uniqueness-number-forms",
   "exit": 1,
   "stdout": "",
-  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace: items must be unique; duplicate at index 1\nERROR: $[0].trace[1].line: expected integer, got number\nERROR: $[0].trace[1].line: must be a positive integer\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"sink\"\nFAIL: 5 validation error(s)\n"
+  "stderr": "ERROR: $[0]: must match exactly one schema in oneOf; matched 0\nERROR: $[0].trace: items must be unique; duplicate at index 1\nERROR: $[0].trace[1].line: expected integer, got number\nERROR: $[0].trace[0].kind: must be \"entrypoint\", got \"sink\"\nFAIL: 4 validation error(s)\n"
  },
  {
   "name": "path-missing",

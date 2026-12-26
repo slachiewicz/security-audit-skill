@@ -53,9 +53,6 @@ func collectFindingSemanticErrors(root any) *core.ErrList {
 				if !isObject(entry) {
 					continue
 				}
-				if has(entry, "line") && !(core.IsInteger(get(entry, "line")) && num(get(entry, "line")) >= 1) {
-					errs.Pushf("%s.%s[%d].line: must be a positive integer", base, field, entryIndex)
-				}
 				if has(entry, "file") && !core.IsSafeRelativePath(get(entry, "file")) {
 					errs.Pushf("%s.%s[%d].file: %s", base, field, entryIndex, pathMessage)
 				}
@@ -76,23 +73,9 @@ func collectFindingSemanticErrors(root any) *core.ErrList {
 		case "confirmed":
 			checkConfirmed(finding, base, errs)
 		case "needs_validation":
-			if has(finding, "severity") {
-				errs.Push(base + `: needs_validation finding must not contain "severity"`)
-			}
-			for _, forbidden := range []string{"execution", "remediation", "reason", "root_cause"} {
-				if has(finding, forbidden) {
-					errs.Push(base + ": needs_validation finding must not contain " + core.Quote(forbidden))
-				}
-			}
 			plan := get(finding, "validation_plan")
 			if !visibleString(get(plan, "local")) && !visibleString(get(plan, "deployment")) {
 				errs.Push(base + ".validation_plan: requires at least one visible local or deployment plan")
-			}
-		case "rejected":
-			for _, forbidden := range []string{"severity", "execution", "remediation", "blockers", "validation_plan", "root_cause"} {
-				if has(finding, forbidden) {
-					errs.Push(base + ": rejected finding must not contain " + core.Quote(forbidden))
-				}
 			}
 		}
 	}
@@ -125,34 +108,11 @@ func checkTrace(trace []any, base string, errs *core.ErrList) {
 }
 
 func checkConfirmed(finding any, base string, errs *core.ErrList) {
-	for _, forbidden := range []string{"claimed_root_cause", "blockers", "validation_plan", "reason"} {
-		if has(finding, forbidden) {
-			errs.Push(base + ": confirmed finding must not contain " + core.Quote(forbidden))
-		}
-	}
+	// The schema tells the two confirmed branches apart by evidence_basis, so a value that
+	// fits neither gets its message here.
 	basis := get(finding, "evidence_basis")
-	switch {
-	case has(finding, "evidence_basis") && basis != "local" && basis != "source":
+	if has(finding, "evidence_basis") && basis != "local" && basis != "source" {
 		errs.Push(base + ".evidence_basis: invalid value " + core.Quote(basis) + ` (expected one of "local", "source")`)
-	case basis == "local":
-		execution := get(finding, "execution")
-		if !isObject(execution) || !visibleString(get(execution, "observed_result")) {
-			errs.Push(base + ": confirmed finding requires a visible execution observed_result")
-		}
-		if has(finding, "source_proof") {
-			errs.Push(base + ": confirmed finding with evidence_basis \"local\" must not contain \"source_proof\"")
-		}
-	case basis == "source":
-		if !isObject(get(finding, "source_proof")) {
-			errs.Push(base + ": confirmed finding with evidence_basis \"source\" requires \"source_proof\"")
-		}
-		if has(finding, "execution") {
-			errs.Push(base + ": confirmed finding with evidence_basis \"source\" must not contain \"execution\"")
-		}
-	}
-	remediation := get(finding, "remediation")
-	if !isObject(remediation) || !visibleString(get(remediation, "strategy")) {
-		errs.Push(base + ": confirmed finding requires visible remediation")
 	}
 	severity := get(finding, "severity")
 	overall, impact := get(severity, "overall_severity"), get(get(severity, "impact"), "score")
