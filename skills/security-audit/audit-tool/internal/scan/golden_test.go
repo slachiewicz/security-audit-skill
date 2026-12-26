@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"flag"
+	"maps"
 	"os"
 	"path/filepath"
 	"testing"
@@ -133,19 +134,7 @@ func TestRepositoryFormalDirectory(t *testing.T) {
 	}
 	wantFiles := map[string]int{"lean": 3, "lake": 3, "tla": 1, "tlc_cfg": 3, "other_formal": 0}
 	wantCounts := map[string]int{"lean-sorry": 2, "tla-assumption": 1, "tlc-deadlock-off": 3}
-	if got.Truncated || !equalCounts(got.Files, wantFiles) || !equalCounts(got.Counts, wantCounts) {
+	if got.Truncated || !maps.Equal(got.Files, wantFiles) || !maps.Equal(got.Counts, wantCounts) {
 		t.Errorf("files %v counts %v truncated %v", got.Files, got.Counts, got.Truncated)
 	}
-}
-
-func equalCounts(a, b map[string]int) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for k, v := range a {
-		if w, ok := b[k]; !ok || w != v {
-			return false
-		}
-	}
-	return true
 }

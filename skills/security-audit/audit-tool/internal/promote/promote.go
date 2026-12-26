@@ -65,10 +65,6 @@ type limits struct {
 
 // Run executes the promote subcommand and returns its exit status.
 func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
-	return run(args, stdin, stdout, stderr)
-}
-
-func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("audit-tool promote", flag.ContinueOnError)
 	scratch := flags.String("scratch", "", "agent scratch directory (source)")
 	artifacts := flags.String("artifacts", "", "agent artifacts directory (destination)")
@@ -316,9 +312,8 @@ func walk(root *os.Root, parents []string, create bool) (dir *os.Root, closeAll,
 var testHookAfterSourceVerified func()
 
 type identity struct {
-	info  os.FileInfo
-	size  int64
-	links uint64
+	info os.FileInfo
+	size int64
 }
 
 // regularSingleLink checks an open file against the entry Lstat saw.
@@ -343,7 +338,7 @@ func regularSingleLink(file *os.File, seen os.FileInfo) (identity, error) {
 	if links != 1 {
 		return identity{}, errors.New("file has more than one hard link")
 	}
-	return identity{info: info, size: info.Size(), links: links}, nil
+	return identity{info: info, size: info.Size()}, nil
 }
 
 func promoteOne(source, destination *os.Root, declared string, budget int64) (int64, string, error) {
@@ -442,9 +437,6 @@ func promoteOne(source, destination *os.Root, declared string, budget int64) (in
 // asciiJSON renders v as one line of ASCII so a declared name cannot put raw
 // control or bidirectional characters on a terminal or into a prompt.
 func asciiJSON(v any) string {
-	encoded, err := json.Marshal(v)
-	if err != nil {
-		return `{"promoted":[],"rejected":[{"path":"","reason":"result cannot be encoded"}]}`
-	}
+	encoded, _ := json.Marshal(v) // a report holds only strings and integers
 	return core.ASCIIOnly(string(encoded))
 }

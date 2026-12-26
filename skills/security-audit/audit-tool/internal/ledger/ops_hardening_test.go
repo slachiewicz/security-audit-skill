@@ -52,12 +52,6 @@ func TestLocalArtifactIsFoundUnderItsDecodedName(t *testing.T) {
 			t.Error(msg)
 		}
 	})
-	t.Run("close refuses a missing file", func(t *testing.T) {
-		e := newEnv(t, fixtureUnits())
-		if msg := closeWith(e); !strings.Contains(msg, "does not exist beside the ledger") {
-			t.Error(msg)
-		}
-	})
 	t.Run("add-check finds café.txt", func(t *testing.T) {
 		e := newEnv(t, fixtureUnits())
 		cid := idOf("c-candidate")

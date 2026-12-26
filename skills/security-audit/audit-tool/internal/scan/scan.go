@@ -20,7 +20,6 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"unicode"
 
 	"audit-tool/internal/core"
 )
@@ -113,7 +112,7 @@ func clipPath(path string) string {
 // clip collapses whitespace runs in a line and cuts it to limitTextLength
 // runes.
 func clip(line string) string {
-	collapsed, cut := core.ClipRunes(strings.Join(strings.FieldsFunc(line, unicode.IsSpace), " "), limitTextLength)
+	collapsed, cut := core.ClipRunes(strings.Join(strings.Fields(line), " "), limitTextLength)
 	if cut {
 		return collapsed + "..."
 	}
@@ -160,16 +159,10 @@ func ruleLines(text string) []string {
 	return out
 }
 
-// hasContent reports whether a line has a character that is not white space;
-// every pattern needs one to match.
-func hasContent(line string) bool {
-	return strings.IndexFunc(line, func(r rune) bool { return !unicode.IsSpace(r) }) >= 0
-}
-
 func (s *scanner) applyRules(relative string, original, stripped string, rules []rule) {
 	originals := strings.Split(original, "\n")
 	for index, line := range ruleLines(stripped) {
-		if !hasContent(line) {
+		if strings.TrimSpace(line) == "" { // every pattern needs a visible character
 			continue
 		}
 		for _, r := range rules {
@@ -315,7 +308,7 @@ func (s *scanner) walk(directory, relativeDirectory string, depth int) {
 				s.addHit(relative, 1, "tlc-java-override", e.name)
 			}
 			s.scanFile(absolute, relative, e.name)
-		case !e.typ.IsDir() && isFormalName(e.name):
+		case isFormalName(e.name):
 			// A FIFO, device or socket is never opened: opening a FIFO blocks.
 			s.result.Skipped.Unreadable++
 			s.truncate("special files with a formal name, which are not opened")

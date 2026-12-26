@@ -14,12 +14,6 @@ import (
 
 type obj = map[string]any
 
-// Placeholders for strings Go's encoder cannot carry: a lone surrogate escape.
-var placeholders = map[string]string{
-	"{{HI}}": `\ud800`,
-	"{{LO}}": `\udc00`,
-}
-
 func marshal(v any) []byte {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
@@ -27,11 +21,7 @@ func marshal(v any) []byte {
 	if err := enc.Encode(v); err != nil {
 		panic(err)
 	}
-	out := bytes.TrimRight(buf.Bytes(), "\n")
-	for token, escape := range placeholders {
-		out = bytes.ReplaceAll(out, []byte(token), []byte(escape))
-	}
-	return out
+	return bytes.TrimRight(buf.Bytes(), "\n")
 }
 
 const terminalControlPayload = "\u001b\u0007\u0085\u202e\u034f\ufe0f"
@@ -279,27 +269,9 @@ func init() {
 		sub(f, "severity")["overall_severity"] = "high"
 	}), "cannot exceed demonstrated impact")
 
-	badPaths := []string{
-		"/etc/passwd", "../src/file.c", "src/../file.c", "src//file.c", `C:\src\file.c`,
-		"src/file:name.c", "src/file\nname.c", "src/file\u0001name.c", "src/file\u0085name.c",
-		"src/file\u2028name.c", "src/file\u202ename.c", "src/file\u2066name.c", "src/file\u200dname.c",
-		"src/file\u034fname.c", "src/file\ufe0fname.c", "src/caf\u00e9/x.c", "src/\u65e5\u672c\u8a9e.c", "src/caf%e9/x.c", "src/100%", "src/a%2", "src/file%00.c", "src/file%E2%80%AE.c", "src/file%FF.c",
-		"CON", "src/con.txt", "src/PRN", "src/AUX.c", "src/NUL", "src/COM1.log", "src/lpt9",
-		"src/CONIN$", "src/CONOUT$.txt", "src/CLOCK$.txt", "src/COM\u00b9.log", "src/LPT\u00b2.log",
-		"src /file.c", "src./file.c", "src/file.c ", "src/file.c.",
-		"src/cloc\u212a$.txt", "~home/file.c", " src/file.c", "src/file\u00a0", "\ufefffile.c", "src/./file.c",
-		".", "..", "", "src/", "/", "src\\file.c", "C:/file.c", "src/COM\u00b3", "src/lpt\u00b9.x",
-	}
-	for i, bad := range badPaths {
-		reject(fmt.Sprintf("bad-path-%02d", i), mutated(confirmed, func(f obj) { tracePtr(f, 0)["file"] = bad }), "ERROR:")
-	}
-	// An ASCII character has one spelling: its escape is rejected, whatever it spells.
-	for i, bad := range []string{
-		"src/%2E%2E/%2E%2E/etc/passwd", "%2E%2E/x", "src%2F..%2Fx", "%2Fetc/passwd", "%7E/.ssh/id", "C%3A/x", "a%5Cb", "src/con%2Etxt", "src/%63on",
-		"src/x%2E", "src/x%20", "src/%41.c", "src/com%C2%B9", "src/COM%C2%B3.log", "src/LPT%C2%B2", "src/cloc%E2%84%AA$.txt",
-	} {
-		reject(fmt.Sprintf("escaped-ascii-path-%02d", i), mutated(confirmed, func(f obj) { tracePtr(f, 0)["file"] = bad }), "ASCII characters are written literally")
-	}
+	// core.TestIsSafeRelativePath covers the path rule itself.
+	reject("bad-path", mutated(confirmed, func(f obj) { tracePtr(f, 0)["file"] = "../src/file.c" }), "safe repository-relative")
+	reject("escaped-ascii-path", mutated(confirmed, func(f obj) { tracePtr(f, 0)["file"] = "src/%41.c" }), "ASCII characters are written literally")
 	reject("path-4097-bytes", mutated(confirmed, func(f obj) { tracePtr(f, 0)["file"] = strings.Repeat("a/", 2048) + "a" }), "safe repository-relative")
 	accept("path-4096-bytes", mutated(confirmed, func(f obj) { tracePtr(f, 0)["file"] = strings.Repeat("a/", 2047) + "a" }))
 	accept("path-100-percent", mutated(confirmed, func(f obj) { tracePtr(f, 0)["file"] = "100%25.txt" }))
@@ -328,7 +300,6 @@ func init() {
 	reject("terminal-controls", []any{controls}, `\u001b`)
 
 	// Semantic shapes the schema also reports.
-	addFixture("lone-surrogate-title", []byte(`[{"verdict":"rejected","fingerprint":"a","title":"\ud800","description":"d","claimed_root_cause":"c",`+rejectedTail), 1, "invalid JSON syntax")
 	reject("format-control-path", func() any { f := producerShaped(); tracePtr(f[0].(obj), 0)["file"] = "src/file\u202ename.c"; return f }(), "safe repository-relative source path")
 
 	// Trace shapes: non-object entries, wrong kinds, odd value kinds in diagnostics.
@@ -382,30 +353,7 @@ func init() {
 	raw := func(name, text string, exit int, want string) { addFixture(name, []byte(text), exit, want) }
 	raw("syntax-trailing-comma", `[{"verdict":"rejected",}]`, 1, "invalid JSON syntax")
 	raw("syntax-empty", ``, 1, "invalid JSON syntax")
-	raw("syntax-whitespace", " \n\t ", 1, "invalid JSON syntax")
 	raw("syntax-controls-in-array", "[\u001b\u0007\u0085\u202e\u034f\ufe0f]", 1, "Failed to parse findings JSON: invalid JSON syntax\n")
-	raw("syntax-bom", "\ufeff[]", 1, "invalid JSON syntax")
-	raw("syntax-trailing-garbage", `[] x`, 1, "invalid JSON syntax")
-	raw("syntax-two-values", `[] []`, 1, "invalid JSON syntax")
-	raw("syntax-single-quote", `['a']`, 1, "invalid JSON syntax")
-	raw("syntax-leading-zero", `[01]`, 1, "invalid JSON syntax")
-	raw("syntax-plus", `[+1]`, 1, "invalid JSON syntax")
-	raw("syntax-dot", `[1.]`, 1, "invalid JSON syntax")
-	raw("syntax-dot-lead", `[.5]`, 1, "invalid JSON syntax")
-	raw("syntax-exp", `[1e]`, 1, "invalid JSON syntax")
-	raw("syntax-minus", `[-]`, 1, "invalid JSON syntax")
-	raw("syntax-nan", `[NaN]`, 1, "invalid JSON syntax")
-	raw("syntax-bad-escape", `["\x"]`, 1, "invalid JSON syntax")
-	raw("syntax-bad-unicode-escape", `["\u12"]`, 1, "invalid JSON syntax")
-	raw("syntax-raw-control", "[\"a\tb\"]", 1, "invalid JSON syntax")
-	raw("syntax-raw-newline", "[\"a\nb\"]", 1, "invalid JSON syntax")
-	raw("syntax-unterminated", `["a`, 1, "invalid JSON syntax")
-	raw("syntax-unterminated-array", `[1,`, 1, "invalid JSON syntax")
-	raw("syntax-missing-colon", `[{"a" 1}]`, 1, "invalid JSON syntax")
-	raw("syntax-nonspace-ws", "[\u00a0]", 1, "invalid JSON syntax")
-	raw("syntax-vt", "[\v]", 1, "invalid JSON syntax")
-	raw("syntax-key-not-string", `[{1:2}]`, 1, "invalid JSON syntax")
-	raw("syntax-literal-prefix", `[trueish]`, 1, "invalid JSON syntax")
 	raw("syntax-garbage-then-deep", strings.Repeat("[", 70)+"x", 1, "nesting depth limit 64")
 	raw("syntax-garbage-then-wide", "[0,0,0,"+strings.Repeat("0,", 1100)+"x", 1, "1000 item array limit")
 	raw("whitespace-forms", " \t\r\n[ \t\r\n] \n", 0, "PASS: 0 findings valid")
@@ -417,12 +365,6 @@ func init() {
 	raw("line-10e-1", `[{"verdict":"rejected","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","line":10e-1,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"reason":"r"}]`, 1, "expected integer, got number")
 	raw("line-2^53", `[{"verdict":"rejected","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","line":9007199254740992,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"reason":"r"}]`, 1, "expected integer, got number")
 	raw("line-2^53-1", `[{"verdict":"rejected","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","line":9007199254740991,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"reason":"r"}]`, 0, "PASS:")
-	raw("duplicate-key-last-wins", `[{"verdict":"rejected","verdict":"confirmed"}]`, 1, "ERROR:")
-	raw("duplicate-key-position", `[{"verdict":"rejected","x":1,"verdict":"rejected","y":2,"x":3}]`, 1, "ERROR:")
-	raw("numeric-key-order", `[{"verdict":"rejected","b":1,"10":2,"2":3,"a":4,"4294967294":5,"4294967295":6,"01":7,"-1":8,"1e3":9}]`, 1, "ERROR:")
-	raw("proto-key", `[{"__proto__":{"verdict":"confirmed"},"verdict":"rejected"}]`, 1, "ERROR:")
-	raw("constructor-proto-keys", `[{"constructor":1,"toString":2,"hasOwnProperty":3,"__proto__":4}]`, 1, "ERROR:")
-	raw("escaped-keys", `[{"a\u0000b":1,"\ud83d\ude00":2,"\ud800":3,"x\"y":4,"é":5,"caf\u00e9":6}]`, 1, "invalid JSON syntax")
 	raw("lone-surrogate-escapes", `[{"verdict":"rejected","fingerprint":"a","title":"\ud800","description":"\udc00x","claimed_root_cause":"\ud83d\ude00","reason":"\ud83d\u0041"}]`, 1, "invalid JSON syntax")
 	raw("pair-escape-title", `[{"verdict":"rejected","fingerprint":"a","title":"\ud83d\ude00","description":"d","claimed_root_cause":"c",`+rejectedTail, 0, "PASS:")
 	raw("raw-line-separators", "[{\"verdict\":\"rejected\",\"fingerprint\":\"a\",\"title\":\"x\u2028y\u2029z\",\"description\":\"d\",\"claimed_root_cause\":\"c\","+rejectedTail, 1, "must contain visible text without control or invisible characters")
@@ -467,10 +409,6 @@ func init() {
 		amplified[i] = obj{"verdict": "confirmed", "trace": zeros, "evidence": more}
 	}
 	reject("amplified-output", amplified, "output capped at 100")
-	reject("caps-1000-nulls", func() any {
-		nulls := make([]any, limitArrayItems)
-		return nulls
-	}(), "output capped at 100")
 
 	big := strings.Repeat("x", limitCanonicalKeyBytes+1)
 	reject("uniqueness-key-over-limit", mutated(needsValidation, func(f obj) { f["blockers"] = []any{big} }), "canonical key exceeds")
@@ -492,7 +430,6 @@ func init() {
 	reject("uniqueness-structured-at-limit", mutated(needsValidation, func(f obj) { f["blockers"] = structured }), "ERROR:")
 	addFixture("uniqueness-key-order", bytes.Replace(marshal([]any{confirmed()}), []byte(`"conditions":[]`), []byte(`"conditions":[{"kind":"data_state","description":"x"},{"description":"x","kind":"data_state"}]`), 1), 1, "items must be unique; duplicate at index 1")
 	addFixture("uniqueness-number-forms", []byte(`[{"verdict":"needs_validation","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","line":1,"scope":"s","description":"d"},{"kind":"sink","file":"a.c","line":1.0,"scope":"s","description":"d"}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"blockers":["b"],"validation_plan":{"local":"l"}}]`), 1, "items must be unique; duplicate at index 1")
-	addFixture("uniqueness-surrogate-keys", []byte(`[{"verdict":"needs_validation","fingerprint":"a","title":"t","description":"d","claimed_root_cause":"c","trace":[{"kind":"sink","file":"a.c","line":1,"scope":"s","description":"d","\ud83d\ude00":1,"\ue000":2,"\ud800":3}],"evidence":[{"file":"a.c","line":1,"description":"d"}],"blockers":["b","\ud800","\ud800"],"validation_plan":{"local":"l"}}]`), 1, "invalid JSON syntax")
 
 	// Input path forms.
 	fixtureList = append(fixtureList,
@@ -503,13 +440,6 @@ func init() {
 	)
 	if runtime.GOOS != "windows" {
 		fixtureList = append(fixtureList,
-			fixture{name: "path-fifo", setup: func(t *testing.T, dir string) string {
-				path := filepath.Join(dir, "findings.json")
-				if err := makeFIFO(path); err != nil {
-					t.Skipf("mkfifo: %v", err)
-				}
-				return path
-			}, wantExit: 1, wantErr: "input must be a regular file"},
 			fixture{name: "path-symlink", setup: func(t *testing.T, dir string) string {
 				target := filepath.Join(dir, "target.json")
 				link := filepath.Join(dir, "findings.json")

@@ -55,8 +55,8 @@ func str(v any) string { s, _ := v.(string); return s }
 
 func num(v any) float64 { n, _ := v.(core.Number); return n.F }
 
-// truthy is false for null, false, 0, the empty string, and a missing value:
-// an optional object that is absent or empty is not checked.
+// truthy is false for null, false, 0, the empty string, and a missing value.
+// An empty object or array is truthy.
 func truthy(v any) bool {
 	switch t := v.(type) {
 	case nil:
@@ -492,10 +492,8 @@ func checkUnique(arr []any, p string, errs *core.ErrList) {
 	}
 }
 
+// validateDocument checks findings against a schema that loadSchema accepted.
 func validateDocument(findings any, schema *core.Object) []string {
-	if schemaErrors := collectSchemaErrors(schema, "schema"); len(schemaErrors) > 0 {
-		return schemaErrors
-	}
 	errs := collectUnchecked(findings, schema, "$")
 	if errs.Len() < core.MaxErrors {
 		errs.Push(collectFindingSemanticErrors(findings).Msgs...)

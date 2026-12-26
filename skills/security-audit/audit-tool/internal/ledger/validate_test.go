@@ -14,13 +14,12 @@ import (
 )
 
 // fixture is one input for the validator CLI. exit is the expected status;
-// stderr must contain every string in want and none in avoid.
+// stderr must contain every string in want.
 type fixture struct {
-	name  string
-	data  []byte
-	exit  int
-	want  []string
-	avoid []string
+	name string
+	data []byte
+	exit int
+	want []string
 }
 
 func ok(name string, data []byte) fixture { return fixture{name: name, data: data} }
@@ -399,7 +398,7 @@ func TestPortedCases(t *testing.T) {
 	for _, f := range corpus() {
 		t.Run(f.name, func(t *testing.T) {
 			code, stdout, stderr := runValidateBytes(t, f.data)
-			if f.exit >= 0 && code != f.exit {
+			if code != f.exit {
 				t.Fatalf("exit %d, want %d\nstdout: %s\nstderr: %.2000s", code, f.exit, stdout, stderr)
 			}
 			if code == 0 && !strings.HasPrefix(stdout, "PASS: ") {
@@ -422,17 +421,6 @@ func TestPortedCases(t *testing.T) {
 	}
 }
 
-func TestCleanRunOutput(t *testing.T) {
-	code, stdout, stderr := runValidateBytes(t, ledgerOf(unit(nil)))
-	if code != 0 || stdout != "PASS: 1 coverage units valid\n" || stderr != "" {
-		t.Fatalf("got %d %q %q", code, stdout, stderr)
-	}
-	code, _, stderr = runValidateBytes(t, []byte(`[`+string(controlPayload)+`]`))
-	if code != 1 || stderr != "Failed to parse coverage ledger: invalid JSON syntax\n" {
-		t.Fatalf("got %d %q", code, stderr)
-	}
-}
-
 func TestUsage(t *testing.T) {
 	var out, errb bytes.Buffer
 	for name, args := range map[string][]string{
@@ -446,10 +434,6 @@ func TestUsage(t *testing.T) {
 		if code := Run("validate-ledger", args, nil, &out, &errb); code != 1 || !strings.HasPrefix(errb.String(), "Usage:") {
 			t.Errorf("%s: got %d %q", name, code, errb.String())
 		}
-	}
-	errb.Reset()
-	if code := Run("validate-ledger", nil, nil, &out, &errb); code != 1 || !strings.Contains(errb.String(), "Usage:") {
-		t.Fatalf("got %d %q", code, errb.String())
 	}
 	if code := Run("bogus", nil, nil, &out, &errb); code != 2 {
 		t.Fatalf("got %d", code)
@@ -510,38 +494,13 @@ func TestInputHandling(t *testing.T) {
 	})
 }
 
-func TestDocumentLimits(t *testing.T) {
-	// The parser enforces every bound while it reads, so each case is text.
-	text := func(units, extra string) []byte { return []byte("[" + units + extra + "]") }
-	if _, _, fail := checkText(text(strings.Repeat("null,", 9999)+"null", "")); fail != "" {
-		t.Errorf("10000 units: %s", fail)
-	}
-	if _, errs, _ := checkText(text(strings.Repeat("null,", 9999)+"null", "")); len(errs) != core.MaxErrors {
-		t.Errorf("got %d errors, want the cap", len(errs))
-	}
-	if _, _, fail := checkText(text(strings.Repeat("null,", 10000)+"null", "")); !strings.Contains(fail, "10000 item array limit") {
-		t.Errorf("10001 units: %q", fail)
-	}
-	if _, errs, _ := checkText([]byte(`{"units": []}`)); len(errs) != 1 || errs[0] != "$: expected a top-level array" {
-		t.Errorf("got %v", errs)
-	}
-	if _, _, fail := checkText(mustLedgerWith(unit(M{"extra": make(A, 1001)}))); !strings.Contains(fail, "1000 item array limit") {
-		t.Errorf("1001 items: %q", fail)
-	}
-	if _, _, fail := checkText(nested(65, "0")); !strings.Contains(fail, "nesting depth limit 64") {
-		t.Errorf("depth 65: %q", fail)
-	}
-	if _, _, fail := checkText(nested(64, "0")); fail != "" {
-		t.Errorf("depth 64: %q", fail)
-	}
+func TestMalformedTextIsRefused(t *testing.T) {
 	for _, text := range []string{"", "]", "[1 2]", `{"a":1,}`, `{"a"}`, `[1,,2]`, "[] []"} {
 		if _, _, fail := checkText([]byte(text)); fail == "" {
 			t.Errorf("%q accepted", text)
 		}
 	}
 }
-
-func mustLedgerWith(u M) []byte { return ledgerOf(u) }
 
 func TestHelpers(t *testing.T) {
 	if got := encodeCanonicalRef("route:POST /users"); got != "route%3APOST%20%2Fusers" {

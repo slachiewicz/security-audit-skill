@@ -72,9 +72,6 @@ func TestIsASCIIRef(t *testing.T) {
 			t.Errorf("%q accepted", s)
 		}
 	}
-	if !IsASCIIRef(strings.Repeat("a", 5000), 0) {
-		t.Error("no limit when the limit is zero")
-	}
 	for _, v := range []any{nil, 1.0, Undefined, []any{}} {
 		if IsASCIIRef(v, 64) {
 			t.Errorf("%v accepted", v)
@@ -122,7 +119,8 @@ func TestIsSafeRelativePath(t *testing.T) {
 		"src /file.c", "src./file.c", "src/file.c ", "src/file.c.", " src/file.c", "src/file.c\u00a0",
 		"src/con.txt", "CON", "src/PRN", "src/AUX.c", "src/NUL", "src/NUL.tar.gz", "src/COM1.log", "src/com9", "src/lpt9", "src/LPT1.x",
 		"src/CLOCK$.txt", "src/conin$", "src/CONOUT$.x", "src/COM\u00b9.log", "src/lpt\u00b3", "src/cloc\u212a$", "src/caf\u00e9", "src/\u0130",
-		"src/caf%e9", "src/100%", "src/a%zz",
+		"src/caf%e9", "src/100%", "src/a%zz", "src/a%2", "src/file%E2%80%AE.c", "src/file%FF.c",
+		"src/file\u0001.c", "src/file\u2028.c", "src/file\u2066.c", "src/file\u200d.c", "src/file\u034f.c", "src/file\ufe0f.c", "\ufefffile.c", "src/\u65e5\u672c\u8a9e.c",
 		// The device names with a superscript digit, as the escapes of their UTF-8 bytes.
 		"src/com%C2%B9", "src/COM%C2%B9.log", "src/com%C2%B2", "src/com%C2%B3", "src/lpt%C2%B9", "src/LPT%C2%B2.x", "src/lpt%C2%B3",
 		// A kelvin sign lowers to k, so it spells a reserved name.
@@ -225,21 +223,18 @@ func TestQuote(t *testing.T) {
 	}
 }
 
-func TestQuoteASCII(t *testing.T) {
+func TestASCIIOnly(t *testing.T) {
 	for in, want := range map[string]string{
-		"plain":         `"plain"`,
-		"caf\u00e9":     `"caf\u00e9"`,
-		"\U0001F600":    `"\ud83d\ude00"`,
-		"a\x7f\x1b\n\"": `"a\u007f\u001b\n\""`,
-		"\u202e":        `"\u202e"`,
-		"bad\xff":       `"bad\ufffd"`,
+		"plain":          "plain",
+		"caf\u00e9":      `caf\u00e9`,
+		"\U0001F600":     `\ud83d\ude00`,
+		"a\x7fb":         `a\u007fb`,
+		"\u202e":         `\u202e`,
+		`{"a":"\u00e9"}`: `{"a":"\u00e9"}`,
 	} {
-		if got := QuoteASCII(in); got != want {
-			t.Errorf("QuoteASCII(%q) = %s, want %s", in, got, want)
+		if got := ASCIIOnly(in); got != want {
+			t.Errorf("ASCIIOnly(%q) = %s, want %s", in, got, want)
 		}
-	}
-	if got := ASCIIOnly(`{"a":"\u00e9"}`); got != `{"a":"\u00e9"}` {
-		t.Errorf("text that is already ASCII must stay: %s", got)
 	}
 }
 

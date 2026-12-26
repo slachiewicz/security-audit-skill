@@ -35,7 +35,7 @@ func loadSchema() (*core.Object, error) {
 }
 
 // Run executes the subcommand and returns its exit status.
-func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) (status int) {
+func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	metadata := fs.String("run-metadata", "", "run-metadata.json whose execution_policy the findings must respect")
 	usage := fmt.Sprintf("Usage: audit-tool %s -run-metadata <run-metadata.json> <path-to-findings.json>\n", name) +
@@ -90,21 +90,9 @@ func Run(name string, args []string, stdin io.Reader, stdout, stderr io.Writer) 
 		return 1
 	}
 
-	var errs []string
-	func() {
-		defer func() {
-			if recover() != nil {
-				errs, status = nil, -1
-			}
-		}()
-		errs = validateDocument(findings, schema)
-		if room := core.MaxErrors - len(errs); sourceOnly && room > 0 {
-			errs = append(errs, collectSourceOnlyErrors(findings, room)...)
-		}
-	}()
-	if status == -1 {
-		fmt.Fprintln(stderr, "Failed to validate findings JSON: unexpected validation error")
-		return 1
+	errs := validateDocument(findings, schema)
+	if room := core.MaxErrors - len(errs); sourceOnly && room > 0 {
+		errs = append(errs, collectSourceOnlyErrors(findings, room)...)
 	}
 	if len(errs) > 0 {
 		core.PrintErrors(stderr, errs)

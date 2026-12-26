@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -20,15 +21,10 @@ func rulesAt(r *result, file string) []string {
 	out := []string{}
 	for _, h := range r.Hits {
 		if h.Path == file {
-			out = append(out, itoa(h.Line)+":"+h.Rule)
+			out = append(out, strconv.Itoa(h.Line)+":"+h.Rule)
 		}
 	}
 	return out
-}
-
-func itoa(n int) string {
-	b, _ := json.Marshal(n)
-	return string(b)
 }
 
 func scanTree(t *testing.T, tr tree) *result {
@@ -40,24 +36,12 @@ func scanTree(t *testing.T, tr tree) *result {
 	return r
 }
 
-func equalStrings(a, b []string) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range a {
-		if a[i] != b[i] {
-			return false
-		}
-	}
-	return true
-}
-
 func expectRules(t *testing.T, r *result, file string, want ...string) {
 	t.Helper()
 	if want == nil {
 		want = []string{}
 	}
-	if got := rulesAt(r, file); !equalStrings(got, want) {
+	if got := rulesAt(r, file); !slices.Equal(got, want) {
 		t.Errorf("%s: got %v, want %v", file, got, want)
 	}
 }
@@ -113,21 +97,12 @@ func TestReportsLakeConfigurationCodeAndNetworkDependencies(t *testing.T) {
 	}
 	got := rulesAt(r, "lakefile.lean")
 	for _, want := range []string{"1:lake-config-code", "3:lake-network-dependency"} {
-		if !contains(got, want) {
+		if !slices.Contains(got, want) {
 			t.Errorf("lakefile.lean lacks %s: %v", want, got)
 		}
 	}
 	expectRules(t, r, "lake-manifest.json", "1:lake-network-dependency")
 	expectRules(t, r, "lean-toolchain")
-}
-
-func contains(list []string, want string) bool {
-	for _, item := range list {
-		if item == want {
-			return true
-		}
-	}
-	return false
 }
 
 func TestSkipsSymlinksDependencyDirectoriesAndOversizedFiles(t *testing.T) {
@@ -144,7 +119,7 @@ func TestSkipsSymlinksDependencyDirectoriesAndOversizedFiles(t *testing.T) {
 		got = append(got, h.Path+":"+h.Rule)
 	}
 	want := []string{".lake:lake-build-directory", "exact.lean:lean-sorry", "real/A.lean:lean-sorry"}
-	if !equalStrings(got, want) {
+	if !slices.Equal(got, want) {
 		t.Errorf("hits %v, want %v", got, want)
 	}
 	if !r.Truncated || r.Skipped.Symlinks != 3 || r.Skipped.Directories != 4 || r.Skipped.Unreadable != 1 {
@@ -226,7 +201,7 @@ func TestDocumentsEveryRuleItCanReport(t *testing.T) {
 	}
 	sort.Strings(got)
 	sort.Strings(want)
-	if !equalStrings(got, want) {
+	if !slices.Equal(got, want) {
 		t.Fatalf("rule ids in the source differ from the table\n source %v\n  table %v", got, want)
 	}
 	if len(want) != 22 {
@@ -287,7 +262,7 @@ func TestReportsFormsThatAreNotAtTheStartOfALineOrUseOtherSpellings(t *testing.T
 		"5:lean-axiom", "6:lean-build-exec", "7:lean-native-eval")
 	expectRules(t, r, "one-line.cfg", "1:tlc-state-pruning", "1:tlc-deadlock-off")
 	expectRules(t, r, "P.tla", "5:tla-assumption")
-	if got := rulesAt(r, "lakefile.lean"); !contains(got, "2:lake-network-dependency") {
+	if got := rulesAt(r, "lakefile.lean"); !slices.Contains(got, "2:lake-network-dependency") {
 		t.Errorf("lakefile.lean: %v", got)
 	}
 	expectRules(t, r, "lake-manifest.json", "1:lake-network-dependency")
@@ -465,7 +440,7 @@ func TestTruncationIsReportedOnStderr(t *testing.T) {
 	}
 }
 
-// A tree far wider than the old 50,000-entry cap is scanned in full.
+// The walk has no entry limit: a very wide tree is scanned in full.
 func TestWalkHasNoEntryLimit(t *testing.T) {
 	root := t.TempDir()
 	const directories, perDirectory = 60, 1000
@@ -606,7 +581,7 @@ func TestUnreadableOrOversizedFormalEntriesMakeTheResultPartial(t *testing.T) {
 			for _, h := range r.Hits {
 				got = append(got, h.Path+":"+h.Rule)
 			}
-			if !equalStrings(got, tc.wantHits) {
+			if !slices.Equal(got, tc.wantHits) {
 				t.Errorf("hits %v, want %v", got, tc.wantHits)
 			}
 			if r.Skipped.Unreadable != tc.wantUnreadable || r.Truncated != tc.wantTruncated {
@@ -643,9 +618,6 @@ func TestClipsLongReportedPaths(t *testing.T) {
 				}
 			} else if got != path {
 				t.Errorf("path changed: %d runes", utf8.RuneCountInString(got))
-			}
-			if again := clipPath(path); again != got {
-				t.Error("clipping is not deterministic")
 			}
 		})
 	}
